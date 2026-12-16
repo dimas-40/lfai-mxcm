@@ -128,7 +128,6 @@
 }
 @media(max-width:600px) and (orientation:portrait){
  #ledger{--kg-gap:13px}
- #ledger .kg-map{--chamber:url(observatory-tall.webp)}
  #ledger:not(.collapsed) .kg-map:before{bottom:min(58dvh,635px);background-size:100% 100%,100% 100%,cover;background-position:center,center,center 61%}
  #ledger .kg-tools{gap:7px}
  #ledger .kg-tools>button{font-size:13px;padding:0 10px;gap:5px}
@@ -203,3 +202,4 @@
 #ledger .mark{width:22px;height:22px;border:2px solid currentColor;border-radius:6px;display:inline-block;position:relative;flex:none}
 #ledger .mark:before{content:"";position:absolute;inset:4px 5px 8px;border:1.6px solid currentColor;border-bottom:0;border-radius:4px 4px 0 0}
 #ledger .close svg{width:17px;height:17px}
+#ledger .kg-object{display:grid;place-items:center;color:#042722}#ledger .kg-object svg{width:51%;height:51%}#ledger summary:after{content:none}

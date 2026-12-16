@@ -1,3 +1,4 @@
+import {icon} from "../ui/icon.js"
 import {objects,edges,route,findByCode} from './ontology.js'
 import {orbit} from './orbit.js'
 
@@ -6,7 +7,7 @@ const playIcon='<svg viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg>'
 const pauseIcon='<svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>'
 const arrow='<svg aria-hidden="true"><use href="#arrow"/></svg>'
 const compact=matchMedia('(max-width:840px),(max-height:560px)')
-const motion={matches:false,addEventListener(){}}  // 자동 회전 — 동작 줄이기 무시(명시적 열람)
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const swatch=o=>`<i class="kg-dot" style="--o:${o.color}"></i>`
 const pos=i=>(i%3)*50+'% '+Math.floor(i/3)*50+'%'
 const world=$('network')
@@ -32,7 +33,7 @@ export function createViewer(dialog,goTo){
   function stop(){
     clearInterval(timer);timer=0
     $('kgPlay').innerHTML=playIcon
-    $('kgPlay').setAttribute('aria-label','제어 경로 재생')
+    $('kgPlay').setAttribute('aria-label','상품화 과정 재생')
   }
   function setTrace(v){
     trace=v;$('kgTrace').setAttribute('aria-pressed',String(v))
@@ -51,13 +52,13 @@ export function createViewer(dialog,goTo){
     $('kgPrev').disabled=stack.length===0
     rec.innerHTML=`
       <div class="kg-media">
-       <div class="kg-object" style="--pos:${pos(o.group)}" aria-hidden="true"></div>
+       <div class="kg-object" style="--pos:${pos(o.group)}" aria-hidden="true">${icon(o.group)}</div>
        <div><div class="kg-tag">${o.en.toUpperCase()}</div><h3>${o.name}</h3><div class="kg-type">${o.kind} · ${o.label}</div></div>
       </div>
       <strong>${o.value}</strong><p>${o.note}</p>
-      <dl><dt>출처</dt><dd>${o.source}</dd><dt>기준</dt><dd>${o.basis}</dd><dt>상태</dt><dd>데모 예시 데이터</dd></dl>`
+      <dl><dt>대상</dt><dd>${o.source}</dd><dt>기준</dt><dd>${o.basis}</dd><dt>상태</dt><dd>가상 자료</dd></dl>`
     const linked=edges.filter(([a,b])=>a===selected||b===selected)
-    $('kgRelated').textContent='연결된 객체 '+linked.length
+    $('kgRelated').textContent='연결된 항목 '+linked.length
     $('kgLinks').replaceChildren()
     for(const [a,b,rel] of linked){
       const incoming=b===selected,other=objects[incoming?a:b]
@@ -71,7 +72,7 @@ export function createViewer(dialog,goTo){
     }
     $('kgPeek').firstElementChild.innerHTML='<b>'+o.name+'</b><small>'+o.code+' · '+o.value+'</small>'
     $('kgPeek').firstElementChild.style.color=o.color
-    $('kgView').querySelector('span').textContent=['','소싱','기획·생산','판매·배송'][o.step]+' 단계 보기'
+    $('kgView').querySelector('span').textContent=['발굴','발굴','기획','생산','생산','판매','배송','배송','배송'][o.group]+' 단계 보기'
     $('kgTrail').querySelectorAll('button').forEach((b,j)=>{
       if(route[j]===selected)b.setAttribute('aria-current','step')
       else b.removeAttribute('aria-current')
@@ -100,7 +101,7 @@ export function createViewer(dialog,goTo){
   $('kgPrev').onclick=()=>{if(stack.length){stop();setSpin(false);choose(stack.pop(),{remember:false})}}
   $('kgHide').onclick=()=>{stop();showPanel(false);$('kgPeek').focus({preventScroll:true})}
   $('kgPeek').onclick=()=>{stop();showPanel(true)}
-  $('kgView').onclick=()=>{onReturn=objects[selected].step;dialog.close()}
+  $('kgView').onclick=()=>{onReturn=[1,1,2,3,3,4,5,5,5][objects[selected].group];dialog.close()}
   $('kgSpin').onclick=()=>{stop();setSpin(!spin)}
   $('kgMinus').onclick=()=>scene.scale(.83)
   $('kgPlus').onclick=()=>scene.scale(1.2)
@@ -128,7 +129,7 @@ export function createViewer(dialog,goTo){
     next()
     timer=setInterval(next,2800)
     $('kgPlay').innerHTML=pauseIcon
-    $('kgPlay').setAttribute('aria-label','제어 경로 일시 정지')
+    $('kgPlay').setAttribute('aria-label','상품화 과정 일시 정지')
   }
   function hideMenu(){
     input.value='';results.hidden=true
@@ -187,7 +188,7 @@ export function createViewer(dialog,goTo){
     const general=direct==null||(!deep&&direct===6)
     if(!deep&&!location.hash.startsWith('#graph'))history.pushState({kgFromLab:true},'','#graph')
     scene.start();scene.reset()
-    setSpin(general&&!motion.matches)
+    setSpin(general)
     choose(direct??6,{orient:!general,remember:false,show:!compact.matches||!general,save:!general})
   }}
 }

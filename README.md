@@ -1,56 +1,25 @@
-# lfai-mxcm
+# MXCM · 전통시장 상품화
 
-전통시장 커머스(**MXCM / 맥스커머스**) 랜딩 — [`dimas-40.github.io/lfai/`](https://dimas-40.github.io/lfai/) 디자인 언어를
-벤치마킹해, 커머스 회사 구조(발굴·기획·생산·판매·배송)로 재구성한 데모 랜딩입니다.
+[공개 웹사이트](https://dimas-40.github.io/lfai-mxcm/)에서 점포 발굴부터 배송까지의 흐름을 살펴보세요. [상품 온톨로지](https://dimas-40.github.io/lfai-mxcm/#graph)는 9가지 분류에 속한 46개 항목과 61개 관계를 보여 줍니다. 번호, 검색창과 연결 목록에서 관심 항목으로 이동할 수 있습니다.
 
-**라이브:** https://dimas-40.github.io/lfai-mxcm/
+## 공개 체험
 
-## 벤치마킹 출처 & 변경점
+[업무 포털 체험](https://dimas-40.github.io/lfai-mxcm/portal/)에서는 가상 자료만 사용합니다. 실제 연락처, 주문 번호, 거래 내역을 입력하지 마세요. 변경 사항은 현재 탭의 메모리에만 남으며 새로고침하면 초기화됩니다.
 
-| 요소 | 원본(lfai) | 이 레포(lfai-mxcm) |
-|---|---|---|
-| 팔레트 | 종이+헌터그린+골드/민트 | 동일 (종이 `#f7f4ed` · 그린 `#061a13` · 브라스 `#c9a877`) |
-| 타이포 | Noto Serif KR + Pretendard + JetBrains Mono | 동일 |
-| 히어로 | 음성 AI 내비게이터 | 전통시장 커머스 ("시장의 맛을, 문 앞까지") |
-| 섹션 01 | 음성 진단 | **BUSINESS** — 소싱 / 기획·생산 / 라스트마일 |
-| 섹션 02 | 구조(노드 그래프) | **CHANNEL** — 4채널 + 약속 박스 |
-| 섹션 03 | — | **PROJECT** — 전통시장 활성화 5단계 사다리 |
-| 마무리 | 30분 진단 | 입점·제휴 문의 CTA |
-| 푸터 | 서버 터미널 트리 | 운영 흐름 터미널 (source→craft→channel→delivery) |
+1. 제안·상품에서 신규 메뉴의 기획에 착수하고 원가와 판매 조건을 검토합니다.
+2. 상품 승인 후 생산·재고에서 생산 번호와 수량을 등록합니다.
+3. 주문을 등록하면 먼저 입고한 제품부터 배정됩니다. 출고 전 취소 시 재고가 복원됩니다.
+4. 출고와 배송 완료를 기록한 뒤 정산에서 입금 내역을 대조하고 CSV로 저장합니다.
 
-원본의 WebGPU 3D 그래프·음성인식·영상 의존성은 제거하고, **외부 CDN(폰트)만 쓰는 무의존 정적 페이지**로 만들어
-GitHub Pages에서 바로 뜨도록 했습니다.
+[자동화 화면](https://dimas-40.github.io/lfai-mxcm/portal/#automation)에서 처리 기한과 재고 보충 업무, 최근 7일간 실적을 확인합니다. 공개 체험에서는 브라우저에서 예시를 계산합니다.
 
-## 구조
+공개 화면에서 만든 제안서는 기기에 JSON으로 저장하거나 메일 앱을 열어 직접 전송할 수 있습니다. 파일에 연락처가 포함되므로 공유 범위를 확인하세요. GitHub Pages에서 회사 업무 서버로 자동 전송되는 자료는 없습니다.
 
-```
-lfai-mxcm/
-├── index.html          # 단일 페이지 랜딩 (CSS 인라인)
-├── 404.html
-├── assets/
-│   └── mark.svg        # 로고 (기와지붕 + 쇼핑카트)
-├── site.webmanifest    # PWA 매니페스트
-├── robots.txt
-├── sitemap.xml
-└── .nojekyll           # Jekyll 처리 비활성화
-```
+## 구성
 
-## 로컬 미리보기
+- `ui/`에 공개 화면, 상품 자료와 WebGPU 시장 모형이 있습니다. WebGPU를 사용할 수 없는 기기에서도 모형 이미지와 단계별 설명을 제공합니다.
+- `rail/`은 관계 데이터와 검색, WebGPU 및 Canvas 2D 렌더러를 포함합니다.
+- `portal/`은 포털 화면과 체험용 데이터로 구성됩니다. 회사 서버에 설치하면 로그인과 작업 처리는 별도 API를 사용합니다.
+- 이 저장소에는 실계정, 서버 설치 자료, 데이터베이스, 감사 키를 올리지 않습니다.
 
-```bash
-cd lfai-mxcm
-python3 -m http.server 8080
-# http://localhost:8080
-```
-
-## 배포 (GitHub Pages)
-
-이 레포의 `main` 브랜치 루트가 그대로 Pages로 서빙됩니다.
-
-1. GitHub 저장소: `dimas-40/lfai-mxcm`
-2. Settings → Pages → Source: **Deploy from a branch** → `main` / `/ (root)`
-3. 커밋 후 푸시하면 `https://dimas-40.github.io/lfai-mxcm/` 에 반영 (수십 초~수 분)
-
-```bash
-git add -A && git commit -m "update landing" && git push
-```
+로컬에서 `python3 -m http.server 8000 --bind 127.0.0.1` 실행 후 `http://127.0.0.1:8000/`을 열면 공개 체험 환경을 확인할 수 있습니다. 외부 스크립트와 글꼴 다운로드가 필요하지 않습니다.

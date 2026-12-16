@@ -1,7 +1,7 @@
 {
   "name": "MXCM — 전통시장의 맛을, 문 앞까지",
   "short_name": "MXCM",
-  "description": "전통시장 맛집을 발굴·상품화해 전 채널로 유통하고 새벽 보냉 배송하는 전통시장 커머스.",
+  "description": "시장 메뉴가 상품이 되는 과정을 따라가고 입점 제안서를 작성하세요.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

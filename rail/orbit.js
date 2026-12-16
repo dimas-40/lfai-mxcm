@@ -21,8 +21,7 @@ for(let j=1;j<18;j++){
   }
 }
 const $=id=>document.getElementById(id)
-// 사용자가 명시적으로 연 3D 쇼케이스 — OS 동작 줄이기와 무관하게 항상 움직입니다.
-const reduce={matches:false,addEventListener(){}}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 
 // Projected billboards share screen coordinates with hit testing. Each
 // instance represents a point light, a segment, or a moving data pulse.
