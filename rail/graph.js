@@ -6,7 +6,7 @@ const playIcon='<svg viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg>'
 const pauseIcon='<svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>'
 const arrow='<svg aria-hidden="true"><use href="#arrow"/></svg>'
 const compact=matchMedia('(max-width:840px),(max-height:560px)')
-const motion=matchMedia('(prefers-reduced-motion:reduce)')
+const motion={matches:false,addEventListener(){}}  // 자동 회전 — 동작 줄이기 무시(명시적 열람)
 const swatch=o=>`<i class="kg-dot" style="--o:${o.color}"></i>`
 const pos=i=>(i%3)*50+'% '+Math.floor(i/3)*50+'%'
 const world=$('network')
