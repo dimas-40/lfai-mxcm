@@ -1,0 +1,14 @@
+{
+  "name": "MXCM — 전통시장의 맛을, 문 앞까지",
+  "short_name": "MXCM",
+  "description": "전통시장 맛집을 발굴·상품화해 전 채널로 유통하고 새벽 보냉 배송하는 전통시장 커머스.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#061a13",
+  "theme_color": "#f7f4ed",
+  "lang": "ko",
+  "icons": [
+    { "src": "assets/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

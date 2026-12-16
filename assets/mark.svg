@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MXCM">
+  <rect width="64" height="64" rx="12" fill="#061a13"/>
+  <!-- 기와지붕 / hanok roof -->
+  <path d="M12 26 L32 14 L52 26" fill="none" stroke="#c9a877" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 26 Q14 24 12 25" fill="none" stroke="#c9a877" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M49 26 Q50 24 52 25" fill="none" stroke="#c9a877" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- 쇼핑 카트 / cart under the roof -->
+  <path d="M19 32 h3 l3.4 12 h13 l3-9 h-18" fill="none" stroke="#4ff0a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="27" cy="49" r="2.4" fill="#4ff0a8"/>
+  <circle cx="38" cy="49" r="2.4" fill="#4ff0a8"/>
+</svg>
