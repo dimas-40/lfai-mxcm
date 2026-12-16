@@ -203,3 +203,4 @@
 #ledger .mark:before{content:"";position:absolute;inset:4px 5px 8px;border:1.6px solid currentColor;border-bottom:0;border-radius:4px 4px 0 0}
 #ledger .close svg{width:17px;height:17px}
 #ledger .kg-object{display:grid;place-items:center;color:#042722}#ledger .kg-object svg{width:51%;height:51%}#ledger summary:after{content:none}
+#ledger{--mint:#f3d595}#ledger h2,#ledger h3{font-family:inherit}#ledger h2{font-weight:650}#kgChecks summary{display:flex;align-items:center;gap:9px}#kgChecks summary:after{content:"+";margin-left:auto;color:#dbbf8e}#kgChecks[open] summary:after{content:"−"}

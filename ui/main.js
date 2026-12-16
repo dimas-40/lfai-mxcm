@@ -1,4 +1,4 @@
-import {steps, products, channels, faq, plate} from './content.js'
+import {steps, products, channels, faq} from './content.js'
 import {mount} from './gpu.js'
 import {createViewer} from '../rail/graph.js'
 
@@ -19,7 +19,8 @@ Array.from($('stages').children).forEach((el,i)=>el.onclick=()=>select(i))
 select(0)
 mount($('scene'),pins,select)
 
-build('dishes',products,([shop,title,summary],i)=>`<button>${plate(i)}<div class="dishTitle"><div class="meta">${shop}<b>↗</b></div><h3>${title}</h3><p>${summary}</p></div></button>`)
+const plate=i=>`<img class="plate" src="assets/${['rice','dumplings','soup'][i]}.webp" alt="" width="720" height="720" loading="lazy">`
+build('dishes',products,([shop,title,summary],i)=>`<button><div class="picture">${plate(i)}</div><div class="dishTitle"><div class="meta">${shop}<b>↗</b></div><h3>${title}</h3><p>${summary}</p></div></button>`)
 Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
   const [shop,title,,body,channel,check,node]=products[i]
   $('dishInfo').innerHTML=`${plate(i)}<div class="eyebrow">${shop} · 기획 예시</div><h2>${title}</h2><p>${body}</p>
@@ -27,7 +28,7 @@ Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
     <button class="secondary" data-onto="${node}">관련 업무 살펴보기 ↗</button>`
   $('dish').showModal()
 })
-build('channels',channels,([title,desc],i)=>`<article><small>${no(i)} / 04</small><h3>${title}</h3><p>${desc}</p></article>`)
+build('channels',channels,([title,desc],i)=>`<article><small>${no(i)}</small><h3>${title}</h3><p>${desc}</p></article>`)
 build('faq',faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)
 function toggle(visible){
   $('nav').classList.toggle('open',visible)
@@ -105,3 +106,41 @@ form.onsubmit=async e=>{
   }catch{msg.textContent='접수 결과를 확인할 수 없습니다. 파일을 저장하고 담당자에게 문의하세요.'}
   finally{send.disabled=false}
 }
+
+// Manually paged so visitors control the pace of the three stories.
+const stories=[
+ ['전통시장에서 온 한 끼','시장의 맛을,','문 앞까지.','오랜 단골이 기억하는 그 맛을','집에서도 즐길 수 있도록, 점포와 함께 만듭니다.','시장 메뉴 보기','#menu'],
+ ['한 알에 담긴 손맛','주름 하나,','손끝의 정성.','만두피의 두께부터 한 알의 무게까지,','점포와 함께 빚고 맛보며 기준을 정합니다.','상품화 과정 보기','#business'],
+ ['마음을 담는 포장','정성껏 담아,','소중한 분께.','혼자 먹는 한 끼부터 여럿이 나눌 선물까지,','받는 사람에 맞춰 분량과 포장을 고릅니다.','판매 채널 보기','#channel']
+]
+let cursor=0
+const frames=document.querySelectorAll('.stills img')
+function nextStory(delta){
+ cursor=(cursor+stories.length+delta)%stories.length
+ const [tag,a,b,c,d,link,hash]=stories[cursor]
+ frames.forEach((el,i)=>{
+  el.classList.toggle('current',cursor===i)
+  el.setAttribute('aria-hidden',String(i!==cursor))
+ })
+ $('motif').textContent=tag
+ $('headline').innerHTML=a+'<br>'+b
+ $('lede').innerHTML=c+'<br>'+d
+ $('explore').querySelector('span').textContent=link
+ $('explore').href=hash
+ $('folio').textContent=no(cursor)
+ document.querySelector('.album b').style.transform='translateX('+cursor*100+'%)'
+}
+$('prevStory').onclick=()=>nextStory(-1)
+$('nextStory').onclick=()=>nextStory(1)
+const cover=document.querySelector('.hero')
+let start
+cover.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
+cover.addEventListener('touchend',e=>{
+ if(!start)return
+ const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY
+ if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.8)nextStory(dx<0?1:-1)
+ start=null
+},{passive:true})
+cover.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')nextStory(e.key==='ArrowLeft'?-1:1)
+})

@@ -1,12 +1,12 @@
 {
-  "name": "MXCM — 전통시장의 맛을, 문 앞까지",
-  "short_name": "MXCM",
+  "name": "맥스커머스 MXCM — 시장의 맛을, 문 앞까지",
+  "short_name": "맥스커머스",
   "description": "시장 메뉴가 상품이 되는 과정을 따라가고 입점 제안서를 작성하세요.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#061a13",
-  "theme_color": "#f7f4ed",
+  "background_color": "#160e08",
+  "theme_color": "#160e08",
   "lang": "ko",
   "icons": [
     { "src": "assets/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }

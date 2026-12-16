@@ -16,7 +16,7 @@ export const status={new:'신규 제안',planning:'기획 중',hold:'보류',act
 const roles={admin:'관리자',merch:'상품 기획',fulfil:'물류',finance:'정산',viewer:'조회'}
 const titles=['운영 현황','제안·상품','생산·재고','주문·배송','정산','활동 기록','자동화']
 const paths=['','V-01','P-03','L-06','G-44','G-08']
-export const logo=' <a class="brand" href="../"><img src="../assets/mark.svg" width="33" height="33" alt="">MXCM</a>'
+export const logo=' <a class="brand" href="../"><img src="../assets/mark.svg" width="33" height="33" alt="">맥스커머스</a>'
 const badge=t=>`<span class="chip ${t}">${status[t]}</span>`
 const sum=(rows,key)=>rows.reduce((n,r)=>n+key(r),0)
 const net=o=>o.gross-o.fee
@@ -38,7 +38,7 @@ export function layout(s,page){
  const due=r=>!r.due?'':`<small class="${r.due<=today?'urgent':''}">${r.due===today?'오늘':r.due.slice(5).replace('-','.')}${r.due<today?' 지연':'까지'}</small>`
  const nav=(id,html)=>`<button data-page="${id}" ${page===id?'aria-current="page"':''}>${html}</button>`
  const autoCount=(s.auto||preview(s)).inbox.length
- const top=`<aside>${logo}<span class="caption">업무 포털</span>
+ const top=`<aside>${logo}<span class="caption">MXCM　 /　 업무 포털</span>
    <nav aria-label="업무 메뉴">${titles.map((t,i)=>nav(i,icon([9,0,4,6,10,8,12][i])+t+(i===6?`<i class="counter">${autoCount}</i>`:''))).join('')}</nav>
    <div class="asideFoot">${related(0,'상품 온톨로지')}<a href="../">공개 웹사이트 ↗</a></div></aside>
    <main><header><div><span class="dot"></span>${demo?'체험 모드':'업무 서버'}<time>${today.replaceAll('-','. ')}</time></div>

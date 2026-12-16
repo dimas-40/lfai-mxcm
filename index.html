@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MXCM · 시장의 맛을, 문 앞까지</title>
+<title>맥스커머스 MXCM · 시장의 맛을, 문 앞까지</title>
 <meta name="description" content="시장 점포와 함께 메뉴를 발굴하고 상품을 기획합니다. 생산과 포장, 판매와 배송까지 상품의 여정을 따라가 보세요.">
 <link rel="canonical" href="https://dimas-40.github.io/lfai-mxcm/">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/mark.svg">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#fbf8ef">
-<meta property="og:title" content="MXCM · 시장의 맛을, 문 앞까지">
+<meta name="theme-color" content="#160e08">
+<meta property="og:title" content="맥스커머스 MXCM · 시장의 맛을, 문 앞까지">
 <meta property="og:description" content="전통시장 한 끼가 상품이 되는 다섯 단계를 입체 지도로 만나보세요.">
-<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/assets/market.webp">
+<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/assets/mandu.webp">
 <meta property="og:type" content="website">
+<link rel="preload" href="assets/myeongjo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ui/site.css">
 <link rel="stylesheet" href="rail/graph.css">
 <script type="module" src="ui/main.js"></script>
@@ -29,20 +30,48 @@
 
 <header class="top">
  <div class="wrap row">
-  <a href="./" class="brand"><img src="assets/mark.svg" alt="" width="37" height="37">MXCM</a>
-  <nav id="nav"><a href="#business">상품화 과정</a><a href="#menu">시장 메뉴</a><a href="#channel">판매 채널</a><a href="#project">지역 협력</a><a href="#contact">입점·제휴</a></nav>
-  <a class="portal" href="portal/">업무 포털 <span>↗</span></a>
+  <a href="./" class="brand" aria-label="맥스커머스 홈"><img src="assets/mark.svg" alt="" width="44" height="44">맥스커머스</a>
+  <nav id="nav" aria-label="주 메뉴"><a href="#menu">시장 메뉴</a><a href="#business">상품화 과정</a><a href="#channel">판매 채널</a><a href="#project">지역 협력</a><a href="#contact">입점·제휴</a></nav>
+  <a class="portal" href="portal/">업무 포털 <svg><use href="#arrow"/></svg></a>
   <button id="burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
  </div>
 </header>
 <main id="main">
-<section class="wrap hero">
- <div class="intro">
-  <div class="eyebrow"><i></i> 전통시장 상품화 파트너</div>
-  <h1>시장의 맛을,<br><em>문 앞까지<span>.</span></em></h1>
-  <p>동네 시장의 대표 메뉴를 집에서도 즐길 수 있도록, 점포와 함께 조리법을 다듬고 포장부터 배송까지 설계합니다.</p>
-  <div class="actions"><a class="btn" href="#contact">입점·제휴 제안 <span>↗</span></a><button class="secondary" type="button" data-onto=""><svg><use href="#nodes"/></svg>3D 관계도</button></div>
+<section class="hero" aria-label="맥스커머스 이야기" aria-roledescription="슬라이드">
+ <div class="stills">
+  <img class="current" src="assets/mandu.webp" width="1902" height="827" fetchpriority="high" alt="창살 사이로 들어온 햇빛 아래 소반에 올린 따뜻한 손만두">
+  <img src="assets/craft.webp" width="1902" height="827" fetchpriority="low" alt="만두피에 한 주름씩 모양을 내는 손" aria-hidden="true">
+  <img src="assets/bojagi.webp" width="1902" height="827" fetchpriority="low" alt="비취색 보자기에 싸서 매듭을 지은 선물" aria-hidden="true">
  </div>
+ <div class="wrap cover">
+  <div class="intro" aria-live="polite" aria-atomic="true">
+   <div class="foreword"><i></i><span id="motif">전통시장에서 온 한 끼</span></div>
+   <h1 id="headline">시장의 맛을,<br>문 앞까지.</h1>
+   <p id="lede">오랜 단골이 기억하는 그 맛을<br>집에서도 즐길 수 있도록, 점포와 함께 만듭니다.</p>
+   <a class="btn" id="explore" href="#menu"><span>시장 메뉴 보기</span><svg><use href="#arrow"/></svg></a>
+  </div>
+  <div class="album">
+   <button aria-label="이전 이야기" id="prevStory"><svg><use href="#arrow"/></svg></button>
+   <span id="folio">01</span><i><b></b></i><span>03</span>
+   <button aria-label="다음 이야기" id="nextStory"><svg><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+</section>
+<section id="menu" class="wrap section">
+ <div class="chapter"><img src="assets/knot.svg" width="75" height="42" alt=""><h2>장터에서 만난 세 가지 맛</h2>
+ <p>시장의 대표 메뉴를 집에서 즐기는 한 끼로 기획했습니다.</p></div>
+ <div id="dishes" class="dishes"></div>
+ <p class="note">점포와 메뉴는 상품 기획 예시이며, 이미지는 인공지능으로 제작했습니다.</p>
+</section>
+<section class="journey" id="business">
+ <div class="wrap route">
+  <div class="routeInfo">
+   <div class="eyebrow"><i></i> 상품화 과정</div>
+   <h2>시장에서 식탁까지</h2>
+   <div class="steps" id="stages" role="group" aria-label="상품화 과정"></div>
+   <div id="explanation" aria-live="polite"></div>
+   <button class="secondary" data-onto=""><svg><use href="#nodes"/></svg>3D 관계도 열기</button>
+  </div>
  <div class="scene" id="scene">
   <div class="ground"></div>
   <canvas aria-label="기와지붕 시장과 생산 시설, 배송 차량이 놓인 입체 지도"></canvas>
@@ -54,35 +83,27 @@
    </div>
   </div>
  </div>
-</section>
-<section class="wrap route" id="business">
- <div class="steps" id="stages" role="group" aria-label="상품화 과정"></div>
- <div id="explanation" aria-live="polite"></div>
-</section>
-<section id="menu" class="wrap section">
- <div class="eyebrow"><i></i> 상품 기획 예시</div>
- <div class="headline"><h2>시장 한 끼의 변신</h2><p>가상의 점포 세 곳을 통해 메뉴별 기획안을 살펴보세요. 실제 판매 상품은 아닙니다.</p></div>
- <div id="dishes" class="dishes"></div>
+ </div>
 </section>
 <section id="channel" class="green">
  <div class="wrap section">
-  <div class="eyebrow"><i></i> 유통 설계</div><div class="headline"><h2>고객을 만나는 네 가지 방법</h2><p>같은 메뉴라도 고객이 구매하고 보관하는 방식에 맞춰 용량과 포장, 출고 단위를 정합니다.</p></div>
+  <div class="eyebrow"><i></i> 유통 설계</div><div class="headline"><h2>고객을 만나는 네 가지 길</h2><p>같은 메뉴라도 고객이 구매하고 보관하는 방식에 맞춰 용량과 포장, 출고 단위를 정합니다.</p></div>
   <div id="channels" class="channels"></div>
   <button data-onto="5" class="textLink">판매 채널의 관계 살펴보기　↗</button>
  </div>
 </section>
 <section class="wrap section project" id="project">
- <div><div class="eyebrow"><i></i> 지자체·상인회 협력</div><h2>지역의 맛이<br>다시 시장의 수익으로</h2><p>상인회와 시장을 진단한 뒤 점포별 계약, 상품 규격 검토, 판매 개시, 정산과 판로 확대까지 다섯 단계로 진행합니다. 지역 기획전은 온누리상품권 사용 가능 여부와 정산 방식을 먼저 확인합니다.</p>
+ <div><div class="eyebrow"><i></i> 지자체·상인회 협력</div><h2>지역의 맛이 <br>시장의 수익으로</h2><p>상인회와 함께 참여 점포를 찾고, 상품 기획과 계약부터 판매와 정산까지 함께합니다. 지역 기획전은 온누리상품권 사용 가능 여부와 정산 방식을 먼저 확인합니다.</p>
   <button class="secondary" data-onto="8">협력 구조 살펴보기 ↗</button></div>
  <div id="faq"></div>
 </section>
-<section class="wrap contact" id="contact">
- <div><div class="eyebrow"><i></i> 파트너 문의</div><h2>함께 만들 메뉴가 있나요?</h2><p>시장과 점포, 제안할 메뉴를 알려주세요. 제안서는 작성 후 파일로 보관할 수 있습니다.</p>
- <div class="contactLinks"><a href="mailto:contact@mxcm.co.kr">contact@mxcm.co.kr</a><a href="tel:+827077041233">070-7704-1233</a></div></div>
- <button class="btn" id="offer">제안서 작성 <span>↗</span></button>
+<section class="contact" id="contact">
+ <div class="wrap"><div class="eyebrow"><i></i> 입점·제휴</div><h2>함께 만들 메뉴가 있나요?</h2><p>시장과 점포, 제안할 메뉴를 알려주세요. 제안서는 작성 후 파일로 보관할 수 있습니다.</p>
+ <div class="contactLinks"><a href="mailto:contact@mxcm.co.kr">contact@mxcm.co.kr</a><a href="tel:+827077041233">070-7704-1233</a></div>
+ <button class="btn" id="offer">제안서 작성 <svg><use href="#arrow"/></svg></button></div>
 </section>
 </main>
-<footer class="wrap bottom"><a class="brand" href="./"><img src="assets/mark.svg" alt="" width="31" height="31">MXCM</a><span>© 2026 맥스커머스</span><a href="portal/">업무 포털 ↗</a><a href="#main">위로 ↑</a></footer>
+<footer class="wrap bottom"><a class="brand" href="./"><img src="assets/mark.svg" alt="" width="31" height="31">맥스커머스</a><span>© 2026 MXCM</span><a href="portal/">업무 포털 ↗</a><a href="#main">위로 ↑</a></footer>
 <dialog class="sheet" id="dish"><button data-close class="x" aria-label="닫기">×</button><div id="dishInfo"></div></dialog>
 <dialog class="sheet" id="proposal" aria-labelledby="proposalName">
  <button data-close class="x" aria-label="닫기">×</button>
@@ -102,7 +123,7 @@
 </dialog>
 <dialog id="ledger" aria-labelledby="graphTitle">
  <div class="kg-head">
-  <div class="kg-brand"><span class="mark" aria-hidden="true"></span>MXCM</div>
+  <div class="kg-brand"><img width="30" height="30" src="assets/mark.svg" alt="">MXCM</div>
   <h2 id="graphTitle">상품 온톨로지</h2>
   <span class="kg-demo">DEMO</span>
   <button class="close" aria-label="관계도 닫기"><span>닫기</span><svg><use href="#cross"/></svg></button>
