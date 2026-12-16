@@ -12,7 +12,6 @@ svg{width:20px;height:20px;vertical-align:middle}
 .skip{position:fixed;left:20px;top:-200px;background:white;z-index:30;padding:15px}
 .skip:focus{top:15px}
 .wrap{width:min(86%,1390px);margin-inline:auto}
-.top{position:absolute;inset:0 0 auto;z-index:4;color:#fffaf0;border-bottom:1px solid #fff7eb32}
 .row,.brand,nav,.portal,.actions,.btn,.secondary,.eyebrow,.sceneFoot,.camera,.steps,.steps button,.headline,.textLink,.bottom,.contactLinks,.meta,.album,.foreword{display:flex;align-items:center}
 .row,.headline,.meta{justify-content:space-between;gap:24px}
 .row{height:var(--bar);width:min(90%,1540px)}
@@ -22,41 +21,18 @@ nav{gap:clamp(28px,3.5vw,64px);font-size:15px;font-weight:500}
 nav a{padding:12px 0;position:relative}
 nav a:before{content:"";position:absolute;inset:auto 50% 4px;height:1px;background:currentColor;transition:.25s}
 nav a:hover:before{inset-inline:0}
-.portal{gap:14px;border:1px solid #fff8eb91;border-radius:2px;font-size:14px;padding:8px 17px}
+.portal{gap:14px;border:1px solid #867d6f;border-radius:2px;font-size:14px;padding:8px 17px}
 .portal svg{width:16px;transform:rotate(-45deg)}
-.portal:hover,.album button:hover{color:#ffdfaa}
 #burger{display:none}
-
-/* Photographic folio */
-.hero{isolation:isolate;position:relative;background:#140e09;color:#fffbf0;touch-action:pan-y pinch-zoom}
-.stills,.stills img,.stills:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 54%}
-.stills{overflow:hidden;z-index:-1}
-.stills img{opacity:0;transition:opacity .85s}
-.stills .current{opacity:1}
-.stills:after{content:'';background:linear-gradient(180deg,#100a06a6 0,transparent 26%,transparent 76%,#11090466),linear-gradient(90deg,#1009034f,transparent 62%)}
-.cover{display:flex;flex-direction:column;justify-content:center;position:relative;min-height:clamp(650px,48vw,950px);padding:calc(var(--bar) + 58px) 0 115px}
-.intro{padding-left:2%}
 .foreword,.eyebrow{color:#e9cd9d;gap:14px;font-size:15px;letter-spacing:.12em;font-weight:500}
 .foreword i,.eyebrow i{height:1px;width:34px;background:currentColor;position:relative}
 .foreword i:after,.eyebrow i:after{content:'';width:6px;height:6px;position:absolute;right:0;top:-2.5px;background:inherit;transform:rotate(45deg)}
 h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.07em;line-height:1.36;text-wrap:balance}
-h1{font-size:clamp(60px,5.05vw,100px);margin:22px 0 23px;line-height:1.3;white-space:nowrap;text-shadow:0 4px 30px #1809003d}
-.intro p{font-size:clamp(16px,1.22vw,21px);color:#eee7dc;line-height:1.9;font-weight:400}
 .btn,.secondary{min-height:50px;padding:13px 21px;gap:30px;font-size:15px;font-weight:600;justify-content:center;line-height:1.3;transition:color .25s,background .25s;width:max-content;border-radius:2px}
 .btn{color:#251b10;background:var(--paper)}
 .btn svg{width:22px;transition:transform .24s}
 .btn:hover{background:#efd3a8}
 .btn:hover svg{transform:translateX(4px)}
-#explore{margin-top:32px}
-.album{position:absolute;bottom:29px;left:calc(2% - 13px);gap:13px;font:400 15px/1 var(--serif);letter-spacing:.02em}
-.album button{width:44px;height:44px}
-.album svg{width:21px;height:21px}
-.album button:first-child svg{transform:scaleX(-1)}
-.album svg use,.portal svg use{stroke-width:1.4}
-.album i{width:100px;background:#fff8e65c;height:1px}
-.album b{display:block;height:100%;width:33.333%;background:#fff8e6;transition:transform .4s}
-.album span:last-of-type{color:#d4c8b8}
-
 /* Menu and sourcing */
 .section{padding-block:clamp(80px,7.5vw,135px)}
 #menu{padding-top:clamp(60px,5vw,92px)}
@@ -75,17 +51,7 @@ h2{font-size:clamp(34px,3.05vw,58px);font-weight:700}
 h3{font-size:clamp(23px,2vw,36px);font-weight:700}
 .dishTitle p{text-wrap:balance;color:var(--muted);margin-top:10px;max-width:375px}
 .note{font-size:13px;line-height:1.6;color:#766e5d;margin-top:32px}
-.journey{background:linear-gradient(110deg,#eee5d1a1,#e1d5ba66);border-top:1px solid var(--line);padding:clamp(64px,5vw,115px) 0}
-.route{grid-template-columns:.92fr 1.3fr;align-items:center;gap:5%}
-.eyebrow{color:var(--warm);font-size:14px;font-weight:600;margin-bottom:16px}
 .eyebrow i{width:23px}
-.steps{margin-top:29px;border-bottom:1px solid #c3b99f;justify-content:space-between}
-.steps button{gap:6px;min-height:52px;padding:6px 2px 12px;border-bottom:2px solid transparent;font-weight:500}
-.steps em{font:400 14px var(--serif);color:#826740}
-.steps [aria-pressed=true]{color:var(--warm);border-color:var(--warm);font-weight:700}
-#explanation{padding:25px 0;min-height:190px}
-#explanation b{font:700 22px var(--serif);letter-spacing:-.05em}
-#explanation p{color:var(--muted);margin:10px 0;font-size:16px;min-height:3.6em}
 #explanation button,.textLink{font-size:14px;font-weight:600;color:var(--warm);padding:4px 0;border-bottom:1px solid currentColor}
 .secondary{border:1px solid #9d927b;gap:10px}
 .secondary:hover{background:#e6dcc7}
@@ -128,7 +94,6 @@ h3{font-size:clamp(23px,2vw,36px);font-weight:700}
 #faq summary:after{content:"+";font-size:21px;color:var(--gold);line-height:1.4}
 #faq details[open] summary:after{content:"−"}
 #faq p{margin:12px 30px 0 0;max-width:100%}
-.contact{padding-block:clamp(68px,7vw,130px);background:linear-gradient(90deg,#130c06a8 0,transparent 72%),url(../assets/bojagi.webp) center 52%/cover;color:var(--paper)}
 .contact .eyebrow{color:#eacf9d}
 .contact p{margin:18px 0 10px;max-width:min(43%,420px);color:#f6ead7}
 .contactLinks,.bottom{gap:24px;flex-wrap:wrap}
@@ -157,31 +122,19 @@ h3{font-size:clamp(23px,2vw,36px);font-weight:700}
 #ledger .close{display:flex;align-items:center;gap:8px;margin-left:auto}
 @media(max-width:1120px){
  .wrap{width:90%}.row{width:92%}nav{gap:24px}
- .cover{min-height:615px}.sceneFoot{bottom:-6%;left:2%;right:2%}.guide{display:none}
- .headline p{max-width:320px}.route{grid-template-columns:1fr 1.18fr}
- .steps button{flex-direction:column;font-size:15px;padding-inline:6px}
- .contact p{max-width:48%}.album{bottom:24px}
+ .contact p{max-width:48%}
 }
 @media(max-width:900px){
  :root{--bar:70px}.brand{font-size:21px;gap:8px}.brand img{width:34px}
  .row{gap:14px}.portal{margin-left:auto;padding:5px 11px;gap:6px;font-size:13px}
  #burger{display:grid;align-content:center;gap:7px;width:34px;height:44px;justify-content:center}
  #burger i{width:23px;height:1.5px;background:currentColor}
- nav{display:none;position:absolute;inset:100% 0 auto;background:#201910fa;padding:12px 5% 24px;box-shadow:0 10px 20px #0002}
+ nav{display:none;position:absolute;inset:100% 0 auto;background:#201910fa;color:#fff;padding:12px 5% 24px;box-shadow:0 10px 20px #0002}
  nav.open{display:grid;gap:0}nav a{border-bottom:1px solid #f0e0cf30}
- .intro p{font-size:15px}.foreword{font-size:13px}.stills img{object-position:57% 50%}
- .stills:after{background:linear-gradient(#0a0605aa,transparent 27%,transparent 75%,#0e090480),linear-gradient(90deg,#10080099 5%,transparent 73%)}
- h1{font-size:54px}.cover{min-height:580px;padding-block:117px 110px}
- .intro{padding-left:0}.album{left:-13px;bottom:20px}
  .dishes{gap:16px}.dishTitle p,.channels p{font-size:15px}
  .channels{grid-template-columns:repeat(2,minmax(0,1fr))}
  .channels article{padding:18px 0}.channels h3{margin:7px 0 12px}
- .route,.project{grid-template-columns:1fr;gap:30px}
- .scene{grid-row:1;width:min(100%,530px);margin:auto}
- .routeInfo{text-align:center;margin-top:19px}.routeInfo .eyebrow{justify-content:center}
- .routeInfo .secondary{margin:auto}
- .steps{margin:20px auto 0;max-width:470px}
- #explanation{max-width:480px;min-height:0;margin:auto}
+ .project{grid-template-columns:1fr;gap:30px}
  .headline{align-items:flex-start;flex-direction:column;gap:12px}
  .headline p,.project p{max-width:570px}.project h2 br{display:none}
  .contact{background-position:55% center}.contact p{max-width:52%}
@@ -191,31 +144,18 @@ h3{font-size:clamp(23px,2vw,36px);font-weight:700}
  :root{--bar:66px}
  .wrap{width:89%}.row{width:91%;gap:9px}
  .brand{font-size:20px}.brand img{width:31px}.portal{border:0;padding:7px 3px}
- .cover{min-height:0;justify-content:start;padding:calc(var(--bar) + 41px) 0 clamp(285px,82vw,475px)}
- .hero{background:#160e08}.stills img{top:auto;height:clamp(335px,99vw,565px);object-position:84% 50%;mask-image:linear-gradient(transparent 0,#000 31%)}
- .stills img:nth-child(2){object-position:82% 50%}.stills img:nth-child(3){object-position:85% 50%}
- .stills:after{background:linear-gradient(0deg,#0d0806ad 0,transparent 14%,transparent 100%)}
- .intro{padding-left:1.5%}.foreword{font-size:12px;gap:12px}.foreword i{width:25px}
- h1{font-size:clamp(42px,11.6vw,62px);margin:15px 0 14px;line-height:1.34}
- .intro p{font-size:clamp(13px,3.67vw,16px);line-height:1.85}
- #explore{margin-top:20px}.btn,.secondary{min-height:45px;padding:12px 16px;font-size:14px;gap:19px}
- .album{bottom:10px;gap:10px;font-size:13px;left:calc(1.5% - 12px)}.album i{width:76px}
  .section{padding-block:62px}#menu{padding-top:46px}.chapter{margin:0 auto 30px}
  .chapter img{width:51px}.chapter p{font-size:14px;max-width:240px;margin:12px auto 0}
  h2{font-size:clamp(26px,6.8vw,34px)}
  .dishes{grid-template-columns:1fr;gap:35px}
  .picture .plate{aspect-ratio:1.29}.dishTitle{padding-top:12px}.dishTitle p{margin-top:7px;max-width:100%}
  .meta{font-size:13px;margin-bottom:0}.note{font-size:12px;margin-top:22px}
- .journey{padding-block:42px 55px}.route{gap:28px}.routeInfo{margin-top:24px}
- .sceneFoot{bottom:-9%}.camera button{height:34px;width:34px}
  #markers button{width:29px;height:29px;font-size:12px}
- .steps button{font-size:14px}.steps em{font-size:13px}
  #explanation p,.project p,.headline p,.contact p,#faq p{font-size:15px}
  .channels{gap:20px}.channels h3{font-size:20px}.channels p{font-size:14px}
  .headline{margin-bottom:30px}.eyebrow{font-size:13px}
  #faq summary{font-size:16px}#faq details{padding-block:18px}
  .project h2 br{display:initial}
- .contact{background:linear-gradient(90deg,#100a04d9,#140b05ad 48%,#160d0545),url(../assets/bojagi.webp) 70% center/cover}
  .contact p{max-width:92%}.contactLinks{gap:6px 16px;flex-wrap:wrap}
  .bottom{margin-block:32px;font-size:13px;gap:14px 18px}.bottom span{min-width:40%}
  .sheet{padding:20px}.sheet h2{font-size:25px}.sheet .actions{gap:7px}

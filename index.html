@@ -9,13 +9,15 @@
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/mark.svg">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#160e08">
+<meta name="theme-color" content="#f9f6ec">
 <meta property="og:title" content="맥스커머스 MXCM · 시장의 맛을, 문 앞까지">
 <meta property="og:description" content="전통시장 한 끼가 상품이 되는 다섯 단계를 입체 지도로 만나보세요.">
-<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/assets/mandu.webp">
+<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/assets/market.webp">
 <meta property="og:type" content="website">
 <link rel="preload" href="assets/myeongjo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ui/site.css">
+<link rel="stylesheet" href="ui/market.css">
+<link rel="stylesheet" href="ui/serving.css">
 <link rel="stylesheet" href="rail/graph.css">
 <script type="module" src="ui/main.js"></script>
 </head>
@@ -31,59 +33,71 @@
 <header class="top">
  <div class="wrap row">
   <a href="./" class="brand" aria-label="맥스커머스 홈"><img src="assets/mark.svg" alt="" width="44" height="44">맥스커머스</a>
-  <nav id="nav" aria-label="주 메뉴"><a href="#menu">시장 메뉴</a><a href="#business">상품화 과정</a><a href="#channel">판매 채널</a><a href="#project">지역 협력</a><a href="#contact">입점·제휴</a></nav>
+  <nav id="nav" aria-label="주 메뉴"><a href="#business">3D 시장</a><a href="#serving">3D 메뉴</a><a href="#channel">판매 채널</a><a href="#project">지역 협력</a><a href="#contact">입점·제휴</a></nav>
   <a class="portal" href="portal/">업무 포털 <svg><use href="#arrow"/></svg></a>
   <button id="burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
  </div>
 </header>
 <main id="main">
-<section class="hero" aria-label="맥스커머스 이야기" aria-roledescription="슬라이드">
- <div class="stills">
-  <img class="current" src="assets/mandu.webp" width="1902" height="827" fetchpriority="high" alt="창살 사이로 들어온 햇빛 아래 소반에 올린 따뜻한 손만두">
-  <img src="assets/craft.webp" width="1902" height="827" fetchpriority="low" alt="만두피에 한 주름씩 모양을 내는 손" aria-hidden="true">
-  <img src="assets/bojagi.webp" width="1902" height="827" fetchpriority="low" alt="비취색 보자기에 싸서 매듭을 지은 선물" aria-hidden="true">
+<section class="hero" id="business" aria-label="입체 시장과 상품화 과정">
+ <div class="sky" aria-hidden="true"><i></i><canvas id="threads"></canvas></div>
+ <div class="world wrap">
+  <div class="intro">
+   <div class="eyebrow"><i></i> 전통시장에서 온 한 끼</div>
+   <h1>시장의 맛을,<br>문 앞까지<span>.</span></h1>
+   <p>점포에서 만난 한 끼가 상품이 되어<br>집에 닿기까지, 장터를 따라가 보세요.</p>
+   <div class="actions"><button id="tour" class="btn"><svg><use href="#cube"/></svg><span>시장 둘러보기</span></button><button class="secondary" data-onto=""><svg><use href="#nodes"/></svg>3D 관계도</button></div>
+   <a class="goFood" href="#serving"><i><img src="assets/dumplings.webp" alt=""></i>손만두 3D로 보기 <svg><use href="#arrow"/></svg></a>
+  </div>
+  <div class="viewer">
+   <div class="scene" id="scene">
+    <div class="ground"></div>
+    <canvas tabindex="0" aria-label="시장 입체 모형. 건물이나 차를 선택하세요. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소합니다."></canvas>
+    <div id="markers"></div>
+    <div class="sceneFoot">
+     <div class="signature"><span data-engine>시장 모형</span><span class="guide">끌어서 회전 · 건물 선택</span></div>
+     <div class="camera">
+      <button data-light aria-pressed="false" title="낮과 밤 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19.5 15a8 8 0 0 1-10-11A8.6 8.6 0 1 0 19.5 15Z"/><path d="M17 3v6m-3-3h6"/></svg><span>야시장</span></button>
+      <button data-spin aria-label="움직임 멈춤">Ⅱ</button><button data-zoom=".85" aria-label="축소">−</button><button data-zoom="1.18" aria-label="확대">+</button>
+      <button data-reset title="전체 시장 보기" aria-label="시점 초기화">↺</button>
+     </div>
+     <button id="expand" title="크게 보기" aria-label="크게 보기" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+    </div>
+   </div>
+  </div>
  </div>
- <div class="wrap cover">
-  <div class="intro" aria-live="polite" aria-atomic="true">
-   <div class="foreword"><i></i><span id="motif">전통시장에서 온 한 끼</span></div>
-   <h1 id="headline">시장의 맛을,<br>문 앞까지.</h1>
-   <p id="lede">오랜 단골이 기억하는 그 맛을<br>집에서도 즐길 수 있도록, 점포와 함께 만듭니다.</p>
-   <a class="btn" id="explore" href="#menu"><span>시장 메뉴 보기</span><svg><use href="#arrow"/></svg></a>
-  </div>
-  <div class="album">
-   <button aria-label="이전 이야기" id="prevStory"><svg><use href="#arrow"/></svg></button>
-   <span id="folio">01</span><i><b></b></i><span>03</span>
-   <button aria-label="다음 이야기" id="nextStory"><svg><use href="#arrow"/></svg></button>
-  </div>
+ <div class="wrap route">
+  <div class="steps" id="stages" role="group" aria-label="상품화 단계"></div>
+  <div id="explanation" aria-live="polite"></div>
  </div>
 </section>
-<section id="menu" class="wrap section">
+<section id="menu" class="foodSection"><div id="serving" aria-label="음식 사진과 상품화 과정">
+ <div class="tasting wrap">
+  <div class="dishIntro">
+   <div class="eyebrow"><i></i> 한 접시가 상품이 되기까지</div>
+   <h2 id="dishName">손으로 빚은 만두</h2>
+   <div id="picks" role="group" aria-label="메뉴 선택"></div>
+  </div>
+  <div class="stageFood">
+   <div id="tabletop">
+    <canvas id="porcelain" tabindex="0" aria-label="음식 모형. 드래그하거나 방향키를 눌러 시점을 바꾸세요."></canvas>
+    <canvas id="orbit" aria-hidden="true"></canvas>
+    <div id="points" role="group" aria-label="사진 속 상품화 단계"></div>
+   </div>
+   <div class="dishTools"><small id="dishEngine">메뉴 사진</small><span id="dishHint">사진 위 지점을 선택하세요</span><button id="dishPlay" aria-label="자동 회전">Ⅱ</button><button id="dishReset" aria-label="접시 시점 초기화">↺</button></div>
+  </div>
+  <div class="dishStory">
+   <div id="narrative" aria-live="polite"></div>
+   <div class="paths"><button id="dishMap" data-onto="2"><svg><use href="#nodes"/></svg> 연관 업무</button><a href="portal/#order">손만두 주문 실습 <svg><use href="#arrow"/></svg></a></div>
+  </div>
+ </div>
+</div>
+<div class="wrap section">
  <div class="chapter"><img src="assets/knot.svg" width="75" height="42" alt=""><h2>장터에서 만난 세 가지 맛</h2>
  <p>시장의 대표 메뉴를 집에서 즐기는 한 끼로 기획했습니다.</p></div>
  <div id="dishes" class="dishes"></div>
  <p class="note">점포와 메뉴는 상품 기획 예시이며, 이미지는 인공지능으로 제작했습니다.</p>
-</section>
-<section class="journey" id="business">
- <div class="wrap route">
-  <div class="routeInfo">
-   <div class="eyebrow"><i></i> 상품화 과정</div>
-   <h2>시장에서 식탁까지</h2>
-   <div class="steps" id="stages" role="group" aria-label="상품화 과정"></div>
-   <div id="explanation" aria-live="polite"></div>
-   <button class="secondary" data-onto=""><svg><use href="#nodes"/></svg>3D 관계도 열기</button>
-  </div>
- <div class="scene" id="scene">
-  <div class="ground"></div>
-  <canvas aria-label="기와지붕 시장과 생산 시설, 배송 차량이 놓인 입체 지도"></canvas>
-  <div id="markers"></div>
-  <div class="sceneFoot"><span data-engine>입체 모형</span><span class="guide">번호를 눌러 보세요</span>
-   <div class="camera">
-    <button data-spin aria-label="회전 멈춤">Ⅱ</button><button data-zoom="-.12" aria-label="축소">−</button>
-    <button data-zoom=".12" aria-label="확대">+</button><button data-reset aria-label="시점 초기화">↺</button>
-   </div>
-  </div>
- </div>
- </div>
+</div>
 </section>
 <section id="channel" class="green">
  <div class="wrap section">

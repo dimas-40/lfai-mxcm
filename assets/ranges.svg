@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="a" x2="0" y2="1"><stop stop-color="#5a8175"/><stop offset="1" stop-color="#7f9780" stop-opacity="0"/></linearGradient>
+ <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".025 .065" numOctaves="4" result="rough"/><feDisplacementMap in="SourceGraphic" in2="rough" scale="27" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs>
+<g fill="url(#a)" filter="url(#ink)">
+<path opacity=".22" d="M-20 425Q76 454 156 520L456 498 731 365 980 325Q1020 195 1098 242L1210 138 1270 159 1380 66 1435 127 1484 109 1640 196V657H-20Z"/>
+<path opacity=".25" d="M-20 455 46 480 141 575 194 567 318 622 761 460 1145 191 1191 184 1218 212 1280 172 1383 236 1478 155 1525 192 1640 96V493H-20Z"/>
+<path opacity=".32" d="M1062 452Q1200 211 1303 275L1387 229 1447 262 1554 186 1650 266V525H1062Z"/>
+<path opacity=".20" d="M-20 500 55 512 138 580 196 571 330 625 548 540 638 590 1046 513 1282 308 1465 358 1640 266V690H-20Z"/>
+</g>
+<g fill="none" stroke="#584e3b" stroke-width="2" opacity=".68" stroke-linecap="round">
+<path d="M1118 95q9-1 13 6 3-8 11-9m-65 40q6-1 10 4 3-6 10-6m-40-18q5-2 8 2 3-5 8-6"/>
+</g></svg>

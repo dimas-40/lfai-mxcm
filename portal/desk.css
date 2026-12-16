@@ -146,15 +146,15 @@ li{margin-bottom:10px}
 .engine p{max-width:740px}.engine small{color:#e6f0ed}
 .sub{margin:24px 0 12px}
 .counter{font:600 12px/20px Arial;color:#184632;background:#f4dba7;border-radius:6px;min-width:21px;margin-left:auto;text-align:center}
-.autoLink{margin:-9px 0 13px}.autoLink button{display:flex;align-items:center;color:var(--green);padding:5px 0;gap:7px;background:none;min-height:35px}
+.autoLink{display:flex;gap:24px;flex-wrap:wrap;margin:-9px 0 13px}.autoLink button{display:flex;align-items:center;color:var(--green);padding:5px 0;gap:7px;background:none;min-height:35px}
 @media(max-width:960px){nav button{padding-inline:6px;gap:4px}}
 @media(max-width:760px){
  nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px;gap:3px}
  nav button{padding:7px 1px;justify-content:center;font-size:13px;gap:5px;min-height:37px}
- nav button:last-child{grid-column:span 2;border:1px solid #6e9b89}.counter{margin-left:4px}
- .autoLink{display:none}
+ nav button:last-child{grid-column:auto;border:1px solid #6e9b89}.counter{margin-left:4px}
+ .autoLink{gap:0;margin-top:0;justify-content:space-between}
 }
-@media(max-width:444px){nav button:not(:last-child) svg{display:none}}
+@media(max-width:444px){nav button svg{display:none}}
 @media(max-width:360px){nav button{font-size:12px}}
 
 .login h1,main h1{font-family:var(--serif);letter-spacing:-.06em}

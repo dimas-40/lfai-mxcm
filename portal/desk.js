@@ -1,7 +1,9 @@
+import {setup} from './simulator.js'
+let releasePractice
 import {demo, layout, logo, esc, label, channel, status, money, packing} from './views.js'
 
 const $=id=>document.getElementById(id),app=$('app'),panel=$('panel')
-let s,page=location.hash==='#automation'?6:0,sandbox,timer,refreshTimer
+let s,page=location.hash==='#order'?7:location.hash==='#automation'?6:0,sandbox,timer,refreshTimer
 const formData=f=>Object.fromEntries(new FormData(f))
 function notice(text){
  const el=$('notice')
@@ -29,7 +31,7 @@ async function api(resource,payload){
  return data
 }
 function login(){
- s=null;page=0
+ releasePractice?.();s=null;page=location.hash==='#order'?7:location.hash==='#automation'?6:0
  clearTimeout(refreshTimer)
  if(panel.open)panel.close()
  app.innerHTML=`<div class="login"><div>${logo}<h1>직원 로그인</h1><p>설치 서버에 등록된 계정으로 접속하세요.</p>
@@ -57,7 +59,9 @@ async function load(){
  paint()
 }
 function paint(){
+ releasePractice?.()
  app.innerHTML=layout(s,page)
+ if(page===7)releasePractice=setup($('simulator'),api,demo,s.me.role)
  document.title=app.querySelector('h1').textContent+' · MXCM 업무 포털'
  if($('search'))$('search').oninput=e=>{
    const q=e.target.value.trim().toLowerCase()
@@ -77,12 +81,12 @@ app.addEventListener('click',async e=>{
  if(!b||!s)return
  try{
   if(b.hasAttribute('data-page')){
-    page=Number(b.dataset.page);history.replaceState(null,'',page===6?'#automation':location.pathname);paint();scrollTo(0,0)
+    page=Number(b.dataset.page);history.replaceState(null,'',page===7?'#order':page===6?'#automation':location.pathname);paint();scrollTo(0,0)
     app.querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'})
   }
   if(b.dataset.op)edit(b.dataset.op,Number(b.dataset.id))
   if(b.id==='sync'){await load();notice(demo?'체험 기록을 다시 표시했습니다.':'최신 기록을 불러왔습니다.')}
-  if(b.id==='help')modal('업무 처리 순서',help)
+  if(b.id==='help')modal('업무 처리 순서',page===7?'<p>전 과정 재생을 눌러 가상 주문을 따라가세요. 누락 예시에서 운송장 번호를 채우고 재계산하면 보류가 해제됩니다. 금액과 통제 기준을 바꿔 주문 손익과 분개장도 확인할 수 있습니다.</p>':help)
   if(b.id==='verify'){
     const r=await api('audit')
     modal('감사 원장 검증',`<p>${r.count}건 · ${r.ok?'연결 일치':'검증 실패, 관리자 점검 필요'}</p><code>${esc(r.head)}</code>`)

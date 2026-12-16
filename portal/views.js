@@ -10,11 +10,11 @@ export const packing={
  '오프라인':'납품 단위 · 냉장 진열 조건과 선물 세트 규격 확인',
  '지역 제휴':'상인회 행사 일정 · 상품권 사용 가능 여부와 정산 근거 확인'
 }
-export const label={scan:'자동 점검',submit:'제안 등록',plan:'기획 착수',hold:'보류',approve:'상품 승인',stock:'입고 등록',order:'주문 등록',ship:'출고 처리',cancel:'주문 취소',deliver:'배송 완료',settle:'정산 확인',
+export const label={practice:'모의 주문 저장',scan:'자동 점검',submit:'제안 등록',plan:'기획 착수',hold:'보류',approve:'상품 승인',stock:'입고 등록',order:'주문 등록',ship:'출고 처리',cancel:'주문 취소',deliver:'배송 완료',settle:'정산 확인',
  login:'로그인',logout:'로그아웃','user.add':'계정 생성','user.change':'계정 변경',restore:'백업 복원',operation:'업무 실행'}
 export const status={new:'신규 제안',planning:'기획 중',hold:'보류',active:'판매 승인',queued:'출고 대기',shipped:'배송 중',delivered:'정산 대기',settled:'정산 확인',cancelled:'취소'}
 const roles={admin:'관리자',merch:'상품 기획',fulfil:'물류',finance:'정산',viewer:'조회'}
-const titles=['운영 현황','제안·상품','생산·재고','주문·배송','정산','활동 기록','자동화']
+const titles=['운영 현황','제안·상품','생산·재고','주문·배송','정산','활동 기록','자동화','주문 실습']
 const paths=['','V-01','P-03','L-06','G-44','G-08']
 export const logo=' <a class="brand" href="../"><img src="../assets/mark.svg" width="33" height="33" alt="">맥스커머스</a>'
 const badge=t=>`<span class="chip ${t}">${status[t]}</span>`
@@ -39,12 +39,12 @@ export function layout(s,page){
  const nav=(id,html)=>`<button data-page="${id}" ${page===id?'aria-current="page"':''}>${html}</button>`
  const autoCount=(s.auto||preview(s)).inbox.length
  const top=`<aside>${logo}<span class="caption">MXCM　 /　 업무 포털</span>
-   <nav aria-label="업무 메뉴">${titles.map((t,i)=>nav(i,icon([9,0,4,6,10,8,12][i])+t+(i===6?`<i class="counter">${autoCount}</i>`:''))).join('')}</nav>
+   <nav aria-label="업무 메뉴">${titles.map((t,i)=>nav(i,icon([9,0,4,6,10,8,12,5][i])+t+(i===6?`<i class="counter">${autoCount}</i>`:''))).join('')}</nav>
    <div class="asideFoot">${related(0,'상품 온톨로지')}<a href="../">공개 웹사이트 ↗</a></div></aside>
    <main><header><div><span class="dot"></span>${demo?'체험 모드':'업무 서버'}<time>${today.replaceAll('-','. ')}</time></div>
    <div>${esc(me.username)} · ${roles[me.role]}<button id="exit">${demo?'직원 접속 안내':'로그아웃'}</button></div></header>
    <div class="body">${demo?'<div class="banner">가상 자료로 체험 중입니다. 실제 정보는 입력하지 마세요. 새로고침하면 초기화됩니다.</div>':''}
-   <div class="title"><h1>${titles[page]}</h1><div class="tools"><button class="plain" id="help">이용 안내</button>
+   <div class="title"><h1>${page===7?'주문 시뮬레이션':titles[page]}</h1><div class="tools"><button class="plain" id="help">이용 안내</button>
    <button class="plain" id="sync" aria-label="최근 기록 불러오기" title="최근 기록 불러오기">${icon(11)}</button>${page===6&&!demo&&me.role==='admin'?'<button id="scan">지금 점검</button>':page===4?'<button id="csv">CSV 저장</button>':page===5&&me.role==='admin'&&!demo?'<button id="verify">원장 검증</button>':page<2&&allowed('submit')?btn('submit',null,'＋ 제안 등록'):''}</div></div>`
  const wrap=(title,aside,html,cl='')=>`<section class="box ${cl}"><div class="cap"><h2>${title}</h2>${aside}</div>${html}</section>`
  const queue=[...newItems,...orders.filter(o=>o.due)].sort((a,b)=>a.due.localeCompare(b.due))
@@ -61,7 +61,7 @@ export function layout(s,page){
      const gross=sum(valid.filter(o=>o.channel===name),o=>o.gross)
      return `<div class="bar"><div>${name}<b>${money(gross)}</b></div><div><i style="width:${100*gross/(total||1)}%;--c:var(--c${i})"></i></div></div>`
    }).join('')
-   return `<div class="autoLink">${nav(6,icon(12)+'자동 점검 · 처리 필요 '+autoCount+'건　→')}</div><div class="stats">${kpi(1,'검토할 제안',newItems.length+'건','보류 포함')+kpi(3,'출고 대기',queued.length+'건','주문별 확인')+kpi(2,'재고 보충',low.length+'종','기준 수량 이하')+kpi(4,'정산 대기액',money(sum(pending,net)),pending.length+'건 · 수수료 차감')}</div>
+   return `<div class="autoLink">${nav(7,icon(5)+'주문 한 건 시뮬레이션 →')}${nav(6,icon(12)+'자동 점검 · 처리 필요 '+autoCount+'건　→')}</div><div class="stats">${kpi(1,'검토할 제안',newItems.length+'건','보류 포함')+kpi(3,'출고 대기',queued.length+'건','주문별 확인')+kpi(2,'재고 보충',low.length+'종','기준 수량 이하')+kpi(4,'정산 대기액',money(sum(pending,net)),pending.length+'건 · 수수료 차감')}</div>
     <div class="grid"><div>${wrap('처리 예정',`<small>기한순 · ${Math.min(6,queue.length)} / ${queue.length}건</small>`,agenda||empty('처리할 업무가 없습니다.'))}
     ${wrap('재고 보충 대상',nav(2,'전체 재고 →'),low.map(p=>`<div class="task low"><div><b>${esc(p.name)}</b><small>보충 기준 ${p.threshold}개</small></div><strong>${p.stock}개</strong>${ok('stock',p)}</div>`).join('')||empty('기준 수량 이하인 상품이 없습니다.'))}</div>
     <div>${wrap('채널별 주문액','<small>누적 · 취소 제외</small>',`<strong class="total">${money(total)}</strong>${bars}`)}
@@ -111,7 +111,8 @@ export function layout(s,page){
    ()=>wrap('주문 '+orders.length+'건',related(3,'출고 절차'),(allowed('order')?'<p>생산·재고 메뉴에서 재고가 있는 상품을 선택해 주문을 등록하세요.</p>':'')+find+rows(orders,line)),
    ()=>wrap('정산 대기 '+money(sum(pending,net)),related(4,'정산 기준'),'<p>배송 완료 주문에서 판매 수수료를 차감한 금액입니다. 배송비와 기타 공제는 별도 대조하세요. 정산 확인은 입금 대조 기록만 남깁니다.</p>'+find+rows([...pending,...orders.filter(o=>o.stage==='settled')],line)),
    ()=>wrap(demo?'체험 기록':'최근 활동 100건',related(5,'관리 기준'),find+rows(log,l=>`<article class="row"><div><b>${esc(label[l.action]||l.action)} · ${esc(l.target)}</b><p>#${l.seq} · ${esc(l.actor)} · ${new Date(l.ts).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</p></div><span>${esc(({ok:'완료',denied:'거절',conflict:'충돌',rate_limited:'요청 제한'})[l.outcome]||l.outcome)}</span></article>`)),
-   automation
+   automation,
+   ()=>'<div id="simulator">모의 주문을 계산하고 있습니다.</div>'
  ]
  return top+render[page]()+'<p class="foot">한국 표준시 (KST) 기준 · 원화 표시</p></div></main>'
 }
