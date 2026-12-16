@@ -30,8 +30,9 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--paper
 :root{
   --paper:#f7f4ed;--paper2:#efe9dd;--ink:#1c2b24;--ink2:#111a16;--muted:#5b665f;--faint:#8b918a;
   --line:#d8d2c4;--brass:#8a6a3f;--gold:#c9a877;--green:#2c4f3f;--dark:#061a13;
+  --mint:#4ff0a8;--fg:#eaf3ee;--bg:#02100f;
   --f:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;
-  --m:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --m:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--mono:var(--m);
   --serif:"Noto Serif KR",serif;--max:1160px;--head:76px;
 }
 body{background:var(--paper);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.65;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
@@ -123,6 +124,11 @@ img{max-width:100%;display:block}
 .axiom .ax-k{font-family:var(--m);font-size:11.5px;letter-spacing:.14em;color:var(--gold);margin-bottom:10px}
 .axiom .ax-h{font-size:clamp(19px,3.2vw,26px);font-weight:400;color:#fff;margin-bottom:8px}
 .axiom .ax-p{font-size:14.5px;line-height:1.85;color:rgba(223,230,223,.82);max-width:72ch}
+.onto-cta{margin-top:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap;padding-top:26px;border-top:1px solid rgba(201,168,119,.18)}
+.onto-cta h4{font-family:var(--serif);font-weight:400;font-size:clamp(20px,3vw,28px);color:#fff;margin:6px 0 6px}
+.onto-cta .ax-k{font-family:var(--m);font-size:11.5px;letter-spacing:.14em;color:var(--gold)}
+.onto-cta p:last-of-type{color:rgba(223,230,223,.72);font-size:14px;max-width:52ch;line-height:1.8}
+.onto-cta button{white-space:nowrap}
 
 /* 전통시장 프로젝트 */
 .guard{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;line-height:1.95;color:var(--muted);max-width:84ch}
@@ -189,9 +195,16 @@ img{max-width:100%;display:block}
   .tbody li span:not(.br){display:none}
 }
 </style>
+<link rel="stylesheet" href="rail/graph.css">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+ <symbol id="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+ <symbol id="nodes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m4 15 6-8m4 0 6 8M8 18h8"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</svg>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="./" aria-label="MXCM 홈"><img src="assets/mark.svg" alt="" width="34" height="34"><span class="word">MXCM</span></a>
@@ -268,6 +281,14 @@ img{max-width:100%;display:block}
       <p class="ax-h">도착했을 때, 맛이 살아 있는가.</p>
       <p class="ax-p">우리의 모든 공정은 이 한 문장으로 수렴합니다. 새벽 집하부터 보냉 검수, 권역 배송까지 — 선도 관리가 언제나 최우선입니다. 시장이 문을 닫아도, 맛은 도착합니다.</p>
     </div>
+    <div class="onto-cta">
+      <div>
+        <p class="ax-k">ONTOLOGY · 3D</p>
+        <h4>상품 한 개 뒤의 관계망.</h4>
+        <p>시장·맛집·레시피·생산·패키지·채널·물류·고객·거버넌스 — 46개 객체와 그 관계를 3D 그래프로 돌려 보고, 발굴부터 배송까지 핵심 흐름을 재생해 보세요.</p>
+      </div>
+      <button class="act p" type="button" data-onto=""><svg style="width:17px;height:17px" aria-hidden="true"><use href="#nodes"/></svg> 온톨로지 3D로 보기</button>
+    </div>
   </div>
 </section>
 
@@ -323,6 +344,78 @@ img{max-width:100%;display:block}
     <span>Seoul</span>
   </p>
 </footer>
+
+<dialog id="ledger" aria-labelledby="graphTitle">
+ <div class="kg-head">
+  <div class="kg-brand"><span class="mark" aria-hidden="true"></span>MXCM</div>
+  <h2 id="graphTitle">상품 온톨로지</h2>
+  <span class="kg-demo">DEMO</span>
+  <button class="close" aria-label="온톨로지 닫기"><span>닫기</span><svg><use href="#cross"/></svg></button>
+ </div>
+ <div class="kg-body">
+  <div class="kg-map">
+   <div class="kg-tools">
+    <div class="kg-search">
+     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+     <input type="search" id="kgQuery" placeholder="이름, 값 또는 ID로 검색" aria-label="온톨로지 검색" autocomplete="off" aria-controls="kgResults" aria-expanded="false">
+     <div id="kgResults" hidden></div>
+    </div>
+    <button id="kgTrace" aria-pressed="false"><svg><use href="#nodes"/></svg>핵심 흐름</button>
+    <button id="kgIndex" aria-expanded="false">목록 <span>46</span></button>
+   </div>
+   <div id="network" role="group" aria-label="3차원 온톨로지 그래프">
+    <div class="kg-field"></div>
+    <canvas id="kgUnder" aria-hidden="true"></canvas>
+    <canvas id="kgGL" aria-hidden="true" hidden></canvas>
+    <canvas id="kgFallback" aria-hidden="true"></canvas>
+    <div id="kgLabels"></div>
+   </div>
+   <div class="kg-navigator">
+    <div class="kg-mode"><span id="kgEngine">3D</span> · <span id="kgCount"></span></div>
+    <div class="kg-hint">드래그하면 회전합니다. 노드를 선택해 상세를 확인하세요.</div>
+    <div class="kg-zoom">
+     <button id="kgSpin" aria-label="회전 일시 정지" title="자동 회전"></button>
+     <button id="kgMinus" aria-label="그래프 축소">−</button>
+     <button id="kgPlus" aria-label="그래프 확대">+</button>
+     <button id="kgFit" aria-label="그래프 시점 초기화" title="시점 초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+   </div>
+   <div class="kg-steps">
+    <button id="kgPlay" aria-label="핵심 흐름 재생"></button>
+    <div id="kgTrail" role="group" aria-label="발굴부터 배송까지의 핵심 흐름"></div>
+   </div>
+  </div>
+  <aside id="kgPanel" aria-labelledby="kgTitle">
+   <div class="kg-cap">
+    <span id="kgTitle">객체 상세</span><span id="kgCode"></span>
+    <button id="kgPrev" aria-label="이전 객체" title="이전 객체">↶</button>
+    <button id="kgHide" aria-label="패널 접기" title="패널 접기"><svg><use href="#cross"/></svg></button>
+   </div>
+   <div class="kg-info">
+    <div id="record" aria-live="polite"></div>
+    <details id="kgChecks"><summary>검수 항목 <span>5</span></summary><div></div></details>
+    <div class="kg-relations"><h3 id="kgRelated"></h3><div id="kgLinks"></div></div>
+    <p class="kg-note">이 화면의 예시 데이터는 실제 거래·정산에 사용하지 않습니다.</p>
+   </div>
+   <button id="kgView"><svg><use href="#cube"/></svg><span>단계 보기</span><svg><use href="#arrow"/></svg></button>
+  </aside>
+  <button id="kgPeek" hidden><span></span><span>상세 보기 ↗</span></button>
+ </div>
+</dialog>
+
+<script type="module">
+import {createViewer} from './rail/graph.js'
+const dlg=document.getElementById('ledger')
+let viewer
+const sectionFor=step=>step>=3?'#channel':'#business'
+function openOnto(raw){
+  viewer ??= createViewer(dlg, step=>{const el=document.querySelector(sectionFor(step));el&&el.scrollIntoView({behavior:'smooth'})})
+  if(!dlg.open) dlg.showModal()
+  if(raw==='') viewer.open(6,false)        // 전체 개요 — 자동 회전
+  else viewer.open(+raw,true)              // 특정 객체
+}
+document.querySelectorAll('[data-onto]').forEach(b=>b.addEventListener('click',()=>openOnto(b.dataset.onto)))
+</script>
 <script>
 (function(){
   var b=document.querySelector('.burger'),n=document.getElementById('nav');
