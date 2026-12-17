@@ -1,80 +1,14 @@
-import {steps, products, channels, faq} from './content.js'
+import {products, channels, faq} from './content.js'
 import {serve} from './serving.js'
-import {weave} from './threads.js'
-import {mount} from './gpu.js'
+import {explore} from './quest.js'
 import {createViewer} from '../rail/graph.js'
 
 const $=id=>document.getElementById(id)
 const installed=document.documentElement.dataset.host==='installed'
 const build=(id,rows,fn)=>{$(id).innerHTML=rows.map(fn).join('')}
 const no=i=>'0'+(1+i)
-build('stages',steps,([text],i)=>`<button><em>${no(i)}</em>${text}</button>`)
-build('markers',steps,([text],i)=>`<button title="${text} 단계" aria-label="${text} 단계">${no(i)}</button>`)
-const pins=[...$('markers').children],scene=$('scene'),hero=$('business')
-let tourTimer,current=0
-function stopTour(){
- clearTimeout(tourTimer);tourTimer=null
- $('tour').querySelector('span').textContent='시장 둘러보기'
- $('tour').setAttribute('aria-pressed','false')
-}
-function select(index,zoom=true,tour=false){
- if(!tour)stopTour()
- current=index
- const [,title,body,node]=steps[index]
- for(const parent of [$('stages'),$('markers')])
-   Array.from(parent.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
- const photo=['dumplings','craft','rice','bojagi','soup'][index]
- const lang=['손만두 보기','만두 빚는 과정','떡볶이 기획안','선물 포장 보기','소고기국 기획안'][index]
- $('explanation').innerHTML=`<button class="sample" data-product="${[1,1,0,1,2][index]}" aria-label="${lang}"><img src="assets/${photo}.webp" alt=""> <span>${lang} ↗</span></button><div><b>${title}</b><p>${body}</p></div><button data-onto="${node}">관계 보기 ↗</button>`
- if(zoom)scene.dispatchEvent(new CustomEvent('frame-stage',{detail:index}))
-}
-function locate(i){
- select(i)
- const r=scene.getBoundingClientRect()
- if(!hero.classList.contains('wide')&&(r.bottom<80||r.top< -10||r.top>innerHeight*.65))scene.scrollIntoView({block:'center'})
-}
-Array.from($('stages').children).forEach((el,i)=>el.onclick=()=>locate(i))
-select(0,false)
-weave(scene,$('threads'))
-mount(scene,pins,locate,stopTour)
+const inspect=explore()
 const showPhoto=serve()
-function run(i){
- if(i===steps.length){scene.dispatchEvent(new Event('overview'));stopTour();return}
- select(i,true,true)
- tourTimer=setTimeout(()=>run(i+1),4900)
-}
-$('tour').onclick=()=>{
- if(tourTimer){stopTour();return}
- $('tour').querySelector('span').textContent='투어 멈춤'
- $('tour').setAttribute('aria-pressed','true')
- run(0)
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTour()})
-function expand(on){
- hero.classList.toggle('wide',on)
- const button=$('expand')
- button.setAttribute('aria-pressed',String(on))
- button.title=on?'원래 크기로':'크게 보기'
- button.setAttribute('aria-label',button.title)
- document.querySelectorAll('body > header,body > footer,main > section:not(.hero)').forEach(el=>el.inert=on)
- scene.dispatchEvent(new Event('resume'))
-}
-$('expand').onclick=()=>expand(!hero.classList.contains('wide'))
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&hero.classList.contains('wide'))expand(false)
-})
-$('explanation').onclick=e=>{
- const b=e.target.closest('[data-product]')
- if(!b)return
- stopTour()
- $('dishes').children[Number(b.dataset.product)].click()
- const image=$('dishInfo').querySelector('img')
- image.src=b.querySelector('img').src
- if(current===3){
-  $('dishInfo').querySelector('h2').textContent='선물용 묶음 포장'
-  $('dishInfo').querySelector('p').textContent='손만두 두 봉을 한 상자에 담아 선물하는 구성입니다. 보냉 포장에 보자기를 더하는 방안을 검토합니다.'
- }
-}
 const plate=i=>`<img class="plate" src="assets/${['rice','dumplings','soup'][i]}.webp" alt="" width="720" height="720" loading="lazy">`
 build('dishes',products,([shop,title,summary],i)=>`<button><div class="picture">${plate(i)}</div><div class="dishTitle"><div class="meta">${shop}<b>↗</b></div><h3>${title}</h3><p>${summary}</p></div></button>`)
 Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
@@ -89,36 +23,45 @@ Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
    $('serving').scrollIntoView({block:'start'})
    $('porcelain').focus({preventScroll:true})
   }
-  stopTour();$('dish').showModal()
+  $('dish').showModal()
 })
 build('channels',channels,([title,desc],i)=>`<article><small>${no(i)}</small><h3>${title}</h3><p>${desc}</p></article>`)
 build('faq',faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)
 function toggle(visible){
-  $('nav').classList.toggle('open',visible)
+  $('nav').hidden=!visible
   $('burger').setAttribute('aria-expanded',String(visible))
 }
-$('burger').onclick=()=>toggle(!$('nav').classList.contains('open'))
+$('burger').onclick=()=>toggle($('nav').hidden)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
 const ledger=$('ledger')
 const viewer=createViewer(ledger,step=>{
-  select(step-1)
-  setTimeout(()=>$('business').scrollIntoView({block:'center'}),90)
+  setTimeout(()=>{location.hash='business';inspect(step-1)},90)
 })
 ledger.querySelector('.close').onclick=()=>ledger.close()
 function graph(code){
-  stopTour()
   if(!ledger.open)ledger.showModal()
   viewer.open(code,true)
 }
 function route(){
   const hash=location.hash
   if(/^#graph(\/|$)/.test(hash))graph(hash.split('/')[1])
-  else if(ledger.open)ledger.close()
+  else{
+    if(ledger.open)ledger.close()
+    const page=hash==='#menu'?'serving':hash.slice(1)
+    const subpage=['serving','channel','project','contact'].includes(page)
+    document.body.dataset.page=subpage?page:'business'
+    if(subpage)requestAnimationFrame(()=>$(page).scrollIntoView({block:'start'}))
+    else {
+      window.scrollTo(0,0)
+      $('scene').dispatchEvent(new Event('resume'))
+    }
+  }
 }
 addEventListener('hashchange',route)
 route()
 document.addEventListener('click',e=>{
   if(!e.target.closest('#burger'))toggle(false)
+  if(e.target.closest('a[href^="#"]')?.hash===location.hash)route()
   if(e.target.closest('[data-close]'))e.target.closest('dialog').close()
   const button=e.target.closest('[data-onto]')
   if(button){

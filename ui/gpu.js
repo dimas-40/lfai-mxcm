@@ -33,7 +33,7 @@ function pick(mesh,m,x,y){
  return result
 }
 export async function mount(scene,pins,focus,stop=()=>{}){
- const find=key=>scene.querySelector('[data-'+key+']')
+ const find=key=>document.querySelector('[data-'+key+']')
  const canvas=scene.querySelector('canvas'),motor=find('spin')
  const reduce=matchMedia('(prefers-reduced-motion:reduce)')
  let pose=home.slice(),spin=!reduce.matches,view=-1,clock=0,phase=0,truck=0,night=0,dusk=false
@@ -67,7 +67,7 @@ export async function mount(scene,pins,focus,stop=()=>{}){
   const m=new Float32Array([c,0,-s,unit*2/w,-s*u,v,-c*u,unit*2/h,s*v,u,c*v,0,...pose.slice(3),0,clock,night,truck,view<0?-9:view])
   if(render){
    try{if(!render(w,h,m)){request();return}}
-   catch{fallback();return}
+   catch(err){fallback(err);return}
   }
   matrix=m
   scene.dispatchEvent(new CustomEvent("projection",{detail:{angle,clock,night,view}}))
@@ -75,7 +75,7 @@ export async function mount(scene,pins,focus,stop=()=>{}){
    const [a,b,d]=anchors[i],x=a-m[12]+(i===4?truck:0),y=b-m[13],z=d-m[14]
    const px=w/2+unit*(c*x-s*z),py=h/2-unit*(v*y-u*(s*x+c*z))
    pin.style.transform=`translate3d(${px}px,${py}px,0) translate(-50%,-74%)`
-   pin.hidden=px<15||px>w-15||py<20||py>h-14||(view!==-1&&i!==view&&pose[2]>1.26)
+   pin.hidden=px<13||px>w-13||py<15||py>h-12||(view!==-1&&i!==view&&pose[2]>1.26)
   })
   if(render&&(spin||transition||night!==Number(dusk)||truck!==(view===4?1.87:0)))request()
  }
@@ -90,9 +90,13 @@ export async function mount(scene,pins,focus,stop=()=>{}){
   else{transition=null;pose=render?to:home.slice()}
   request()
  }
- function fallback(){
+ function fallback(err){
+  if(lost)return
+  if(err)console.warn('Render failed',err.error?.message||err.message||err)
   render=null;lost=true;spin=false;dusk=false;night=0
   scene.classList.remove('ready')
+  scene.dataset.compute='unavailable'
+  find('light').hidden=true
   scene.closest('.hero')?.classList.remove('night')
   find('engine').textContent='시장 모형'
   go(-1,false)
@@ -109,6 +113,7 @@ export async function mount(scene,pins,focus,stop=()=>{}){
   scene.closest('.hero')?.classList.toggle('night',dusk)
   if(find('light')){
    find('light').setAttribute('aria-pressed',String(dusk))
+   find('light').querySelector('use').setAttribute('href',dusk?'#sun':'#moon')
    find('light').querySelector('span').textContent=dusk?'낮 풍경':'야시장'
   }
   request()
@@ -123,8 +128,11 @@ export async function mount(scene,pins,focus,stop=()=>{}){
  scene.addEventListener('overview',reset)
  reduce.addEventListener('change',()=>{spin=!reduce.matches;spinLabel();request()})
  request()
- try{render=await webgpu(canvas,mesh,fallback)}catch{render=null}
- if(!render&&!lost){try{render=webgl(canvas,mesh,fallback);if(render)find('engine').textContent='WebGL 2'}catch{render=null}}
+ try{render=await webgpu(canvas,mesh,fallback,counts=>{
+  scene.dataset.compute='passed'
+  scene.dispatchEvent(new CustomEvent('packing',{detail:counts}))
+ })}catch(e){console.warn('WebGPU',e);render=null}
+ if(!render&&!lost){try{render=webgl(canvas,mesh,fallback);if(render)find('engine').textContent='WebGL 2'}catch(e){console.warn('WebGL',e);render=null}}
  else if(render)find('engine').textContent='WebGPU 3D'
  if(lost||!render){fallback();return}
  scene.classList.add('ready')
@@ -132,7 +140,7 @@ export async function mount(scene,pins,focus,stop=()=>{}){
  motor.onclick=()=>{spin=!spin;spinLabel();request()}
  find('reset').onclick=reset
  if(find('light'))find('light').onclick=toggle
- for(const b of scene.querySelectorAll('[data-zoom]'))b.onclick=()=>zoom(Number(b.dataset.zoom))
+ for(const b of document.querySelectorAll('[data-zoom]'))b.onclick=()=>zoom(Number(b.dataset.zoom))
  const touches=new Map()
  const dist=()=>{const [a,b]=touches.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
  canvas.onpointerdown=e=>{
@@ -168,7 +176,7 @@ export async function mount(scene,pins,focus,stop=()=>{}){
  }
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release
  canvas.addEventListener('wheel',e=>{
-  if(!scene.closest('.wide')&&!e.ctrlKey)return
+  if(e.ctrlKey)return
   e.preventDefault();zoom(Math.exp(-e.deltaY*.002))
  },{passive:false})
  canvas.onkeydown=e=>{

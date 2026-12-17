@@ -1,0 +1,10 @@
+main{max-width:550px;margin:6vh auto;padding:24px}
+h1{font-size:clamp(23px,6vw,34px);color:var(--green);margin:28px 0 10px}
+ol{margin:1.4em 0;list-style-position:inside}
+li{padding:12px 0;border-bottom:1px solid #dcceb8}
+li::after{content:attr(data-state);float:right;color:var(--green);font-weight:bold}
+li[data-state="실패"]::after{color:var(--warm)}
+p{font-size:15px}#report,#result{font-weight:bold}
+#result{margin-bottom:8px;color:var(--green)}
+main div{display:flex;gap:10px;margin-top:25px}
+main .btn{background:var(--green);color:white}

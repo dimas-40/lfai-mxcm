@@ -16,9 +16,9 @@
 <meta property="og:type" content="website">
 <link rel="preload" href="assets/myeongjo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ui/site.css">
-<link rel="stylesheet" href="ui/market.css">
 <link rel="stylesheet" href="ui/serving.css">
 <link rel="stylesheet" href="rail/graph.css">
+<link rel="stylesheet" href="ui/market.css">
 <script type="module" src="ui/main.js"></script>
 </head>
 <body>
@@ -28,48 +28,59 @@
  <symbol id="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
  <symbol id="nodes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m4 15 6-8m4 0 6 8M8 18h8"/></symbol>
  <symbol id="cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zm7-3v15m6-12v15"/></symbol>
+ <symbol id="bowl" viewBox="0 0 24 24"><path d="M2 12h20a10 10 0 0 1-20 0Zm7 10h6M7 9c3-3-3-3 0-6m6 6c3-3-3-3 0-6m6 6c3-3-3-3 0-6"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15a8.6 8.6 0 0 1-11-11A9 9 0 1 0 20 15ZM18 2v7m-3.5-3.5h7"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M2 12H1m22 0h-1M12 1v2m0 18v2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20"/></symbol>
+ <symbol id="shop" viewBox="0 0 24 24"><path d="M2 10l3-7h14l3 7a3.4 3.4 0 0 1-6.7.3 3.4 3.4 0 0 1-6.6 0A3.4 3.4 0 0 1 2 10ZM4 14v7h16v-7m-11 7v-5h6v5"/></symbol>
+ <symbol id="plan" viewBox="0 0 24 24"><path d="M6 4H4v18h16V4h-2M8 2h8v5H8zm0 10h8m-8 5h5"/></symbol>
+ <symbol id="box" viewBox="0 0 24 24"><path d="M3 9h18v12H3zm0 0 3-6h12l3 6M12 3v6m-3 5h6"/></symbol>
+ <symbol id="bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3ZM8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+ <symbol id="van" viewBox="0 0 24 24"><path d="M4 17H2V4h12v13H9m5-9h5l3 5v4h-2m-6 0h2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></symbol>
+ <symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M12 3 6 8H2v8h4l6 5zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M12 3 6 8H2v8h4l6 5zM16 9l6 6m0-6-6 6"/></symbol>
 </svg>
 
-<header class="top">
- <div class="wrap row">
-  <a href="./" class="brand" aria-label="맥스커머스 홈"><img src="assets/mark.svg" alt="" width="44" height="44">맥스커머스</a>
-  <nav id="nav" aria-label="주 메뉴"><a href="#business">3D 시장</a><a href="#serving">3D 메뉴</a><a href="#channel">판매 채널</a><a href="#project">지역 협력</a><a href="#contact">입점·제휴</a></nav>
-  <a class="portal" href="portal/">업무 포털 <svg><use href="#arrow"/></svg></a>
-  <button id="burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+<header class="hud">
+ <a href="#business" class="brand" aria-label="맥스커머스 장터"><img src="assets/mark.svg" alt="" width="44" height="44">맥스커머스</a>
+ <div class="tabs" role="navigation" aria-label="주 메뉴">
+  <a href="#business"><svg><use href="#map"/></svg>장터 탐험</a>
+  <a href="#serving"><svg><use href="#bowl"/></svg>메뉴 도감</a>
+  <button data-onto=""><svg><use href="#nodes"/></svg>관계 지도</button>
+ </div>
+ <div class="options">
+  <button id="soundBtn" title="효과음 켜기" aria-label="효과음" aria-pressed="false"><svg><use href="#mute"/></svg></button>
+  <button data-light aria-pressed="false" title="낮과 밤 바꾸기"><svg><use href="#moon"/></svg><span class="sr">야시장</span></button>
+  <button id="burger" aria-label="전체 메뉴" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+ </div>
+ <div id="nav" hidden role="navigation" aria-label="전체 메뉴">
+  <a href="#business">장터 탐험</a><a href="#serving">메뉴 도감</a><button data-onto="">관계 지도</button>
+  <a href="#channel">판매 채널</a><a href="#project">지역 협력</a><a href="#contact">입점·제휴</a>
+  <a href="portal/">업무 포털 체험 ↗</a><a href="gpu-check.html">WebGPU 점검 ↗</a>
  </div>
 </header>
 <main id="main">
-<section class="hero" id="business" aria-label="입체 시장과 상품화 과정">
- <div class="sky" aria-hidden="true"><i></i><canvas id="threads"></canvas></div>
- <div class="world wrap">
-  <div class="intro">
-   <div class="eyebrow"><i></i> 전통시장에서 온 한 끼</div>
-   <h1>시장의 맛을,<br>문 앞까지<span>.</span></h1>
-   <p>점포에서 만난 한 끼가 상품이 되어<br>집에 닿기까지, 장터를 따라가 보세요.</p>
-   <div class="actions"><button id="tour" class="btn"><svg><use href="#cube"/></svg><span>시장 둘러보기</span></button><button class="secondary" data-onto=""><svg><use href="#nodes"/></svg>3D 관계도</button></div>
-   <a class="goFood" href="#serving"><i><img src="assets/dumplings.webp" alt=""></i>손만두 3D로 보기 <svg><use href="#arrow"/></svg></a>
-  </div>
-  <div class="viewer">
-   <div class="scene" id="scene">
-    <div class="ground"></div>
-    <canvas tabindex="0" aria-label="시장 입체 모형. 건물이나 차를 선택하세요. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소합니다."></canvas>
-    <div id="markers"></div>
-    <div class="sceneFoot">
-     <div class="signature"><span data-engine>시장 모형</span><span class="guide">끌어서 회전 · 건물 선택</span></div>
-     <div class="camera">
-      <button data-light aria-pressed="false" title="낮과 밤 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19.5 15a8 8 0 0 1-10-11A8.6 8.6 0 1 0 19.5 15Z"/><path d="M17 3v6m-3-3h6"/></svg><span>야시장</span></button>
-      <button data-spin aria-label="움직임 멈춤">Ⅱ</button><button data-zoom=".85" aria-label="축소">−</button><button data-zoom="1.18" aria-label="확대">+</button>
-      <button data-reset title="전체 시장 보기" aria-label="시점 초기화">↺</button>
-     </div>
-     <button id="expand" title="크게 보기" aria-label="크게 보기" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
-    </div>
-   </div>
-  </div>
+<section class="hero" id="business" aria-label="장터 탐험">
+ <h1 class="sr">맥스커머스 · 시장의 맛을, 문 앞까지</h1>
+ <div class="scenery" aria-hidden="true"></div>
+ <div id="scene" class="scene">
+  <div class="ground"></div>
+  <canvas tabindex="0" aria-label="건물이나 배송차를 선택하세요. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소합니다."></canvas>
+  <div id="markers"></div>
  </div>
- <div class="wrap route">
-  <div class="steps" id="stages" role="group" aria-label="상품화 단계"></div>
-  <div id="explanation" aria-live="polite"></div>
+ <div class="passport"><strong>장터 도장</strong><b id="score">0 / 5</b><div id="stamps" aria-hidden="true"></div></div>
+ <div class="lens" role="group" aria-label="장터 시점">
+  <button data-zoom="1.18" aria-label="확대">+</button><button data-zoom=".85" aria-label="축소">−</button>
+  <button data-reset title="전체 장터 보기" aria-label="시점 초기화"><svg><use href="#aim"/></svg></button>
+  <button data-spin aria-label="움직임 멈춤">Ⅱ</button>
  </div>
+ <a class="engine" href="gpu-check.html" title="WebGPU 점검"><span data-engine>시장 모형</span></a>
+ <p class="gesture">드래그로 회전 · 건물 선택</p>
+ <section class="dialogue" aria-label="장터 안내">
+  <img src="assets/hoya.svg" class="host" alt="">
+  <div id="talk" aria-live="polite"><strong>장터지기 호야</strong><p>오늘의 장터를 열고 있어요.</p></div>
+ </section>
 </section>
 <section id="menu" class="foodSection"><div id="serving" aria-label="음식 사진과 상품화 과정">
  <div class="tasting wrap">

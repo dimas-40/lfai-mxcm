@@ -198,7 +198,6 @@ export function serve(){
  }
  $('dishPlay').onclick=()=>toggle(!play)
  $('dishReset').onclick=()=>{toggle(false);reset()}
- document.querySelector('.goFood').addEventListener('click',()=>choose(1))
  new ResizeObserver(refresh).observe(root)
  new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting

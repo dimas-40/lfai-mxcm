@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>맥스커머스 · WebGPU 실행 점검</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="ui/site.css">
+<link rel="stylesheet" href="ui/check.css">
+<script type="module" src="ui/check.js"></script>
+</head>
+<body>
+<main>
+<a href="./" class="brand"><img src="assets/mark.svg" alt="">맥스커머스</a>
+<h1>WebGPU 실행 점검</h1>
+<p id="report" role="status">점검 준비 중입니다. 이 문구가 계속 보이면 JavaScript 허용 여부와 모듈 경로, MIME, CSP를 확인하세요.</p>
+<ol>
+<li>브라우저 보안 컨텍스트</li>
+<li>장터 앱 모듈 로드</li>
+<li>WebGPU 어댑터와 기기 연결</li>
+<li>포장 수량 계산과 결과 대조</li>
+</ol>
+<p id="result"></p>
+<p>예시 주문 세 건을 이 기기에서만 계산합니다. 화면 출력은 장터에서 별도로 확인하세요.</p>
+<div><a class="btn" href="./">장터 열기 →</a><a class="secondary" href="gpu-check.html">다시 검사</a></div>
+</main>
+</body>
+</html>

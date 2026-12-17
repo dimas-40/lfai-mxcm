@@ -1,3 +1,4 @@
+import {checkPacking} from './packing.js'
 // The same building geometry, camera, material ids and animation clock feed both renderers.
 const wgsl=`
 struct Cam { h:vec4f, v:vec4f, d:vec4f, centre:vec4f, fx:vec4f }
@@ -68,10 +69,11 @@ function extent(w,h){
  const ratio=Math.min(2.25,devicePixelRatio,Math.sqrt(1800000/(w*h)))
  return [Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio))]
 }
-export async function webgpu(canvas,mesh,lost){
+export async function webgpu(canvas,mesh,lost,onPacking){
  const adapter=await navigator.gpu?.requestAdapter()
  if(!adapter)return null
  const device=await adapter.requestDevice()
+ checkPacking(device).then(onPacking).catch(error=>console.warn('Packing compute',error))
  const format=navigator.gpu.getPreferredCanvasFormat()
  const code=device.createShaderModule({code:wgsl})
  const buffers=[{arrayStride:44,attributes:[0,1,2,3].map(k=>({offset:k*12,shaderLocation:k,format:k===3?'float32x2':'float32x3'}))}]
