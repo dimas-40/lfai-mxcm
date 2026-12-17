@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "product": "mandu",
+  "route": [
+    {
+      "motion": "walk",
+      "label": "골목 걷기",
+      "station": [
+        -3.45,
+        2.32
+      ],
+      "duration": 4,
+      "captions": [
+        "오늘은 장터 가는 날!",
+        "같이 걸어볼까요?"
+      ]
+    },
+    {
+      "motion": "taste",
+      "label": "한입 맛보기",
+      "station": [
+        -1.48,
+        2.32
+      ],
+      "duration": 4,
+      "captions": [
+        "김이 모락모락",
+        "따끈한 만두 한입!"
+      ]
+    },
+    {
+      "motion": "shop",
+      "label": "장보기",
+      "station": [
+        3.6,
+        2.32
+      ],
+      "duration": 5.5,
+      "captions": [
+        "시장 가방을 챙겨요",
+        "선물도 한 봉지!"
+      ]
+    },
+    {
+      "motion": "sing",
+      "label": "장터 노래",
+      "station": [
+        0.12,
+        2.32
+      ],
+      "duration": 8,
+      "captions": [
+        "라라라, 라라라",
+        "장터에서 만나요!"
+      ]
+    }
+  ],
+  "score": {
+    "format": "lfai-score/0.1",
+    "score_id": "mxcm-market-g",
+    "bpm": 120,
+    "key": "G major",
+    "meter": "4/4",
+    "notes": [
+      {
+        "pitch": 55,
+        "start": 0.0,
+        "dur": 0.42,
+        "vel": 86,
+        "prog": 0
+      },
+      {
+        "pitch": 67,
+        "start": 0.0,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 62,
+        "start": 0.5,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 71,
+        "start": 0.5,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 59,
+        "start": 1.0,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 74,
+        "start": 1.0,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 62,
+        "start": 1.5,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 71,
+        "start": 1.5,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 50,
+        "start": 2.0,
+        "dur": 0.42,
+        "vel": 86,
+        "prog": 0
+      },
+      {
+        "pitch": 69,
+        "start": 2.0,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 57,
+        "start": 2.5,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 66,
+        "start": 2.5,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 54,
+        "start": 3.0,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 69,
+        "start": 3.0,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 57,
+        "start": 3.5,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 74,
+        "start": 3.5,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 52,
+        "start": 4.0,
+        "dur": 0.42,
+        "vel": 86,
+        "prog": 0
+      },
+      {
+        "pitch": 76,
+        "start": 4.0,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 59,
+        "start": 4.5,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 74,
+        "start": 4.5,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 55,
+        "start": 5.0,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 71,
+        "start": 5.0,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 59,
+        "start": 5.5,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 67,
+        "start": 5.5,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 48,
+        "start": 6.0,
+        "dur": 0.42,
+        "vel": 86,
+        "prog": 0
+      },
+      {
+        "pitch": 69,
+        "start": 6.0,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 55,
+        "start": 6.5,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 72,
+        "start": 6.5,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 52,
+        "start": 7.0,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 71,
+        "start": 7.0,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      },
+      {
+        "pitch": 55,
+        "start": 7.5,
+        "dur": 0.42,
+        "vel": 68,
+        "prog": 0
+      },
+      {
+        "pitch": 67,
+        "start": 7.5,
+        "dur": 0.44,
+        "vel": 82,
+        "prog": 53
+      }
+    ]
+  }
+}

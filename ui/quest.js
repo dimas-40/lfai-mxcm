@@ -6,6 +6,7 @@ const $=id=>document.getElementById(id)
 const icons=['shop','plan','box','bag','van']
 const svg=name=>`<svg aria-hidden="true"><use href="#${name}"/></svg>`
 const button=(action,text,primary=false)=>`<button data-action="${action}" class="${primary?'next':'choice'}">${text}</button>`
+const previewButton='<button class="choice" data-show>'+svg('tune')+'장터 공연</button>'
 const go=(action,text)=>button(action,text+svg('arrow'),true)
 
 export function explore(){
@@ -73,13 +74,13 @@ export function explore(){
    const [name,title,body,node]=steps[preview]
    say('장터 안내 · '+name,title,body,`<button class="choice" data-onto="${node}">관계 보기</button>`+go('resume',next))
   }else if(stage<0){
-   say('장터지기 호야','어서 와요, 맥스 장터에!','메뉴를 고르고 배송까지, 도장 다섯 개를 모아 보세요.',go('resume','탐험 시작'))
+   say('장터지기 호야','어서 와요, 맥스 장터에!','메뉴를 고르고 배송까지, 도장 다섯 개를 모아 보세요.',previewButton+go('resume','탐험 시작'))
   }else if(stage===0){
    say('01 · 발굴','어떤 메뉴를 보낼까요?','오늘의 주문을 골라 주세요.',orders.map((o,i)=>button(i,`<img src="assets/${o.image}.webp" alt="">${o.name}`)).join(''))
   }else if(stage===5){
    const o=orders[menu]
    say('장터지기 호야 · 5 / 5','배송 완료! 장터 도장을 다 모았어요.',`${o.name} ${counts[menu]}${o.pack}이 무사히 도착했어요.`,
-    '<a class="choice" href="#serving">메뉴 도감</a>'+go('replay','다시 하기'))
+    previewButton+go('replay','다시 하기'))
   }else{
    const [title,hint,choices]=puzzle()
    say(`0${stage+1} · ${steps[stage][0]}`,title,hint,choices.map((s,i)=>button(i,s)).join(''))

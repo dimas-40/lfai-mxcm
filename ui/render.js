@@ -69,11 +69,11 @@ function extent(w,h){
  const ratio=Math.min(2.25,devicePixelRatio,Math.sqrt(1800000/(w*h)))
  return [Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio))]
 }
-export async function webgpu(canvas,mesh,lost,onPacking){
+export async function webgpu(canvas,mesh,lost,onPacking,actorBytes=0){
  const adapter=await navigator.gpu?.requestAdapter()
  if(!adapter)return null
  const device=await adapter.requestDevice()
- checkPacking(device).then(onPacking).catch(error=>console.warn('Packing compute',error))
+ if(onPacking)checkPacking(device).then(onPacking).catch(error=>console.warn('Packing compute',error))
  const format=navigator.gpu.getPreferredCanvasFormat()
  const code=device.createShaderModule({code:wgsl})
  const buffers=[{arrayStride:44,attributes:[0,1,2,3].map(k=>({offset:k*12,shaderLocation:k,format:k===3?'float32x2':'float32x3'}))}]
@@ -85,7 +85,7 @@ export async function webgpu(canvas,mesh,lost,onPacking){
  context.configure({device,format,alphaMode:'premultiplied'})
  device.lost.then(lost)
  device.addEventListener('uncapturederror',lost,{once:true})
- const vb=device.createBuffer({size:mesh.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST})
+ const vb=device.createBuffer({size:mesh.byteLength+actorBytes,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST})
  device.queue.writeBuffer(vb,0,mesh)
  const buf=device.createBuffer({size:80,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST})
  const av=device.createTexture({size:[1536,1536],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING}).createView()
@@ -93,12 +93,13 @@ export async function webgpu(canvas,mesh,lost,onPacking){
  const bind=(pipe,resources)=>device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:resources.map((resource,binding)=>({binding,resource}))})
  const a=bind(sun,[{buffer:buf}]),b=bind(main,[{buffer:buf},av,sampler])
  const depth=view=>({view,depthLoadOp:'clear',depthStoreOp:'store',depthClearValue:1})
+ let count=mesh.length/11
  function draw(encoder,colors,z,pipe,group){
   const p=encoder.beginRenderPass({colorAttachments:colors,depthStencilAttachment:depth(z)})
-  p.setPipeline(pipe);p.setBindGroup(0,group);p.setVertexBuffer(0,vb);p.draw(mesh.length/11);p.end()
+  p.setPipeline(pipe);p.setBindGroup(0,group);p.setVertexBuffer(0,vb);p.draw(count);p.end()
  }
  let z,color,truck,flight
- return (w,h,m)=>{
+ return (w,h,m,actor)=>{
   if(flight)return false
   const size=extent(w,h)
   if(!z||canvas.width!==size[0]||canvas.height!==size[1]){
@@ -108,8 +109,12 @@ export async function webgpu(canvas,mesh,lost,onPacking){
    z=tex('depth24plus');color=tex(format)
   }
   device.queue.writeBuffer(buf,0,m)
+  if(actor){
+   device.queue.writeBuffer(vb,mesh.byteLength,actor)
+   count=(mesh.length+actor.length)/11
+  }
   const e=device.createCommandEncoder()
-  if(truck!==m[18]){draw(e,[],av,sun,a);truck=m[18]}
+  if(actor||truck!==m[18]){draw(e,[],av,sun,a);truck=m[18]}
   draw(e,[{view:color.createView(),resolveTarget:context.getCurrentTexture().createView(),
       loadOp:'clear',storeOp:'discard',clearValue:[0,0,0,0]}],z.createView(),main,b)
   device.queue.submit([e.finish()])
@@ -117,7 +122,7 @@ export async function webgpu(canvas,mesh,lost,onPacking){
   return true
  }
 }
-export function webgl(canvas,mesh,lost){
+export function webgl(canvas,mesh,lost,actorBytes=0){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
  if(!gl)return null
  canvas.addEventListener('webglcontextlost',lost,{once:true})
@@ -160,16 +165,20 @@ export function webgl(canvas,mesh,lost){
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
  const uniforms=['h','v','d','centre','fx'].map(k=>gl.getUniformLocation(program,k))
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
- gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW)
+ if(actorBytes){
+  gl.bufferData(gl.ARRAY_BUFFER,mesh.byteLength+actorBytes,gl.DYNAMIC_DRAW)
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,mesh)
+ }else gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW)
  for(let i=0;i<4;i++){
   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===3?2:3,gl.FLOAT,false,44,i*12)
  }
- return (w,h,m)=>{
+ return (w,h,m,actor)=>{
   const [x,y]=extent(w,h)
   if(canvas.width!==x||canvas.height!==y){canvas.width=x;canvas.height=y}
   gl.viewport(0,0,x,y);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   uniforms.forEach((u,i)=>gl.uniform4fv(u,m.subarray(i*4,i*4+4)))
-  gl.drawArrays(gl.TRIANGLES,0,mesh.length/11)
+  if(actor)gl.bufferSubData(gl.ARRAY_BUFFER,mesh.byteLength,actor)
+  gl.drawArrays(gl.TRIANGLES,0,(mesh.length+(actor?.length||0))/11)
   return true
  }
 }

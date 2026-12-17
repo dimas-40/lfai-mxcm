@@ -10,7 +10,7 @@ TARGET = DIST / 'site'
 FILES = ['index.html', 'gpu-check.html', '404.html', 'robots.txt', 'sitemap.xml', 'site.webmanifest']
 for folder in ('assets', 'portal', 'rail', 'ui'):
     for path in (ROOT / folder).iterdir():
-        if path.suffix in {'.js', '.css', '.svg', '.woff2', '.webp', '.html'} or path.name == 'OFL.txt':
+        if path.suffix in {'.js', '.css', '.svg', '.woff2', '.webp', '.html'} or path.name in {'OFL.txt', 'THREE-LICENSE.txt', 'LFAI-MUSIC-LICENSE.txt', 'show.json'}:
             FILES.append(path.relative_to(ROOT).as_posix())
 
 def build():

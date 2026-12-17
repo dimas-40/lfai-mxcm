@@ -113,3 +113,18 @@ form.onsubmit=async e=>{
   }catch{msg.textContent='접수 결과를 확인할 수 없습니다. 파일을 저장하고 담당자에게 문의하세요.'}
   finally{send.disabled=false}
 }
+
+// Load the 3D cast only on demand. The order quest remains mounted while the show plays.
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('[data-show]'))return
+ const theater=$('theater')
+ if(theater.open)return
+ theater.showModal()
+ try{
+  const {show}=await import('./theater.js')
+  if(theater.open)await show()
+ }catch(err){
+  console.warn('Market theater',err)
+  $('subtitle').textContent='공연을 열 수 없습니다. 창을 닫고 WebGPU 점검을 확인하세요.'
+ }
+})

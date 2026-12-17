@@ -1,5 +1,5 @@
 // A small market block, in local metres. Normals are derived per face.
-export function village(){
+export function village({pedestrian=false}={}){
   const data=[], palette=new Map()
   // stage 0..4, -1 = scenery. Material tags drive light and motion in both renderers.
   let stage=-1, light=0
@@ -291,6 +291,7 @@ export function village(){
     box(x,2.5,1.27,.33,.085,.33,coal)
     box(x,.368,1.27,.182,.39,.181,coal)
   }
+  if(pedestrian)return new Float32Array(data)
   // Small refrigerated van and hand-loaded cartons.
   stage=4
   const tx=-.21,z=2.69

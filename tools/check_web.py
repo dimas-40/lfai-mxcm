@@ -1,4 +1,6 @@
 """Browser smoke tests against local files. Install Playwright + Chromium first."""
+import io
+import wave
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -6,6 +8,36 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_show(page, gpu):
+    loc = page.locator
+    loc('#talk [data-show]').click()
+    expect(loc('#showMode')).to_contain_text('WebGPU' if gpu else 'WebGL 2', timeout=18000)
+    loc('[data-actor="dumpling"]').click()
+    expect(loc('[data-actor="dumpling"]')).to_have_attribute('aria-pressed', 'true')
+    for index in (1, 2, 3):
+        loc(f'[data-cue="{index}"]').click()
+        loc('#seekShow').evaluate("""input => {
+            input.value = Number(input.max) * .74
+            input.dispatchEvent(new Event('input'))
+        }""")
+        expect(loc('#showInfo')).to_contain_text(f'{index+1} / 4')
+    wav = io.BytesIO()
+    with wave.open(wav, 'wb') as stream:
+        stream.setparams((1, 2, 8000, 0, 'NONE', 'none'))
+        stream.writeframes(bytes(32000))
+    for slot in ('taste', 'sing'):
+        loc('#mix').click()
+        loc(f'[data-track="{slot}"]').set_input_files(
+            {'name':'test.wav','mimeType':'audio/wav','buffer':wav.getvalue()})
+        expect(loc('#tracks')).to_be_hidden()
+        expect(loc('#showMode')).to_contain_text('내 기기 음원')
+    loc('#theater [data-close]').click()
+    expect(loc('#theater')).to_be_hidden()
+    # HTMLDialogElement emits close asynchronously after the dialog becomes hidden.
+    page.wait_for_function("Array.from(document.querySelectorAll('[data-track]')).every(i => !i.files.length)")
+    print('PASS render, cast, scenes, local dubbing, song, close', flush=True)
 
 
 def run(browser, prefix, width, height, *, gpu=True, blocked=False):
@@ -58,6 +90,11 @@ def run(browser, prefix, width, height, *, gpu=True, blocked=False):
         loc('[data-light]').click()
     else:
         expect(loc('[data-engine]')).not_to_have_text('WebGPU 3D')
+    if '--stage-only' in sys.argv:
+        test_show(page, gpu)
+        assert not errors, errors
+        page.close()
+        return
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     expect(loc('#stamps i')).to_have_count(5)
 
@@ -103,6 +140,7 @@ def run(browser, prefix, width, height, *, gpu=True, blocked=False):
     page.keyboard.press('Escape')
     loc('.tabs [href="#business"]').click()
     expect(loc('#score')).to_have_text('5 / 5')
+    test_show(page, gpu)
     assert not errors, errors
     print('PASS', prefix, width, height, loc('[data-engine]').text_content(), '3 menus and navigation')
     page.close()
@@ -112,7 +150,7 @@ if __name__ == '__main__':
     with sync_playwright() as p:
         # Software adapter flags are for isolated tests only.
         browser = p.chromium.launch(
-            executable_path=sys.argv[1] if len(sys.argv) > 1 else None,
+            executable_path=next((arg for arg in sys.argv[1:] if not arg.startswith('--')),None),
             args=['--enable-gpu', '--enable-unsafe-webgpu', '--use-vulkan=swiftshader',
                   '--use-angle=vulkan', '--enable-unsafe-swiftshader',
                   '--enable-features=Vulkan', '--disable-vulkan-surface'])
