@@ -114,6 +114,13 @@ form.onsubmit=async e=>{
   finally{send.disabled=false}
 }
 
+$('showDish').onclick=()=>{
+ $('theater').close()
+ showPhoto(1)
+ $('serving').scrollIntoView({block:'start'})
+ $('picks').children[1].focus({preventScroll:true})
+}
+
 // Load the 3D cast only on demand. The order quest remains mounted while the show plays.
 document.addEventListener('click',async e=>{
  if(!e.target.closest('[data-show]'))return

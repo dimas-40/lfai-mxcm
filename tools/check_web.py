@@ -23,6 +23,12 @@ def test_show(page, gpu):
             input.dispatchEvent(new Event('input'))
         }""")
         expect(loc('#showInfo')).to_contain_text(f'{index+1} / 4')
+    expect(loc('#showDish')).to_be_visible()
+    loc('#showDish').click()
+    expect(loc('#theater')).to_be_hidden()
+    expect(loc('#picks button').nth(1)).to_have_attribute('aria-pressed', 'true')
+    loc('#talk [data-show]').click()
+    expect(loc('#showDish')).to_be_hidden()
     wav = io.BytesIO()
     with wave.open(wav, 'wb') as stream:
         stream.setparams((1, 2, 8000, 0, 'NONE', 'none'))

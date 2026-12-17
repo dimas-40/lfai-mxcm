@@ -1,3 +1,4 @@
+import {mouth} from './scene-motion.js'
 // One audio clock for rendered notes, local sound files and the actor's mouth.
 export function soundtrack(score){
  const context=window.AudioContext?new AudioContext():null
@@ -50,11 +51,7 @@ export function soundtrack(score){
  function jaw(t){
   const track=tracks.get(current)
   if(track)return track.mouth[Math.floor(t*30)]||0
-  if(current==='sing'){
-   const note=score.notes.find(n=>n.prog===53&&t>=n.start&&t<n.start+n.dur)
-   return note?Math.sin(Math.PI*(t-note.start)/note.dur):0
-  }
-  return Math.max(0,Math.sin(18*t))*.59
+  return mouth(score,current,t)
  }
  async function load(motion,file,active){
   if(!context||file.size>12*1024*1024)throw Error('12MB 이하의 음원을 선택하세요.')
