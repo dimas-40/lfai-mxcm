@@ -1,3 +1,4 @@
+import {speechClock} from '../parcel/speech-clock.js?v=mic57'
 import {clip,primeVoice,connect,localStage,texts} from '../parcel/showroom.js?v=mic56'
 
 const $=id=>document.getElementById(id)
@@ -12,7 +13,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export function actorStage({toast,unpause,effects,writer,studio}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
  let host,turn=0,direction=0,posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
- let sound,source,bus,resuming,prepared,syncFrame,waiter,finish,stopMusic,beat,action
+ let sound,source,bus,resuming,prepared,stopClock,waiter,finish,stopMusic,beat,action
  const camera=lens(node),take=walkingShow()
  const dataSaver=!!navigator.connection?.saveData
  const opening=['present','welcome','offer','agree']
@@ -105,7 +106,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   turn++
   release()
   cancelMove(host)
-  clearTimeout(finish);cancelAnimationFrame(syncFrame);cancelAnimationFrame(beat)
+  clearTimeout(finish);stopClock?.();stopClock=null;cancelAnimationFrame(beat)
   stopMusic?.();stopMusic=null
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
   if(waiter){waiter();waiter=null}
@@ -149,25 +150,23 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   if(record&&sound.state==='running'){
    const audio=source=sound.createBufferSource()
    audio.buffer=record.audio;audio.connect(bus)
-   const from=sound.currentTime
    let attached=false,accent=emphasis[key]
-   const draw=()=>{
+   const draw=elapsed=>{
     if(id!==turn)return
     if(host){
      if(!attached){host.__api.actLine(record.line);attached=true}
-     host.__lipT=Math.max(0,sound.currentTime-from)
+     host.__lipT=elapsed
      if(accent&&!reduced.matches&&record.audio.duration>3.5&&host.__lipT>=record.audio.duration*accent[0]){
       action={...action,move:accent[1],yaw:accent[2]};accent=null
       direct(id)
      }
     }
-    syncFrame=requestAnimationFrame(draw)
    }
    audio.start()
-   draw()
+   stopClock=speechClock(sound,draw)
    await new Promise(end=>{waiter=end;audio.onended=end})
    if(id!==turn)return
-   source=null;audio.disconnect();host?.__api.actLine(null);cancelAnimationFrame(syncFrame)
+   source=null;audio.disconnect();host?.__api.actLine(null);stopClock?.();stopClock=null
   }else await new Promise(end=>{waiter=end;finish=setTimeout(end,Math.max(3100,(script?.length||0)*125))})
   if(id===turn){waiter=null;caption.hidden=true}
  }

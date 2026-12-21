@@ -76,3 +76,21 @@ test('trim only long pauses in mono narration and keep the PCM source intact',()
  const silent=ctx.createBuffer(1,1000,1000)
  assert.equal(speechTiming(ctx,silent),silent)
 })
+
+import {speechClock} from '../parcel/speech-clock.js'
+test('lip and gesture cues follow the audio clock when the GPU skips frames, and stop immediately',t=>{
+ const ctx={currentTime:10},times=[]
+ let update,removed
+ t.mock.method(globalThis,'setInterval',fn=>{update=fn;return 71})
+ t.mock.method(globalThis,'clearInterval',id=>{removed=id})
+ const stop=speechClock(ctx,v=>times.push(v))
+ ctx.currentTime+=.25
+ update()
+ ctx.currentTime+=2.5
+ update()
+ stop()
+ ctx.currentTime+=1
+ update()
+ assert.equal(removed,71)
+ assert.deepEqual(times,[0,.25,2.75])
+})

@@ -1,3 +1,4 @@
+import {speechClock} from './speech-clock.js?v=mic57'
 import {lens,gestures} from '../studio/lens.js?v=mx53'
 import {dialogue} from '../studio/dialogue.js?v=mic56'
 import {playMove,shows} from '../studio/repertoire.js?v=mic56'
@@ -6,7 +7,7 @@ const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
 export function presenter(){
  const node=$('guest'),sub=$('subtitle'),btn=$('mc')
- let frame,host,serial=0,cue='',ctx,source,raf,timer,paused=false,blocked=false,invited=false
+ let frame,host,serial=0,cue='',ctx,source,stopClock,timer,paused=false,blocked=false,invited=false
  let moves=Promise.resolve(),at='gift',featured=false
  function offscreen(off){
   if(!host)return
@@ -32,7 +33,7 @@ export function presenter(){
   }
  })
  function clear(){
-  serial++;cancelAnimationFrame(raf);clearTimeout(timer)
+  serial++;stopClock?.();stopClock=null;clearTimeout(timer)
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
   node.classList.remove('on')
   camera.reset()
@@ -105,25 +106,23 @@ export function presenter(){
   const audio=source=ctx.createBufferSource()
   audio.buffer=record.audio
   audio.connect(ctx.destination)
-  const start=ctx.currentTime
   let synced=false
-  const track=()=>{
+  const track=elapsed=>{
    if(ticket!==serial||!source)return
    if(host&&!paused){
     if(!synced){host.__api.actLine(record.line);synced=true}
-    host.__lipT=Math.max(0,ctx.currentTime-start)
+    host.__lipT=elapsed
    }
-   raf=requestAnimationFrame(track)
   }
   audio.onended=()=>{
    if(ticket!==serial)return
-   cancelAnimationFrame(raf);audio.disconnect();source=null
+   stopClock?.();stopClock=null;audio.disconnect();source=null
    if(host)host.__api.actLine(null)
    // A slow motion change must not hide the guest before the first pose.
    sub.hidden=true
    inside.then(()=>{if(ticket===serial)retire(ticket,at==='end'?6800:1300)})
   }
-  audio.start();track()
+  audio.start();stopClock=speechClock(ctx,track)
  }
  // Keep a single showroom iframe alive across the transition into the ad.
  function perform(){
