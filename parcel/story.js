@@ -1,5 +1,5 @@
 import {mountShop,settlement} from './shop.js?v=2'
-import {presenter} from './host.js?v=2'
+import {presenter} from './host.js?v=park1'
 import {paintSky} from './sky.js'
 import {orders,packCounts} from './packing.js'
 

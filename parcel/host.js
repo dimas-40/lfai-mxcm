@@ -1,4 +1,4 @@
-import {localStage,texts,clip,connect} from './showroom.js'
+import {localStage,texts,clip,connect} from './showroom.js?v=park1'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
 export function presenter(){

@@ -1,4 +1,4 @@
-import {clip,connect,localStage,texts} from '../parcel/showroom.js'
+import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=park1'
 
 const $=id=>document.getElementById(id)
 const stageURL='/lfai-webgl/stage/showroom/performance/'

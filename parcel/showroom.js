@@ -1,5 +1,6 @@
 // One guest on the same origin. The visitor can continue if the showroom is offline.
 const root='/lfai-webgl/stage/'
+const layers='parksy_face_v1/makeup/mk28_line'
 export const localStage=location.hostname==='dimas-40.github.io'
 export const texts=fetch(new URL('lines.json',import.meta.url)).then(r=>r.json()).catch(()=>({}))
 const bank=new Map()
@@ -45,7 +46,7 @@ export function connect(node,{ready,canRetry,offline}){
   node.append(frame)
   const until=Date.now()+95000
   let watching,failed=false
-  waiting=setInterval(async()=>{
+  waiting=setInterval(()=>{
    let w,status
    try{
     w=frame.contentWindow
@@ -73,12 +74,16 @@ export function connect(node,{ready,canRetry,offline}){
     return
    }
    if(status!=='ready'||!w.__acting?.ready||w.__suit?.kit!=='001')return
+   // Only the original Parksy showroom can replace the Parksy poster.
+   // Never inherit a selected guide mask, a query-string avatar or a saved skin.
+   const page=new URL(w.location.href),cfg=page.searchParams
+   if(page.pathname!==root+'showroom/index.html'||cfg.get('layers')!==layers||
+      cfg.get('glb')!=='_draft/std_mouth.glb'||cfg.get('glasses')!=='2'||cfg.has('mask')){
+    failed=true
+    return
+   }
    clearInterval(waiting)
-   try{
-    const r=await fetch(root+'guide/masks/studio.lfskin?v=53',{credentials:'omit',signal:AbortSignal.timeout(14000)})
-    if(r.ok&&await w.__api.appearance.apply(await r.blob()))node.dataset.face='studio'
-   }catch{/* The original showroom face is the fallback. */}
-   if(w!==frame?.contentWindow)return
+   node.dataset.face='parksy_face_v1'
    // Match the child colour scheme so Chrome composites the transparent canvas.
    for(const element of [w.document.documentElement,w.document.body]){
     element.style.background='transparent'

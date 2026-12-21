@@ -1,5 +1,5 @@
 import {mountShop,article} from '../parcel/shop.js?v=2'
-import {actorStage} from './actor.js'
+import {actorStage} from './actor.js?v=park1'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)
