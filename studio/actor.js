@@ -3,17 +3,17 @@ import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=air41'
 const $=id=>document.getElementById(id)
 const speech={hello:'어서 오세요. 오늘의 장터를 소개합니다.',shop:'마음에 드는 음식을 장바구니에 담아 보세요.',greet:'반갑습니다. 저와 함께 시장 구경을 떠나 볼까요?'}
 const lines={"mandu": "한결만두입니다. 한 봉지에 여섯 개가 들어 있어요.", "rice": "골목분식 쌀떡볶이예요. 한 팩이면 두 분이 드실 수 있어요.", "soup": "온기국밥 소고기국입니다. 한 팩에 한 그릇이에요.", "aisle": "오늘의 메뉴를 골라 보세요. 손으로 돌려 볼 수 있습니다.", "turn": "가까이 보고 싶으시면 상품을 눌러 보세요.", "put": "장바구니에 담았습니다.", "pick": "어디로 가 볼까요? 시장 구경도 하고, 광고도 만들어 보세요.", "tour": "시장을 한 바퀴 돌면서 상품이 만들어지는 과정을 따라가 보세요.", "studio": "제가 출연하는 짧은 광고를 직접 연출해 보세요.", "parcel": "선물 상자를 열고, 손만두를 포장해 보세요.", "seal": "이 로고를 손으로 돌려 보세요."}
-import {broadcastLines} from './lines.js?v=mx52'
-import {lens} from './lens.js?v=mx52'
-import {playMove,emphasis} from './repertoire.js?v=mx52'
-import {score} from './score.js?v=mx52'
+import {broadcastLines} from './lines.js?v=mx53'
+import {lens} from './lens.js?v=mx53'
+import {playMove,emphasis,walkingShow} from './repertoire.js?v=mx53'
+import {score} from './score.js?v=mx53'
 Object.assign(lines,broadcastLines)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export function actorStage({toast,unpause,effects,writer,studio}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
  let host,turn=0,queue=Promise.resolve(),posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
  let sound,source,bus,syncFrame,waiter,finish,stopMusic,beat,action
- const camera=lens(node)
+ const camera=lens(node),take=walkingShow()
  const load=connect(node,{
   canRetry:()=>visible&&!paused,
   offline(){actor.classList.remove('ready')},
@@ -48,9 +48,9 @@ export function actorStage({toast,unpause,effects,writer,studio}){
     if(!current())return
    }
    posed=true
-   const name=travel?'m_run':plan?.move||'present'
+   const name=travel?travel.move:plan?.move||'present'
    const view=plan?.shot==='host'&&!reduced.matches?'upper':'full'
-   camera.direct(travel?-.84:plan?.yaw??yaw,view)
+   camera.direct(travel?travel.yaw:plan?.yaw??yaw,view)
    try{await playMove(host,name)}
    catch{
     if(!current())return
@@ -210,10 +210,11 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  return {
   camera,
   travel(value){
-   if(travel===value)return
+   if(!!travel===value)return 0
    if(value)quiet()
-   travel=value
+   travel=value?take():false
    if(!paused&&visible&&host)direct(turn)
+   return travel?.hold||0
   },
   async guide(key,audible,why,product){
    if(!visible||paused||mode==='dance'||mode==='sale')return

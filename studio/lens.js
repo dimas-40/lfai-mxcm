@@ -13,14 +13,14 @@ export function lens(node){
   if(node.dataset.view!==view){w.__api.bodyView(view);node.dataset.view=view}
   rotate(r)
  }
- function zoom(scale,x,y){
+ function zoom(scale,x){
   if(!w)return
   manual=true
   const old=w.__api.getZoom(),value=clamp(old*scale,1,4)
   const frame=node.querySelector('iframe').getBoundingClientRect()
   // Use the stage's focal zoom so a pinch around the face stays on the face.
-  const clientX=clamp((x==null?.5:(x-frame.left)/frame.width),.4,.6)*w.innerWidth
-  const clientY=clamp((y==null?.25:(y-frame.top)/frame.height),.1,.9)*w.innerHeight
+  const clientX=clamp(x==null?.5:(x-frame.left)/frame.width,.47,.53)*w.innerWidth
+  const clientY=w.innerHeight*(node.dataset.view==='upper'?.22:.108)
   w.document.getElementById('c')?.dispatchEvent(new w.WheelEvent('wheel',{
    deltaY:-Math.log(value/old)/.0015,clientX,clientY,cancelable:true
   }))
@@ -33,7 +33,7 @@ export function lens(node){
   node.dataset.zoom='1'
   direct(automatic,shot)
  }
- return {attach(win){w=win;delete node.dataset.view;reset()},direct,reset,zoom,
+ return {attach(win){w=win;delete node.dataset.view;reset()},direct,reset,zoom,factor:()=>w?.__api.getZoom()||1,
   turn(delta){manual=true;rotate(angle+delta)}}
 }
 
@@ -41,6 +41,11 @@ export function gestures(hit,camera,actions){
  hit.addEventListener('contextmenu',e=>e.preventDefault())
  const fingers=new Map()
  let base,used=false,dragging=false,hold,tap,first=0
+ function resize(scale,x,y){
+  const old=camera.factor()
+  const remainder=actions.resize(scale,old,x,y)
+  camera.zoom(remainder,x)
+ }
  const point=e=>({x:e.clientX,y:e.clientY})
  function read(){
   const [a,b]=fingers.values()
@@ -70,8 +75,9 @@ export function gestures(hit,camera,actions){
   fingers.set(e.pointerId,point(e))
   const next=read(),dx=next.x-base.x,dy=next.y-base.y
   if(!used&&Math.hypot(dx,dy)<5)return
+  if(!used&&!next.length&&Math.abs(dy)>Math.abs(dx)&&actions.movable()){dragging=true;actions.lift()}
   used=true;clearTimeout(hold)
-  if(next.length)camera.zoom(next.length/base.length,next.x,next.y)
+  if(next.length)resize(next.length/base.length,next.x,next.y)
   else if(dragging)actions.drag(dx,dy)
   else camera.turn(dx*.016)
   base=next
@@ -97,11 +103,11 @@ export function gestures(hit,camera,actions){
   actions.wake()
   if(key==='Home'||key==='0')reset()
   else if(key.startsWith('Arrow'))camera.turn(key==='ArrowLeft'?-.26:.26)
-  else camera.zoom(key==='-'?.8:1.25)
+  else resize(key==='-'?.8:1.25)
  }
  hit.addEventListener('wheel',e=>{
   e.preventDefault();actions.wake()
-  camera.zoom(Math.exp(-e.deltaY*.0018),e.clientX,e.clientY)
+  resize(Math.exp(-e.deltaY*.0018),e.clientX,e.clientY)
  },{passive:false})
  return reset
 }

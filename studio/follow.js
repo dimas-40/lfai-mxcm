@@ -1,5 +1,5 @@
-import {gestures} from './lens.js?v=mx52'
-import {dialogue} from './dialogue.js?v=mx52'
+import {gestures} from './lens.js?v=mx53'
+import {dialogue} from './dialogue.js?v=mx53'
 const $=id=>document.getElementById(id)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const bound=(n,a,b)=>Math.min(b,Math.max(a,n))
@@ -9,7 +9,7 @@ export function follow(host,sync,writer){
  dialogue(caption,actor,$('frame'))
  const voice=$('voiceToggle'),hide=$('dock')
  let raf,stop,gesture,drag,position,context='',lastKey='',lastAt=0
- let muted=true,running=false,scrollY0=scrollY
+ let muted=true,running=false,scrollY0=scrollY,until=0
  const paused=()=>document.body.classList.contains('still')
  const hidden=()=>document.body.classList.contains('host-off')
  function move(x,y,h){
@@ -52,6 +52,7 @@ export function follow(host,sync,writer){
   actor.classList.toggle('beside',roam)
   if(drag)return
   if(big){const H=Math.min(h*.87,w*1.34);move(w*.5,(h-H)*.41,H);return}
+  if(position){move(...position);return}
   if(!roam&&stage.dataset.program){
    position=null
    const show=stage.dataset.program==='show',portrait=stage.dataset.shot==='host'
@@ -59,7 +60,6 @@ export function follow(host,sync,writer){
    move(w*(show?.5:portrait?.747:.753),rect.top+Math.max(2,rect.height*(show?.42:.39)-H*.5),H)
    return
   }
-  if(position){move(...position);return}
   if(!roam){
    context=''
    const H=Math.min(rect.height*(w<650?.86:.95),w*.84)
@@ -90,6 +90,7 @@ export function follow(host,sync,writer){
  function react(key,target,force=false,why='look'){
   if(host.onAir()||hidden()||paused()||document.hidden||(document.querySelector('dialog[open]')&&actor.parentElement!==shop)||drag||!key)return
   if(!force&&lastKey===key&&performance.now()-lastAt<6000)return
+  if(running){clearTimeout(stop);running=false;host.travel(false)}
   lastAt=performance.now();lastKey=key
   const item=target?.closest?.('[data-guide]')
   highlight(item)
@@ -101,22 +102,22 @@ export function follow(host,sync,writer){
  }
  function scroll(){
   if(drag||stage.classList.contains('big'))return
-  if(Math.abs(scrollY-scrollY0)>1)position=null
+  if(Math.abs(scrollY-scrollY0)>1&&position)reset()
   scrollY0=scrollY
   refresh()
   if(host.onAir()&&stage.getBoundingClientRect().top<0)host.silence()
   if(paused()||hidden()||reduce.matches||host.onAir())return
-  if(!running){running=true;host.travel(true);highlight(null)}
+  if(!running){running=true;until=performance.now()+host.travel(true);highlight(null)}
   clearTimeout(stop);clearTimeout(gesture)
   stop=setTimeout(()=>{
    running=false;host.travel(false)
-   if(!context)return
+   if(!context||drag||position)return
    const focus=anchors.map(el=>({el,r:el.getBoundingClientRect()}))
     .filter(({r})=>r.top<innerHeight*.67&&r.bottom>innerHeight*.31)
     .sort((a,b)=>Math.abs(a.r.top+a.r.height*.5-innerHeight*.5)-Math.abs(b.r.top+b.r.height*.5-innerHeight*.5))[0]
    if(focus&&focus.el.closest('#products'))react(focus.el.dataset.guide,focus.el)
    else react(context)
-  },360)
+  },Math.max(360,until-performance.now()))
  }
  addEventListener('scroll',scroll,{passive:true})
  addEventListener('resize',()=>{position=null;refresh()})
@@ -168,17 +169,33 @@ export function follow(host,sync,writer){
  const wake=()=>{if(paused())$('freeze').click()}
  const reset=gestures(hit,host.camera,{
   wake,
-  movable:()=>!host.onAir()&&actor.parentElement!==shop&&!stage.classList.contains('big'),
+  movable:()=>actor.parentElement!==shop&&!stage.classList.contains('big'),
+  resize(scale,old){
+   if(actor.parentElement===shop||stage.classList.contains('big'))return scale
+   const rect=actor.getBoundingClientRect()
+   const [cx,cy,height]=drag||position||[rect.left+rect.width*.5,rect.top,rect.height]
+   const amount=scale*old
+   const next=bound(height*amount,Math.min(105,height),Math.min(innerHeight*.88,innerWidth*1.6))
+   const ratio=next/height
+   const centre=bound(cx,next*.278,innerWidth-next*.278)
+   const top=bound(cy-(next-height)*.28,4,innerHeight-next-4)
+   position=[centre,top,next]
+   if(drag){actor.classList.add('held');drag=position}
+   move(...position)
+   actor.dataset.height=next.toFixed(0)
+   return Math.abs(amount-ratio)<.00001||amount<ratio?1/old:scale/ratio
+  },
   begin(){
    clearTimeout(gesture)
    wake()
+   if(running){clearTimeout(stop);running=false;host.travel(false)}
    const box=actor.getBoundingClientRect()
    drag=[box.left+box.width*.5,box.top,box.height]
   },
   lift(){actor.classList.add('held')},
   drag(dx,dy){drag[0]+=dx;drag[1]+=dy;position=drag;move(...drag)},
   end(){drag=null;actor.classList.remove('held');refresh()},
-  home(){position=null;refresh()},
+  home(){position=null;delete actor.dataset.height;refresh()},
   tap(){
    if(host.onAir())return
    wake()
@@ -189,10 +206,14 @@ export function follow(host,sync,writer){
   }
  })
  $('lensReset').onclick=reset
+ for(const id of ['listen','expandScene','dock','dance','showSelect']){
+  $(id).addEventListener(id==='showSelect'?'change':'click',()=>{if(position)reset()},true)
+ }
  // A moveBefore relocation preserves the live WebGPU iframe and animation state.
  function inspect(){
   const product=shop.open&&shop.querySelector('.details .model')
   if(product&&shop.moveBefore){
+   if(position)reset()
    if(actor.parentElement!==shop)shop.moveBefore(actor,null)
    sync();place()
    react(product.dataset.model,null,true,'detail')

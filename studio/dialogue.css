@@ -30,3 +30,8 @@ body:has(#stage[data-program=show]) #performer #actorHit{left:16%;width:68%}
 @media(max-width:355px){#stage .pickShow{width:55px}#stage .tools #dance{padding-inline:5px;font-size:11px}}
 
 #performer #actorHit{touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+
+#guest .guest-touch{position:absolute;display:none;top:8%;height:87%;width:34%;translate:-50% 0;touch-action:none;cursor:grab}
+#guest.on .guest-touch{display:block;pointer-events:auto}
+#guest.on.featured .guest-touch{width:58%}
+#performer[data-height] #actorHit{width:min(66vw,70%)!important;left:50%!important;transform:translateX(-50%)}

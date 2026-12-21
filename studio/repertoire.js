@@ -72,3 +72,27 @@ export const emphasis={
  compare:[.47,'present',-.21],handoff:[.58,'farewell',0],rhythm:[.64,'win',0],
  match:[.45,'offer',-.24],platter:[.58,'agree',0],encore:[.44,'farewell',0]
 }
+
+// Deal one take per scroll, without replacement. Short pauses inside one fling
+// do not restart a GLB. After a dance, leave time for a recognisable phrase.
+export function walkingShow(random=Math.random){
+ const takes=[
+  ['m_run',-.84,0],['charleston_fancy',-.1,2250],['m_walk',-.71,450],
+  ['moonwalk',.86,2450],['salsa2',-.23,2350],['charleston_duet',.31,2000],
+  ['breakdance_jumptwist',0,2750],['ballet_glissade',-.21,2300]
+ ]
+ let deck=[],last=''
+ return ()=>{
+  if(!deck.length){
+   deck=takes.slice()
+   for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1))
+    ;[deck[i],deck[j]]=[deck[j],deck[i]]
+   }
+   if(deck.at(-1)[0]===last)deck.reverse()
+  }
+  const [move,yaw,hold]=deck.pop()
+  last=move
+  return {move,yaw,hold}
+ }
+}

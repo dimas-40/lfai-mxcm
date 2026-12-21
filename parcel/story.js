@@ -1,7 +1,7 @@
 import {mountSeal} from '../ui/brand3d.js'
 import {navigation,currentArea} from '../ui/navigation.js?v=air41'
-import {mountShop} from './shop.js?v=mx52'
-import {presenter} from './host.js?v=mx52'
+import {mountShop} from './shop.js?v=mx53'
+import {presenter} from './host.js?v=mx53'
 import {paintSky} from './sky.js'
 import {orders,packCounts} from './packing.js'
 
@@ -271,7 +271,7 @@ if(directEntry==='studio'&&!invite)go('choose')
 else go('gift')
 shop.fromLink()
 paintSky(sky)
-import('./director.js?v=mx52').then(m=>m.direct(world,receive)).then(d=>{
+import('./director.js?v=mx53').then(m=>m.direct(world,receive)).then(d=>{
  camera=d;motion()
  camera.scene(shot,{route,actor,instant:shot!=='town'})
  for(let i=0;i<filled;i++)camera.fill(i)

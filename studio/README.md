@@ -60,3 +60,12 @@ Bottom left quadrant: an exquisite festive emerald teal and forest green cuboid 
 Bottom right quadrant: a playful miniature logistics warehouse with a blue standing seam roof and bright windows, miniature blue and cream delivery truck in front of the warehouse, two cardboard packages. Cool electric blue rim lighting.
 Style: jewel-like richly detailed high-end CGI board game miniatures, soft rounded bevels handmade details, strong warm key lights with colored rim lights and glints, beautiful physically based materials on the four models, each model angled in three-quarter isometric view, subjects each nearly fill its quadrant but nothing cut off. Keep generous pitch black margins between ALL subjects, all four similarly sized. No pedestals except the actual building footprints. No text, no lettering, no logos, no typography, no symbols except the play triangle, no interface, no people, no labels, no watermarks, no grid lines.
 ```
+
+## MC 맥스 공개 무대 · 2026-12-22
+
+- [배우 터치 입력](lens.js)과 [화면 위치](follow.js)를 분리했다. 배우 위에서 좌우로 끌면 회전한다. 위아래로 끌거나 길게 눌러 옮긴다. 두 손을 벌리면 먼저 전신이 들어가는 렌더링 영역을 키우고, 화면 한계에 닿으면 얼굴을 기준으로 카메라가 가까워진다. 두 번 탭하면 연출 시점으로 돌아온다. 마우스 휠과 방향키, 더하기와 빼기, 숫자 0도 지원한다.
+- [공연표](repertoire.js)는 댄스 9개, 기획 공연 4개, 제스처 13개로 구성했다. 스크롤에는 8개 동작을 섞어 한 번씩 배정한다. 안내, 수동 조작, 방송과 무대 정지를 우선한다. 기기에서 동작 줄이기를 선택하면 자동 공연을 생략한다.
+- [말풍선](dialogue.js)은 배우의 현재 위치와 화면 폭을 읽는다. 얼굴 옆에 여유가 없을 때는 하단으로 옮긴다. 첫 인사는 기존 음성 모델로 다시 합성했다. 예전 광고 초대장의 내부 식별자는 유지한다.
+- [시장](../ui/village.js)은 직접 작성한 기와 상가, 음식 진열대, 냉장 배송차, 한글 간판으로 구성했다. 세부 질감은 [공통 셰이더](../ui/surface.js)에서 계산한다. 간판은 나눔고딕 Bold 윤곽을 사용했다. [서체 고지](../ui/lettering-OFL.txt)를 포함한다. 외부 생성 모델의 결과물은 사용하지 않았다.
+- [회사 안내](../company.html#intro)의 설명은 [마크다운](../ui/records.js)으로 복사한다. [기업 개요](../company.html#profile) 표는 HTML과 탭 구분 텍스트를 함께 복사한다. 텍스트만 받는 앱에서는 [엑셀 파일](../ui/sheets.js)을 내려받아 셀 서식을 유지한다.
+- 회귀 검사는 저장소에서 `node --test tools/*.test.mjs`로 실행한다. Chrome의 모바일 화면에서 입력, 배우 크기, 카메라 회전, 회전 유지, 원위치를 확인했다. 실물 휴대전화의 조작감과 모바일 GPU 성능은 별도 확인이 필요하다.

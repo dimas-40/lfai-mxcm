@@ -1,0 +1,73 @@
+/* Copyable documents and worksheets across the public storefront. */
+.mx-terminal,.mx-grid,.mx-copy{
+ --ink-code:#f0f3f5;--green-code:#74e4c0;--edge-code:#ffffff1f;
+ box-sizing:border-box;color-scheme:dark;color:var(--ink-code);
+ background:#10171c;border:1px solid #2d3940;box-shadow:0 6px 18px #101a2310;
+ padding:0;text-align:left;max-width:100%;min-width:0;letter-spacing:normal;
+ border-radius:13px;overflow:hidden;font:500 14px/1.6 Pretendard,system-ui,sans-serif;
+ margin:17px 0;isolation:isolate;
+}
+.mx-bar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-height:42px;padding:4px 9px 4px 14px;border-bottom:1px solid var(--edge-code);background:#192329}
+.mx-bar>b{display:flex;align-items:center;gap:7px;margin-right:auto;flex:1 0 auto;letter-spacing:.01em;color:#ccdae1;font:600 12px/1.4 ui-monospace,Consolas,monospace}
+.mx-terminal .mx-bar>b:before{content:'>_';font-weight:bold;color:var(--green-code)}
+.mx-bar button.mx-action,.mx-copy button.mx-action{
+ display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:0;min-height:32px;padding:4px 9px;
+ background:#ffffff07;color:#e6eff3;border:1px solid #ffffff24;border-radius:7px;
+ font:650 12px/1.4 Pretendard,system-ui,sans-serif;letter-spacing:-.02em;cursor:pointer;white-space:nowrap
+}
+.mx-bar button.mx-action:hover,.mx-bar button.mx-action:focus-visible{background:#284941;color:#9cf6d6;outline:1px solid #50d6ad}
+.mx-terminal .mx-action:before{content:'';width:8px;height:10px;box-shadow:-3px -3px 0 -1px #192329,-3px -3px 0 #bfcbd2;border-radius:2px;border:1px solid #bfcbd2;margin:2px 8px 0 2px}
+.mx-terminal pre,.mx-terminal code,.mx-md-head{
+ display:inline;margin:0;background:none;border:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+ padding:0;font:inherit;letter-spacing:inherit;text-align:left;color:inherit;user-select:text
+}
+.mx-terminal pre{display:block;padding:17px 19px 20px;font:500 clamp(14px,1.03vw,17px)/1.72 ui-monospace,Consolas,"Noto Sans Mono CJK KR",Pretendard,monospace;color:#e7e8ed;letter-spacing:-.025em}
+.mx-terminal .mx-md-head{color:var(--green-code);font-weight:700}
+.mx-grid{background:#fff;border:1px solid #bfccc9;color:#172c2b;color-scheme:light}
+.mx-grid .mx-bar{background:#113b35;min-height:48px}
+.mx-grid .mx-bar>b{font:700 14px/1.5 Pretendard,system-ui,sans-serif;color:#fff}
+.mx-grid button.mx-action:nth-of-type(2){color:#05312b;background:#9fefcd}
+.mx-grid .mx-scroll{overflow:auto}
+.mx-grid table{width:100%;border-spacing:0;border:0;table-layout:fixed;font:500 clamp(13px,1vw,16px)/1.68 Pretendard,system-ui,sans-serif;letter-spacing:-.025em;color:#263731;text-align:left}
+.mx-grid tr:nth-child(even){background:#f2f7f6}
+.mx-grid th,.mx-grid td{padding:12px 15px;overflow-wrap:anywhere;word-break:keep-all;vertical-align:top;text-align:left;border-bottom:1px solid #dfeae6}
+.mx-grid th:first-child{width:28%;border-right:1px solid #d1e2dc}
+.mx-grid thead th{color:#406458;background:#e0eee9;font-weight:700;font-size:12px;padding-block:8px}
+.mx-grid tbody th{color:#125a49;font-weight:700;background:#eaf5f180}
+.mx-grid tbody tr:last-child>*{border-bottom:none}
+.mx-grid tbody tr:hover{background:#fff3d8}
+.mx-copy{position:fixed;inset:0;margin:auto;padding:20px;width:min(420px,94vw)}
+.mx-copy textarea{display:block;width:100%;height:180px;resize:vertical;margin:14px 0;padding:10px}
+.mx-copy::backdrop{background:#030809b8}
+#main :is(.company-story,.identity>div,.company-data>div,.business-steps article,.intro,.connect>div,.channels article,.project>div,.dishStory,.route>div){min-width:0}
+#main .company-data{align-items:start;gap:clamp(22px,3.7vw,67px)}
+#main .headline .mx-terminal{flex:0 1 530px;margin:0}
+#main .business-steps article .mx-terminal{flex-grow:1}
+#main .channels .mx-terminal pre,#main .route .mx-terminal pre,#main #narrative .mx-terminal pre,#main .intro .mx-terminal pre{padding:12px 14px;font-size:14px}
+#main .route .mx-terminal{margin:5px 0}
+#main .channels article{padding-bottom:0}
+#main .partnership .mx-grid{max-width:750px}
+#main #inquiryHint{margin:0;color:inherit;line-height:inherit}
+#main .company-story>h2,#main .business-steps h3,#main #channels h3,#main .intro>h1,#main .dishStory h3,#main #explanation>div>b,#main .company-data h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#main .intro>h1{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+#main .company-story .mx-md-head{font-size:clamp(18px,1.57vw,26px);line-height:1.35}
+#record .mx-grid .mx-bar{gap:4px;padding:5px}
+#record .mx-grid .mx-bar b{flex-basis:100%}
+#record .mx-grid button.mx-action,#record .mx-grid th,#record .mx-grid td{padding:6px}
+#record .mx-grid table{font-size:13px}
+#main .headline,#main .headline>h2{min-width:0}
+@media(max-width:800px){
+ #main .headline .mx-terminal{flex-basis:auto;width:100%}
+ #main .headline:has(.mx-terminal){display:grid;grid-template-columns:minmax(0,1fr)}
+ .mx-terminal pre{padding:14px 15px 17px}
+ .mx-grid th,.mx-grid td{padding:10px 11px}
+ .mx-bar button.mx-action{min-height:36px}
+ .mx-grid .mx-bar{padding:5px 7px 5px 10px}
+ .mx-grid .mx-bar>b{font-size:13px}
+}
+@media(max-width:690px){
+ #main #channels{grid-template-columns:minmax(0,1fr);gap:7px}
+ #main #channels article{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;border:0}
+ #main #channels article small{padding-top:22px}
+ #main #channels article .mx-terminal{margin:10px 0}
+}

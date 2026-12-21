@@ -1,5 +1,6 @@
-import {dialogue} from '../studio/dialogue.js?v=mx52'
-import {playMove,shows} from '../studio/repertoire.js?v=mx52'
+import {lens,gestures} from '../studio/lens.js?v=mx53'
+import {dialogue} from '../studio/dialogue.js?v=mx53'
+import {playMove,shows} from '../studio/repertoire.js?v=mx53'
 import {localStage,texts,clip,connect} from './showroom.js?v=market3d2'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
@@ -12,11 +13,17 @@ export function presenter(){
   host.__suspendActor=off
   if(!off)host.dispatchEvent(new host.Event('actor-resume'))
  }
+ const camera=lens(node)
+ const hit=document.createElement('div')
+ hit.className='guest-touch'
+ node.append(hit)
+ const noop=()=>{}
+ gestures(hit,camera,{begin:noop,end:noop,movable:()=>false,resize:s=>s,home:noop,tap:noop,wake:noop})
  const load=connect(node,{
   canRetry:()=>!blocked&&cue&&!paused,
   offline(){if(!source)btn.textContent='배우 다시 연결'},
   ready(w,f){
-   host=w;frame=f
+   host=w;frame=f;camera.attach(w)
    dialogue(sub,frame,node,node)
    offscreen(true)
    if(featured)perform()
@@ -28,6 +35,7 @@ export function presenter(){
   serial++;cancelAnimationFrame(raf);clearTimeout(timer)
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
   node.classList.remove('on')
+  camera.reset()
   sub.hidden=true
   if(host){
    host.__api.actLine(null)
@@ -51,14 +59,15 @@ export function presenter(){
   await move(paused?idle:dance?shows[0].id:walk?'m_walk':idle,ticket)
   if(ticket!==serial)return
   const dest=dance?62:left?-12:92
-  host.__api.yaw(walk&&!paused?-.87:0)
+  hit.style.left=27+dest*.54+'%'
+  camera.direct(walk&&!paused?-.87:0)
   frame.style.transform='translateX('+dest+'%)'
   node.classList.add('on')
   if(walk&&!paused){
    const a=frame.animate([{transform:'translateX(169%)'},{transform:frame.style.transform}],{duration:1420,easing:'ease-out'})
    await a.finished.catch(()=>{})
    if(ticket!==serial)return
-   host.__api.yaw(0)
+   camera.direct(0)
    await move(idle,ticket)
   }else if(dance&&!paused){
    frame.animate([{transform:'translateX(110%) scale(.7)'},{transform:frame.style.transform}],{duration:720,easing:'ease-out'})
@@ -126,7 +135,8 @@ export function presenter(){
   }
   offscreen(false)
   frame.style.transform='none'
-  host.__api.yaw(0)
+  hit.style.left='50%'
+  camera.direct(0)
   move(shows[0].id,ticket).then(()=>{
    if(featured&&ticket===serial&&node.dataset.move===shows[0].id)node.classList.add('on')
   })
