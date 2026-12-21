@@ -1,7 +1,7 @@
 import {mountSeal} from '../ui/brand3d.js'
 import {navigation,currentArea} from '../ui/navigation.js?v=air41'
 import {mountShop} from './shop.js?v=mx53'
-import {presenter} from './host.js?v=mx53'
+import {presenter} from './host.js?v=mic56'
 import {paintSky} from './sky.js'
 import {orders,packCounts} from './packing.js'
 

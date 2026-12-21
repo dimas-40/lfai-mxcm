@@ -1,27 +1,57 @@
-import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=air41'
+import {clip,primeVoice,connect,localStage,texts} from '../parcel/showroom.js?v=mic56'
 
 const $=id=>document.getElementById(id)
 const speech={hello:'어서 오세요. 오늘의 장터를 소개합니다.',shop:'마음에 드는 음식을 장바구니에 담아 보세요.',greet:'반갑습니다. 저와 함께 시장 구경을 떠나 볼까요?'}
 const lines={"mandu": "한결만두입니다. 한 봉지에 여섯 개가 들어 있어요.", "rice": "골목분식 쌀떡볶이예요. 한 팩이면 두 분이 드실 수 있어요.", "soup": "온기국밥 소고기국입니다. 한 팩에 한 그릇이에요.", "aisle": "오늘의 메뉴를 골라 보세요. 손으로 돌려 볼 수 있습니다.", "turn": "가까이 보고 싶으시면 상품을 눌러 보세요.", "put": "장바구니에 담았습니다.", "pick": "어디로 가 볼까요? 시장 구경도 하고, 광고도 만들어 보세요.", "tour": "시장을 한 바퀴 돌면서 상품이 만들어지는 과정을 따라가 보세요.", "studio": "제가 출연하는 짧은 광고를 직접 연출해 보세요.", "parcel": "선물 상자를 열고, 손만두를 포장해 보세요.", "seal": "이 로고를 손으로 돌려 보세요."}
 import {broadcastLines} from './lines.js?v=mx53'
 import {lens} from './lens.js?v=mx53'
-import {playMove,emphasis,walkingShow} from './repertoire.js?v=mx53'
+import {playMove,prepareMoves,cancelMove,emphasis,walkingShow} from './repertoire.js?v=mic56'
 import {score} from './score.js?v=mx53'
 Object.assign(lines,broadcastLines)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export function actorStage({toast,unpause,effects,writer,studio}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
- let host,turn=0,queue=Promise.resolve(),posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
- let sound,source,bus,syncFrame,waiter,finish,stopMusic,beat,action
+ let host,turn=0,direction=0,posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
+ let sound,source,bus,resuming,prepared,syncFrame,waiter,finish,stopMusic,beat,action
  const camera=lens(node),take=walkingShow()
+ const dataSaver=!!navigator.connection?.saveData
+ const opening=['present','welcome','offer','agree']
+ const voiceURL=key=>lines[key]?new URL('voice/'+key+'.mp3?v=mcmax',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null
+ function recording(key){
+  const script=lines[key]||speech[key]
+  return clip(key,sound,script?.replace('MC 맥스','엠씨 맥스'),voiceURL(key))
+ }
+ // Warm bytes without playing sound or opening an AudioContext before a tap.
+ if(localStage&&!dataSaver&&!document.hidden){
+  primeVoice('headline',voiceURL('headline')).catch(()=>{})
+  prepareMoves(null,opening.slice(0,2))
+ }
+ function release(){
+  prepared?.()
+  prepared=null
+  delete actor.dataset.waiting
+ }
+ async function firstFrame(id){
+  if(host||!localStage||node.dataset.state==='offline')return
+  actor.dataset.waiting='true'
+  // Wait only on the first cold start. A missing renderer must not disable sales.
+  await new Promise(done=>{
+   const timeout=setTimeout(()=>{if(turn===id)release()},7000)
+   prepared=()=>{clearTimeout(timeout);done()}
+  })
+ }
  const load=connect(node,{
   canRetry:()=>visible&&!paused,
-  offline(){actor.classList.remove('ready')},
+  offline(){host=null;actor.classList.remove('ready');release()},
   ready(w){
    host=w;camera.attach(w)
    awake()
-   if(paused){camera.direct(0);actor.classList.add('ready')}
-   else if(mode!=='dance')direct(turn)
+   const waiting=!!prepared
+   release()
+   if(waiting||paused||mode!=='welcome')actor.classList.add('ready')
+   if(paused)camera.direct(0)
+   else if(!waiting&&mode!=='dance')direct(turn)
+   if(!dataSaver&&!paused&&mode==='welcome')prepareMoves(w,opening,()=>visible&&mode==='welcome')
   }
  })
  function awake(){
@@ -34,9 +64,9 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  function direct(id){
   if(!host||!visible||paused)return
   node.getAnimations().forEach(a=>a.cancel())
-  const current=()=>turn===id&&!paused&&visible
-  const plan=action
-  queue=queue.then(async()=>{
+  const seq=++direction,plan=action
+  const current=()=>turn===id&&direction===seq&&!paused&&visible
+  return (async()=>{
    if(!current())return
    if(!posed&&mode==='welcome'&&!travel&&!reduced.matches){
     try{await playMove(host,'m_run')}catch{}
@@ -51,25 +81,30 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    const name=travel?travel.move:plan?.move||'present'
    const view=plan?.shot==='host'&&!reduced.matches?'upper':'full'
    camera.direct(travel?travel.yaw:plan?.yaw??yaw,view)
+   // Consecutive phrases often share an emphasis. Let it keep playing.
+   if((mode==='sale'||mode==='guide')&&node.dataset.move===name&&
+    [name,name+'.glb'].includes(host.__motion?.id))return
    try{await playMove(host,name)}
    catch{
     if(!current())return
     if(mode==='dance')throw Error('dance')
     await playMove(host,'UAL_Idle_Loop')
+    if(!current())return
     node.dataset.move='idle';actor.classList.add('ready');return
    }
    if(current()){
     node.dataset.move=name
     actor.classList.add('ready')
    }
-  }).catch(()=>{
+  })().catch(()=>{
    if(!current())return
    if(mode==='dance'){toast('공연 연결이 지연됐습니다. 잠시 후 다시 눌러 주세요.');reset()}
   })
-  return queue
  }
  function quiet(){
   turn++
+  release()
+  cancelMove(host)
   clearTimeout(finish);cancelAnimationFrame(syncFrame);cancelAnimationFrame(beat)
   stopMusic?.();stopMusic=null
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
@@ -93,7 +128,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    if(node.dataset.state!=='retry')load()
    if(window.AudioContext)try{
     sound??=new AudioContext()
-    sound.resume().catch(()=>{})
+    resuming=sound.state==='running'?null:sound.resume().catch(()=>{})
     bus=sound.createGain();bus.connect(sound.destination)
    }catch{bus=null}
   }
@@ -106,7 +141,10 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   if(id!==turn)return
   caption.textContent=script||'';caption.hidden=!script
   let record
-  if(sound&&bus)try{record=await clip(key,sound,script?.replace('MC 맥스','엠씨 맥스'),lines[key]?new URL('voice/'+key+'.mp3?v=mcmax',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null)}catch{}
+  if(sound&&bus)try{
+   const [speechClip]=await Promise.all([recording(key),resuming])
+   record=speechClip
+  }catch{if(id===turn)toast('음성을 불러오지 못해 자막으로 안내합니다.')}
   if(id!==turn)return
   if(record&&sound.state==='running'){
    const audio=source=sound.createBufferSource()
@@ -117,7 +155,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
     if(id!==turn)return
     if(host){
      if(!attached){host.__api.actLine(record.line);attached=true}
-     host.__lipT=sound.currentTime-from
+     host.__lipT=Math.max(0,sound.currentTime-from)
      if(accent&&!reduced.matches&&record.audio.duration>3.5&&host.__lipT>=record.audio.duration*accent[0]){
       action={...action,move:accent[1],yaw:accent[2]};accent=null
       direct(id)
@@ -138,15 +176,26 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   mode='sale'
   const program=writer.script(choice,party)
   studio.run(program)
+  const current=()=>turn===id
+  // Request speech immediately. Decode while the actor mounts and prepares the
+  // first gesture. No later spoken cut waits for a motion or an arbitrary timer.
+  const first=program.cuts[0]
+  if(bus)recording(first.key).catch(()=>{})
+  await firstFrame(id)
+  if(!current())return
+  if(host){
+   const cues=program.cuts.flatMap(c=>[c.move,emphasis[c.key]?.[1]])
+   prepareMoves(host,cues,current)
+  }
   for(const [index,cue] of program.cuts.entries()){
    if(turn!==id)return
    action=cue
    studio.cut(cue,index)
-   const waiting=direct(id)
-   // Text and voice remain available even without the remote showroom.
-   if(waiting)await Promise.race([waiting,new Promise(end=>setTimeout(end,750))])
-   if(turn!==id)return
-   await say(id,cue.key)
+   direct(id)
+   const line=say(id,cue.key)
+   const next=program.cuts[index+1]
+   if(next&&bus)recording(next.key).catch(()=>{})
+   await line
   }
   if(id!==turn)return
   studio.ready()
@@ -221,6 +270,11 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    const id=start(audible)
    mode='guide'
    action=writer.respond(key,why,product)
+   if(audible&&bus){
+    recording(action.key).catch(()=>{})
+    await firstFrame(id)
+    if(id!==turn)return
+   }
    direct(id)
    await say(id,action.key)
    if(id===turn)reset()

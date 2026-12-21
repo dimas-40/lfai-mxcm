@@ -15,7 +15,7 @@ export async function district(canvas){
  function tick(t){
   raf=0
   if(!render||!active||document.hidden)return
-  if(enabled&&t-previous<48){request();return}
+  if(enabled&&t-previous<(scene.dataset.program==='sale'?80:48)){request();return}
   if(enabled)clock+=Math.min(.08,(t-previous)/1000)
   previous=t
   yaw+=(target-yaw)*.11

@@ -105,7 +105,10 @@ export function follow(host,sync,writer){
   if(Math.abs(scrollY-scrollY0)>1&&position)reset()
   scrollY0=scrollY
   refresh()
-  if(host.onAir()&&stage.getBoundingClientRect().top<0)host.silence()
+  if(host.onAir()){
+   const box=stage.getBoundingClientRect()
+   if(box.bottom<box.height*.45)host.silence()
+  }
   if(paused()||hidden()||reduce.matches||host.onAir())return
   if(!running){running=true;until=performance.now()+host.travel(true);highlight(null)}
   clearTimeout(stop);clearTimeout(gesture)

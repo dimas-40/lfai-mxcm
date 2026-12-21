@@ -1,14 +1,34 @@
+import {speechTiming} from './pauses.js?v=mic56'
 // One guest on the same origin. The visitor can continue if the showroom is offline.
 const root='/lfai-webgl/stage/'
 const layers='parksy_face_v1/makeup/mk28_line'
 export const localStage=location.hostname==='dimas-40.github.io'
 export const texts=fetch(new URL('lines.json',import.meta.url)).then(r=>r.json()).catch(()=>({}))
-const bank=new Map()
-export async function clip(id,ctx,script=null,url=null){
- if(!bank.has(id)){
-  const response=await fetch(url||new URL('voice/'+id+'.mp3',import.meta.url))
+// A click can unlock audio, start a cut and meet a prefetch in the same task.
+// Cache the promise, not just the decoded buffer. Failed requests remain retryable.
+const bytes=new Map(),bank=new Map()
+function once(cache,key,work){
+ if(!cache.has(key))cache.set(key,work().catch(error=>{cache.delete(key);throw error}))
+ return cache.get(key)
+}
+const voiceURL=(id,url)=>String(url||new URL('voice/'+id+'.mp3',import.meta.url))
+function rawVoice(key){
+ return once(bytes,key,async()=>{
+  const response=await fetch(key,{signal:AbortSignal.timeout(8500)})
   if(!response.ok)throw Error('voice')
-  const audio=await ctx.decodeAudioData(await response.arrayBuffer())
+  return response.arrayBuffer()
+ })
+}
+export function primeVoice(id,url){
+ const key=voiceURL(id,url)
+ return bank.get(key)||rawVoice(key)
+}
+export function clip(id,ctx,script=null,url=null){
+ const key=voiceURL(id,url)
+ return once(bank,key,async()=>{
+  const raw=await rawVoice(key)
+  bytes.delete(key)
+  const audio=speechTiming(ctx,await ctx.decodeAudioData(raw))
   const data=audio.getChannelData(0),fps=30,frames=[],level=[]
   const ko=Array.from(script||(await texts)[id]||'').filter(c=>c>='가'&&c<='힣')
   // Time vowels against the audible portions of the rendered line, including its pauses.
@@ -29,9 +49,8 @@ export async function clip(id,ctx,script=null,url=null){
    if(amp>.045)pos++
   }
   frames.push([0,0,0,0])
-  bank.set(id,{audio,line:{fps,channels:['jawOpen','mouthFunnel','mouthStretch_L','mouthStretch_R'],frames}})
- }
- return bank.get(id)
+  return {audio,line:{fps,channels:['jawOpen','mouthFunnel','mouthStretch_L','mouthStretch_R'],frames}}
+ })
 }
 
 export function connect(node,{ready,canRetry,offline}){
@@ -43,7 +62,7 @@ export function connect(node,{ready,canRetry,offline}){
   frame=document.createElement('iframe')
   frame.title='쇼룸 디지털 배우'
   frame.tabIndex=-1
-  frame.src=root+'?set=clear&embed=actor&v=55'
+  frame.src=root+'?set=clear&embed=actor&v=56'
   node.append(frame)
   const until=Date.now()+95000
   let watching,failed=false

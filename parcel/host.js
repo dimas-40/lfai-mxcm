@@ -1,7 +1,7 @@
 import {lens,gestures} from '../studio/lens.js?v=mx53'
-import {dialogue} from '../studio/dialogue.js?v=mx53'
-import {playMove,shows} from '../studio/repertoire.js?v=mx53'
-import {localStage,texts,clip,connect} from './showroom.js?v=market3d2'
+import {dialogue} from '../studio/dialogue.js?v=mic56'
+import {playMove,shows} from '../studio/repertoire.js?v=mic56'
+import {localStage,texts,clip,primeVoice,connect} from './showroom.js?v=mic56'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
 export function presenter(){
@@ -159,6 +159,9 @@ export function presenter(){
   if(force||name==='town'||context)invited=true
   btn.textContent=at==='end'?'앙코르 댄스':localStage?'배우 부르기':'음성 안내'
   if(!invited||!id){clear();return}
+  if(!navigator.connection?.saveData)primeVoice(id).catch(()=>{})
+  const next=({gift:'town',town:'kitchen',kitchen:'choose',choose:'cast'})[id]
+  if(next&&ctx&&!navigator.connection?.saveData)clip(next,ctx).catch(()=>{})
   if(force||(!paused&&!['offline','retry'].includes(node.dataset.state)))load()
   if(ctx||!paused)play()
   else clear()

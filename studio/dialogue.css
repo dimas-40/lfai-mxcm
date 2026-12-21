@@ -35,3 +35,7 @@ body:has(#stage[data-program=show]) #performer #actorHit{left:16%;width:68%}
 #guest.on .guest-touch{display:block;pointer-events:auto}
 #guest.on.featured .guest-touch{width:58%}
 #performer[data-height] #actorHit{width:min(66vw,70%)!important;left:50%!important;transform:translateX(-50%)}
+
+/* Don't reallocate the transparent actor's render targets on every transition frame. */
+body:has(#stage[data-program=sale]) #performer:not(.held){transition-property:top,left}
+#performer[data-waiting]:not(.ready):after{content:'MC 맥스와 음성 준비 중'}

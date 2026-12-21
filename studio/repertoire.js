@@ -24,7 +24,7 @@ const requests=new WeakMap()
 function gesture(id){
  if(!blobs.has(id)){
   const url='/lfai-webgl/stage/showroom/performance/'+id+'.glb?v=28'
-  const load=fetch(url,{credentials:'omit'}).then(response=>{
+  const load=fetch(url,{credentials:'omit',signal:AbortSignal.timeout(8500)}).then(response=>{
    if(!response.ok)throw Error('동작을 불러올 수 없습니다. '+id)
    return response.blob()
   }).catch(error=>{blobs.delete(id);throw error})
@@ -33,15 +33,45 @@ function gesture(id){
  return blobs.get(id)
 }
 
+// A File must belong to the destination realm. Reuse that exact immutable
+// object so the suit can reuse its fitted animation rather than retarget it.
+const wardrobe=new WeakMap()
+function outfit(w,id){
+ if(!wardrobe.has(w))wardrobe.set(w,new Map())
+ const cache=wardrobe.get(w)
+ if(!cache.has(id)){
+  const task=gesture(id).then(blob=>{
+   const file=new w.File([blob],id+'.glb',{type:'model/gltf-binary'})
+   const fitted=Promise.resolve(w.__api.prepareGesture?.(file))
+   fitted.catch(()=>cache.delete(id))
+   return {file,fitted}
+  }).catch(error=>{cache.delete(id);throw error})
+  cache.set(id,task)
+ }
+ return cache.get(id)
+}
+export async function prepareMoves(w,ids,current=()=>true){
+ for(const id of new Set(ids)){
+  if(!current())return
+  if(!gestures.has(id))continue
+  try{
+   if(!w)await gesture(id)
+   else await (await outfit(w,id)).fitted
+  }catch{} // Foreground play retries the failed take or keeps the previous pose.
+ }
+}
+export function cancelMove(w){if(w)requests.delete(w)}
+
 // Resolve to the showroom's duration in seconds, or 0 if a later cue won.
 export async function playMove(w,id){
  if(!library.has(id)&&!gestures.has(id))throw RangeError('등록되지 않은 동작 '+id)
  const token={}
  requests.set(w,token)
  if(library.has(id))return w.__api.swapMotion(id)
- const data=await gesture(id)
+ const {file,fitted}=await outfit(w,id)
+ await fitted
  if(requests.get(w)!==token)return 0
- return w.__api.swapMotion(new w.File([data],id+'.glb',{type:'model/gltf-binary'}))
+ return w.__api.swapMotion(file)
 }
 
 // A full-length dance, individual takes and a cue sheet can share the same live rig.
