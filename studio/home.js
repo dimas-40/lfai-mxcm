@@ -1,9 +1,11 @@
-import {mountModels,models,modelTag,playObjects} from '../ui/objects.js'
-import {district} from './district.js'
-import {follow} from './follow.js'
-import {navigation} from '../ui/navigation.js?v=market3d2'
-import {mountShop,article} from '../parcel/shop.js?v=market3d2'
-import {actorStage} from './actor.js?v=market3d2'
+import {createDirector} from './director.js?v=air41'
+import {broadcast} from './broadcast.js?v=air41'
+import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=air41'
+import {district} from './district.js?v=air41'
+import {follow} from './follow.js?v=air41'
+import {navigation} from '../ui/navigation.js?v=air41'
+import {mountShop,article} from '../parcel/shop.js?v=air41'
+import {actorStage} from './actor.js?v=air41'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)
@@ -44,6 +46,7 @@ new IntersectionObserver(([e])=>{onScreen=e.isIntersecting;sync()},{threshold:.0
 reduced.addEventListener('change',()=>motion(!reduced.matches))
 $('freeze').onclick=()=>motion(!running)
 function fit(value){
+ if(stage.dataset.program==='sale')host?.silence()
  stage.classList.toggle('big',value)
  guide?.refresh()
  const b=$('expandScene')
@@ -54,14 +57,16 @@ function fit(value){
  b.focus({preventScroll:true})
 }
 $('expandScene').onclick=()=>fit(!stage.classList.contains('big'))
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('big'))fit(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(host?.onAir())host.silence();else if(stage.classList.contains('big'))fit(false)}})
 
 shelf.innerHTML=[1,0,2].map(i=>{
  const p=article[i],name=['시장 쌀떡볶이','손만두','장터 소고기국'][i]
- return '<div class="item" data-guide="'+models[i]+'"><button class="food" data-show="'+i+'">' +modelTag(models[i],name)+'<span><small>'+p.merchant+' · '+p.size+p.unit+'</small><strong>'+name+'</strong><b>'+won(p.price)+'<span>원</span></b></span></button>'+
+ return '<div class="item" data-guide="'+models[i]+'"><button class="food" data-show="'+i+'">' +modelTag(models[i],name)+'<span><small>'+p.merchant+' · '+p.size+p.unit+'</small><strong>'+name+'</strong><b>'+won(p.price)+'<span>원</span></b><span class="buyPrompt">구매처 보기 ↗</span></span></button>'+
  '<button class="plus" aria-label="'+name+' 한 '+p.pack+' 담기" data-put="'+i+'">'+icon('plus')+'</button></div>'
 }).join('')
+const writer=createDirector()
 function refresh(qty,count,total){
+ writer.basket(qty)
  for(const button of shelf.querySelectorAll('[data-put]')){
   const n=qty[button.dataset.put]
   button.innerHTML=n?String(n):icon('plus')
@@ -77,7 +82,7 @@ $('basket').onclick=$('toBag').onclick=shop.cart
 navigation(shop,sync)
 shelf.onclick=e=>{
  const btn=e.target.closest('button')
- if(!btn)return
+ if(!btn||!shelf.contains(btn))return
  if(btn.hasAttribute('data-show'))shop.detail(Number(btn.dataset.show))
  else{
   const id=Number(btn.dataset.put),old=btn.textContent
@@ -96,9 +101,10 @@ shelf.onclick=e=>{
  }
 }
 shop.fromLink()
-host=actorStage({toast,unpause:()=>{if(!running)motion(true)},effects:v=>light?.concert(v)})
-guide=follow(host,sync)
-district($('district')).then(view=>{town=view;sync()})
+const studio=broadcast({article,shop,view(name){town?.shot(name);guide?.refresh()}})
+host=actorStage({toast,writer,studio,unpause:()=>{if(!running)motion(true)},effects:v=>light?.concert(v)})
+guide=follow(host,sync,writer)
+district($('district')).then(view=>{town=view;town?.shot(stage.dataset.shot);sync()})
 motion(running)
 if(new URLSearchParams(location.search).get("view")==="actor")fit(true)
 illuminate($('night'),mode=>{

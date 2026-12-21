@@ -1,11 +1,29 @@
-import {modelTag,mountModels,models} from '../ui/objects.js'
+import {modelTag,mountModels,models} from '../ui/objects.js?v=air41'
 // Only the approved public catalogue and demonstration amounts reach this tab.
 import {products} from '../ui/content.js'
 import {orders} from './packing.js'
+import {marketplaceOptions,skus,parseListings} from './marketplaces.js'
+import {listings as packaged} from './listings.js'
+
+// Live pages revalidate the public catalogue independently of the JS cache.
+// Until it is checked (or on any error), only labelled search links are safe.
+const online=/^https?:$/.test(location.protocol)
+let listings=online?[]:packaged
+async function readCatalogue(){
+ if(!online)return
+ try{
+  const r=await fetch(new URL('../tools/listings.csv',import.meta.url),{
+   credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache',mode:'same-origin',redirect:'error'
+  })
+  if(!r.ok)throw Error('catalogue unavailable')
+  listings=parseListings(await r.text())
+ }catch{listings=[]}
+}
+
 
 export const article=orders.map((row,i)=>({
  ...row, merchant:products[i][0], name:products[i][1], intro:products[i][2],
- details:products[i][3], sku:['RICE-02','MANDU-06','SOUP-01'][i],
+ details:products[i][3], sku:skus[i],
  price:[8500,12900,9600][i]
 }))
 const won=x=>x.toLocaleString('ko-KR')+'원'
@@ -16,40 +34,37 @@ const base=new URL('../',import.meta.url)
 const product=p=>modelTag(models[article.indexOf(p)],p.name)
 const unit=p=>p.size+p.unit+' 한 '+(p.pack==='봉'?'봉지':'팩')
 const row=(s,a)=>'<div class="bill"><span>'+s+'</span><b>'+a+'</b></div>'
-const method=id=>id==='popup'?'백화점 팝업 수령':'새벽배송'
+export const purchaseOptions=i=>marketplaceOptions(article[i]?.sku,listings)
+const notice=i=>purchaseOptions(i).some(x=>!x.direct)?'검색 결과에는 다른 판매자의 유사 상품도 나옵니다.':'수량 선택과 결제는 판매처에서 진행해 주세요.'
+function sellers(i){
+ const p=article[i]
+ const links=purchaseOptions(i).map(({id,label,href,direct})=>
+  '<a href="'+href.replaceAll('&','&amp;')+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" '+
+  'data-market="'+id+'" data-product-index="'+i+'" data-direct="'+direct+'" aria-label="'+p.name+' '+label+' (새 창)">'+
+  label+' <span aria-hidden="true">↗</span></a>').join('')
+ return '<div class="marketLinks" role="group" aria-label="'+p.name+' 판매처">'+links+'</div>'
+}
 
 export function mountShop(overlay,film,update=()=>{}){
  const modal=$('shop'),aisle=$('aisle'),qty=article.map(()=>0),hearts=new Set()
- let page='list',selected=1,pick='delivery',last,source,onlySaved=false
+ let page='list',selected=1,onlySaved=false
  const count=()=>qty.reduce((a,b)=>a+b,0)
  const total=()=>qty.reduce((a,n,i)=>a+n*article[i].price,0)
  const heart=i=>button('star'+i,hearts.has(i)?'♥ 찜 해제':'♡ 찜하기','heart')
- // Only synthetic quantities and validated choices cross the two pages in this tab.
+ // Counts and favourites stay in this tab. No local order, contact or payment data.
  const storageKey='mxcm-demo-basket-v2'
- const recordKey='mxcm-demo-receipt-v1'
- const validSource=value=>['박씨','만두 대장'].flatMap(actor=>['popup','delivery'].map(id=>actor+' · '+method(id))).find(title=>title===value)
  const valid=q=>Array.isArray(q)&&q.length===article.length&&q.every(n=>Number.isInteger(n)&&n>=0&&n<=12)
  function restore(){
   try{
    const data=JSON.parse(sessionStorage.getItem(storageKey))
    if(!data||!valid(data.items))return
    data.items.forEach((n,i)=>qty[i]=n)
-   pick=data.pick==='popup'?'popup':'delivery'
    hearts.clear()
-   for(const i of article.keys())if(data.hearts?.includes(i))hearts.add(i)
-   source=validSource(data.source)
-   last=undefined
-   const receipt=JSON.parse(sessionStorage.getItem(recordKey))
-   if(receipt&&valid(receipt.qty)&&receipt.qty.some(Boolean)&&['delivery','popup'].includes(receipt.route)){
-    const {qty,route}=receipt
-    last={qty,route,price:qty.reduce((sum,n,i)=>sum+n*article[i].price,0),show:qty[1]?validSource(receipt.show):undefined,
-      cancelled:receipt.cancelled===true,done:receipt.cancelled!==true&&receipt.done===true}
-   }
+   if(Array.isArray(data.hearts))for(const i of article.keys())if(data.hearts.includes(i))hearts.add(i)
   }catch{}
  }
  function badge(){
-  try{sessionStorage.setItem(storageKey,JSON.stringify({items:qty,hearts:[...hearts],pick,source}))}catch{}
-  if(last)try{sessionStorage.setItem(recordKey,JSON.stringify(last))}catch{}
+  try{sessionStorage.setItem(storageKey,JSON.stringify({items:qty,hearts:[...hearts]}))}catch{}
   update(qty.slice(),count(),total())
   $('count').textContent=count()
   $('count').hidden=!count()
@@ -58,15 +73,13 @@ export function mountShop(overlay,film,update=()=>{}){
  function item(i){
   const p=article[i]
   return '<article>'+button('see'+i,product(p)+'<small>'+p.merchant+' · '+unit(p)+'</small><strong>'+p.name+'</strong><b>'+won(p.price)+'</b>','foodTile')+
-   '<div class="tileActions">'+heart(i)+button('add'+i,qty[i]?'+ 담기 ('+qty[i]+')':'+ 담기')+'</div></article>'
+   '<div class="tileActions">'+heart(i)+button('add'+i,qty[i]?'+ 담기 ('+qty[i]+')':'+ 담기')+'</div>'+sellers(i)+'</article>'
  }
- function line(i,edit=false,amount=qty[i]){
-  const p=article[i]
-  return '<div class="foodRow">'+product(p)+'<div><strong>'+p.name+'</strong><p>'+p.size*amount+p.unit+' · '+amount+p.pack+' · '+won(p.price*amount)+'</p></div>'+
-   (edit?'<div class="edit"><button aria-label="'+p.name+' 수량 줄이기" data-shop="sub'+i+'">−</button><b>'+amount+'</b><button aria-label="'+p.name+' 수량 늘리기" data-shop="add'+i+'">＋</button></div>':'')+'</div>'
- }
- function summary(q,price,route){
-  return q.map((v,i)=>v?line(i,false,v):'').join('')+row('받는 방법',method(route))+row('상품 합계',won(price))+row('배송·수령비','0원')+row('체험 합계',won(price))
+ function line(i){
+  const p=article[i],amount=qty[i]
+  return '<section class="marketItem"><div class="foodRow">'+product(p)+'<div><strong>'+p.name+'</strong><p>'+p.size*amount+p.unit+' · '+amount+p.pack+' · '+won(p.price*amount)+'</p></div>'+
+   '<div class="edit"><button aria-label="'+p.name+' 수량 줄이기" data-shop="sub'+i+'">−</button><b>'+amount+'</b><button aria-label="'+p.name+' 수량 늘리기" data-shop="add'+i+'">＋</button></div></div>'+
+   sellers(i)+'</section>'
  }
  function render(dest,msg=''){
   const changing=page!==dest,prev=document.activeElement?.dataset.shop
@@ -74,29 +87,26 @@ export function mountShop(overlay,film,update=()=>{}){
   const p=article[selected]
   const cart=button('cart','장바구니 · '+count(),'secondary')
   const list=button('list','상품 목록')
-  const recent=last?button('last','최근 체험 주문'):''
   let out=''
-  $('shopTitle').textContent={list:'시장 장보기',detail:p.name,cart:'장바구니',check:'주문 확인',last:'체험 주문 내역'}[page]
+  $('shopTitle').textContent={list:'시장 장보기',detail:p.name,cart:'장바구니'}[page]
   if(page==='list'){
-   out='<div class="shopActions">'+button('filter',onlySaved?'전체 메뉴':'찜한 메뉴 · '+hearts.size)+recent+cart+'</div>'
+   out='<div class="shopActions">'+button('filter',onlySaved?'전체 메뉴':'찜한 메뉴 · '+hearts.size)+cart+'</div>'
    out+='<div class="tiles">'+article.map((_,i)=>!onlySaved||hearts.has(i)?item(i):'').join('')+'</div>'
    if(onlySaved&&!hearts.size)out+='<p>아직 찜한 상품이 없습니다.</p>'
    out+='<div class="shopActions">'+button('play','손만두 광고 연출하기')+'<a href="'+base+'company.html#contact">입점·제휴 문의 ↗</a></div>'
   }else if(page==='detail'){
-   out='<div class="details">'+product(p)+'<div><small>'+p.merchant+' · '+p.sku+'</small><h3>'+unit(p)+' · '+won(p.price)+'</h3><p>'+p.intro+'</p><p>'+p.details+'</p><div class="tileActions">'+heart(selected)+button('copy','상품 링크 복사')+'<a href="'+base+'company.html?dish='+p.sku+'#serving">3D 보기</a>'+'</div>'+'</div></div>'+
-    '<div class="shopActions">'+list+cart+button('add'+selected,'담기'+(qty[selected]?' ('+qty[selected]+')':''),'primary')+'</div>'
+   const note=notice(selected)
+   out='<div class="details">'+product(p)+'<div class="marketSummary"><small>'+p.merchant+' · '+p.sku+'</small><h3>'+unit(p)+' · '+won(p.price)+'</h3>'+
+    '<p>'+p.intro+'</p>'+sellers(selected)+'<p class="marketNote">'+note+'</p>'+
+    '<details><summary>상품 기획 이야기</summary><p>'+p.details+'</p></details>'+
+    '<div class="tileActions">'+heart(selected)+button('copy','상품 링크 복사')+'<a href="'+base+'company.html?dish='+p.sku+'#serving">3D 보기</a></div></div></div>'+
+    '<div class="shopActions">'+list+cart+button('add'+selected,'담기'+(qty[selected]?' ('+qty[selected]+')':''),'secondary')+'</div>'
   }else if(page==='cart'){
-   out+=qty.map((n,i)=>n?line(i,true):'').join('')||'<p>장바구니가 비었습니다. 오늘의 시장 메뉴를 담아 보세요.</p>'
-   if(count())out+=row('상품 합계',won(total()))
-   out+='<div class="shopActions">'+list+recent+(count()?button('check','주문 체험','primary'):'')+'</div>'
-  }else if(page==='check'){
-   out='<div class="shopActions">'+['delivery','popup'].map(x=>button(x,(pick===x?'✓ ':'')+method(x),pick===x?'secondary':'')).join('')+'</div>'+summary(qty,total(),pick)
-   if(source&&qty[1])out+='<p>선택한 공연 · '+source+' / 손만두 12개 기획</p>'
-   out+='<div class="shopActions">'+cart+button('place','모의 주문 확정','primary')+'</div>'
-  }else if(page==='last'&&last){
-   out='<h3>'+(last.cancelled?'주문 취소':last.done?'수령 완료':'접수 완료')+' · 가상 주문</h3>'+summary(last.qty,last.price,last.route)
-   if(last.show)out+='<p>손만두 광고 시안 · '+last.show+'</p>'
-   out+='<div class="shopActions">'+list+(!last.done&&!last.cancelled?button('cancel','주문 취소')+button('done','수령 완료 체험','primary'):button('again','다시 담기','secondary'))+'</div>'
+   if(count()){
+    out='<p class="marketNote">담은 수량은 전송되지 않습니다. 판매처에서 수량을 선택하고 결제해 주세요.</p>'+
+     qty.map((n,i)=>n?line(i):'').join('')+row('예시 합계',won(total()))
+   }else out='<p>장바구니가 비었습니다. 오늘의 시장 메뉴를 담아 보세요.</p>'
+   out+='<div class="shopActions">'+list+'</div>'
   }
   aisle.innerHTML=out;mountModels(aisle)
   $('shopStatus').textContent=msg
@@ -111,6 +121,13 @@ export function mountShop(overlay,film,update=()=>{}){
   return article[i].name+' '+qty[i]+article[i].pack+' · 장바구니 '+won(total())
  }
  aisle.onclick=e=>{
+  const link=e.target.closest('a[data-market]')
+  if(link){
+   const i=Number(link.dataset.productIndex)
+   const option=purchaseOptions(i).find(o=>o.id===link.dataset.market)
+   if(option)document.dispatchEvent(new CustomEvent('market-handoff',{detail:{sku:article[i].sku,market:option.id,direct:option.direct}}))
+   return
+  }
   const c=e.target.closest('button')?.dataset.shop
   if(!c)return
   let dest=page,msg=''
@@ -124,23 +141,12 @@ export function mountShop(overlay,film,update=()=>{}){
   }
   if(c==='filter')onlySaved=!onlySaved
   if(c==='list')onlySaved=false
-  if(['cart','list','last','check'].includes(c))dest=c
-  if(['popup','delivery'].includes(c))pick=c
+  if(c==='cart'||c==='list')dest=c
   const i=Number(c.slice(-1))
   if(c.startsWith('star'))hearts.has(i)?hearts.delete(i):hearts.add(i)
   if(c.startsWith('add'))msg=add(i,1)
-  if(c.startsWith('sub')&&qty[i]){qty[i]--;if(!qty[1])source=null}
+  if(c.startsWith('sub')&&qty[i])qty[i]--
   if(c.startsWith('see')){selected=i;dest='detail'}
-  if(c==='place'&&count()&&page==='check'){
-   last={qty:qty.slice(),price:total(),route:pick,show:qty[1]&&source}
-   qty.fill(0);source=null;dest='last';msg='이 탭에서만 보이는 예시입니다. 결제된 금액은 없습니다.'
-  }
-  if(c==='cancel'&&last&&!last.done)last.cancelled=true
-  if(c==='done'&&last&&!last.cancelled)last.done=true
-  if(c==='again'&&last){
-   if(qty.some((n,i)=>n+last.qty[i]>12))msg='장바구니 한도 초과로 추가하지 않았습니다.'
-   else{last.qty.forEach((n,i)=>qty[i]+=n);pick=last.route;source=last.show;dest='cart'}
-  }
   render(dest,msg)
  }
  function open(dest='list',msg=''){
@@ -150,10 +156,25 @@ export function mountShop(overlay,film,update=()=>{}){
  $('shopClose').onclick=()=>modal.close()
  modal.onclose=overlay
  restore();badge()
+ async function updateLinks(){
+  await readCatalogue()
+  if(!modal.open)return
+  // Never rebuild a product or move focus while a shopper is picking a store.
+  for(const a of aisle.querySelectorAll('a[data-market]')){
+   const i=Number(a.dataset.productIndex),option=purchaseOptions(i).find(o=>o.id===a.dataset.market)
+   if(!option)continue
+   a.href=option.href;a.dataset.direct=String(option.direct)
+   a.setAttribute('aria-label',article[i].name+' '+option.label+' (새 창)')
+   a.firstChild.nodeValue=option.label+' '
+  }
+  const note=aisle.querySelector('.marketSummary .marketNote')
+  if(note)note.textContent=notice(selected)
+ }
+ updateLinks()
+ addEventListener('pageshow',e=>{if(e.persisted)updateLinks()})
  addEventListener('pageshow',e=>{if(e.persisted){restore();badge();if(modal.open)render(page)}})
  return {
   cart:()=>open('cart'),
-  recent:()=>last?open('last'):open('cart','이 탭에 아직 체험 주문이 없습니다.'),
   detail(i){selected=i;open('detail')},
   put(i){const msg=add(i,1);badge();return msg},
   fromLink(){
@@ -166,11 +187,8 @@ export function mountShop(overlay,film,update=()=>{}){
    selected=i;open('detail')
   },
   open:()=>{onlySaved=false;open()},
-  pack(route,actor,n){
-   const ok=qty[1]+n<=12
-   const msg=add(1,n)
-   if(ok){pick=route;source=actor+' · '+method(route)}
-   open('cart',msg)
+  pack(_route,_actor,n){
+   open('cart',add(1,n))
   }
  }
 }

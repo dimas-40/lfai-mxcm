@@ -14,17 +14,17 @@
 <meta property="og:description" content="전통시장 한 끼가 상품이 되는 다섯 단계를 입체 지도로 만나보세요.">
 <meta property="og:type" content="website">
 <link rel="preload" href="assets/myeongjo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="ui/site.css?v=market3d2">
+<link rel="stylesheet" href="ui/site.css?v=air41">
 <link rel="stylesheet" href="ui/market.css">
-<link rel="stylesheet" href="ui/serving.css?v=market3d2">
+<link rel="stylesheet" href="ui/serving.css?v=air41">
 <link rel="stylesheet" href="rail/graph.css">
 <link rel="stylesheet" href="ui/company.css">
-<script type="module" src="ui/company.js?v=market3d2"></script>
-<script type="module" src="ui/seal.js?v=market3d2"></script>
-<script type="module" src="ui/main.js?v=market3d2"></script>
-<link rel="stylesheet" href="parcel/shop.css?v=market3d2">
-<link rel="stylesheet" href="ui/sections.css?v=market3d2">
-<link rel="stylesheet" href="ui/navigation.css?v=market3d2">
+<script type="module" src="ui/company.js?v=air41"></script>
+<script type="module" src="ui/seal.js?v=air41"></script>
+<script type="module" src="ui/main.js?v=air41"></script>
+<link rel="stylesheet" href="parcel/shop.css?v=air41">
+<link rel="stylesheet" href="ui/sections.css?v=air41">
+<link rel="stylesheet" href="ui/navigation.css?v=air41">
 </head>
 <body id="top">
 <a class="skip" href="#main">본문으로 이동</a>
@@ -224,8 +224,8 @@
  <div><div class="eyebrow"><i></i> 입점·제휴 문의</div><h2>맥스커머스와 함께하기</h2>
  <p>평일 09:00–18:00 · 토요일, 일요일, 공휴일 휴무</p>
  <div class="contactLinks"><a href="mailto:contact@mxcm.co.kr">contact@mxcm.co.kr</a><a href="tel:+827077041233">070-7704-1233</a></div>
- <button class="btn" id="offer">메뉴 제안서 작성 <svg><use href="#arrow"/></svg></button>
- <small>제안서는 파일로 저장하거나 메일 앱으로 보낼 수 있습니다.</small></div>
+ <button class="btn" id="offer">메뉴 제안 방법 <svg><use href="#arrow"/></svg></button>
+ <small>공식 문의 페이지 또는 이메일을 이용해 주세요.</small></div>
  <div class="topics">
   <label for="inquiry">어떤 일로 문의하시나요?</label>
   <select id="inquiry">
@@ -270,18 +270,10 @@
 <dialog class="sheet" id="proposal" aria-labelledby="proposalName">
  <button data-close class="x" aria-label="닫기">×</button>
  <div class="eyebrow">MXCM　 /　입점·제휴</div><h2 id="proposalName">메뉴 제안서</h2>
- <p id="method"></p>
- <form id="draft" method="dialog">
-  <label>시장명<input name="market" maxlength="60" required placeholder="예시시장"></label>
-  <label>점포 또는 단체명<input name="shop" maxlength="60" required placeholder="예시상회"></label>
-  <label>대표 메뉴<input name="name" maxlength="60" required placeholder="들깨 수제비"></label>
-  <label>회신 이메일<input name="contact" maxlength="100" type="email" autocomplete="email" required></label>
-  <label>특징과 협력 희망 사항<input name="detail" maxlength="350" placeholder="메뉴의 장점과 원하는 판매 방식"></label>
-  <small>연락처 외 개인정보, 비밀 조리법, 계약 정보는 적지 마세요.</small>
-  <label id="consent" hidden><input type="checkbox" name="consent">제안 검토와 회신을 위해 위 정보를 MXCM에 전달합니다.</label>
-  <div class="actions"><button type="submit" class="btn" id="send">메일 작성</button><button class="secondary" id="download" type="button">파일 저장</button></div>
-  <p id="feedback" role="status"></p>
- </form>
+ <p>시장과 점포 이름, 대표 메뉴와 협력하고 싶은 내용을 준비해 주세요. 고객 명단이나 비밀 조리법은 보내지 마세요.</p>
+ <p>이 사이트에서는 제안서나 연락처를 수집하지 않습니다. 아래에서 문의할 곳을 선택해 주세요.</p>
+ <div class="contactLinks"><a href="https://mxcm.co.kr/#contact" rel="noreferrer noopener" target="_blank">공식 문의 페이지 ↗</a>
+ <a href="mailto:contact@mxcm.co.kr?subject=입점·제휴%20메뉴%20제안">메일 앱 열기 ↗</a></div>
 </dialog>
 <dialog id="ledger" aria-labelledby="graphTitle">
  <div class="kg-head">

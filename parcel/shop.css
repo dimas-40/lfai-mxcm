@@ -76,3 +76,34 @@
 #story .secondary{border-radius:12px}
 #story em,#story .eyebrow{color:#ffb376}
 #story #subtitle{z-index:3}
+
+/* All purchase actions are plain marketplace links, including inside the bag. */
+#shop .marketLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px}
+#shop .marketLinks a{display:flex;align-items:center;justify-content:center;gap:.42em;min-height:48px;padding:8px 3px;border-radius:11px;color:#081828;background:#9cc7ff;letter-spacing:-.03em;font-weight:750;line-height:1.3;font-size:15px;text-decoration:none;white-space:nowrap}
+#shop .marketLinks [data-market=naver]{background:#70edac;color:#082319}
+#shop .marketLinks a:hover{filter:brightness(1.09)}
+#shop .marketLinks a:focus-visible{outline:3px solid white;outline-offset:3px}
+#shop .marketLinks a span{font-weight:500}
+#shop .marketSummary,#shop .tiles article{min-width:0}
+#shop .tiles .marketLinks{gap:5px;margin-top:6px}
+#shop .tiles .marketLinks a{font-size:13px;min-height:44px;gap:3px}
+#shop .marketItem{padding-bottom:16px;border-bottom:1px solid var(--rule)}
+#shop .marketItem .foodRow{border:0;padding-bottom:2px}
+#shop .marketItem .foodRow p{margin:0}
+#shop p.marketNote{font-size:13px;line-height:1.55}
+#shop .marketSummary summary{cursor:pointer;font-weight:600;min-height:35px;line-height:35px}
+@media(max-width:760px){
+ #shop .tiles .foodTile .model{grid-area:1/1/4/2}
+}
+@media(min-width:591px) and (max-width:760px){
+ #shop .details .model{max-width:100%;height:175px}
+}
+@media(max-width:390px){
+ #shop .marketItem .foodRow .model{width:46px}
+ #shop .marketItem .foodRow p{font-size:12px}
+ #shop .edit button{padding:0;min-width:30px}
+ #shop .marketLinks a{font-size:14px}
+ #shop #aisle .details h3{font-size:20px}
+ #shop .tileActions{font-size:13px;gap:4px}
+}
+#shop .marketLinks a:hover{color:#081828}

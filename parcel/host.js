@@ -1,3 +1,4 @@
+import {playMove,shows} from '../studio/repertoire.js'
 import {localStage,texts,clip,connect} from './showroom.js?v=market3d2'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
@@ -35,7 +36,7 @@ export function presenter(){
  function move(name,ticket){
   moves=moves.then(async()=>{
    if(ticket!==serial||!host)return
-   if(host.__motion?.id!==name)await host.__api.swapMotion(name)
+   if(host.__motion?.id!==name)await playMove(host,name)
    if(ticket===serial)node.dataset.move=name
   }).catch(()=>{})
   return moves
@@ -45,7 +46,7 @@ export function presenter(){
   const dance=cue==='dance'||at==='end',walk=!dance&&(at==='town'||at==='gift')
   const left=at==='choose'||at==='cast'
   offscreen(false)
-  await move(paused?idle:dance?'salsa1':walk?'m_walk':idle,ticket)
+  await move(paused?idle:dance?shows[0].id:walk?'m_walk':idle,ticket)
   if(ticket!==serial)return
   const dest=dance?62:left?-12:92
   host.__api.yaw(walk&&!paused?-.87:0)
@@ -124,8 +125,8 @@ export function presenter(){
   offscreen(false)
   frame.style.transform='none'
   host.__api.yaw(0)
-  move('salsa1',ticket).then(()=>{
-   if(featured&&ticket===serial&&node.dataset.move==='salsa1')node.classList.add('on')
+  move(shows[0].id,ticket).then(()=>{
+   if(featured&&ticket===serial&&node.dataset.move===shows[0].id)node.classList.add('on')
   })
  }
  function feature(value){

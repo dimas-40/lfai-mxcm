@@ -8,27 +8,43 @@ const clamp=(k,a,b)=>min(b,max(a,k))
 const code=`
 struct View { r:vec4f, u:vec4f, f:vec4f }
 @group(0) @binding(0) var<uniform> view:View;
-struct Output { @builtin(position) pos:vec4f,@location(0) n:vec3f,@location(1) c:vec4f,@location(2) p:vec3f }
+struct Output { @builtin(position) pos:vec4f,@location(0) n:vec4f,@location(1) c:vec4f,@location(2) p:vec3f }
 @vertex fn vs(@location(0) p:vec3f,@location(1) n:vec4f,@location(2) c:vec4f)->Output{
  let mat=mat3x3f(view.r.xyz,view.u.xyz,view.f.xyz);
  let v=p*mat;
  let w=1.-v.z*.14;
- return Output(vec4f(v.x*view.r.w,v.y*view.u.w,(.5-.3*v.z)*w,w),n.xyz*mat,c,p);
+ return Output(vec4f(v.x*view.r.w,v.y*view.u.w,(.5-.3*v.z)*w,w),vec4f(n.xyz*mat,n.w),c,p);
 }
+// The grain follows each object. Fade the tiniest detail on thumbnail canvases.
 @fragment fn fs(o:Output)->@location(0) vec4f{
- var n=normalize(o.n);
- if(n.z<0.){ n=-n; }
- let l=normalize(vec3f(-.44,.72,.51));
- let ray=normalize(vec3f(.08,-.03,1.));
- let gloss=o.c.w;
+ let p=o.p;
+ let m=o.c.w;
+ let ao=select(1.,o.n.w,o.n.w>.01);
+ let wet=smoothstep(.49,.92,m);
+ let gel=smoothstep(.89,.935,m);
+ let food=1.-smoothstep(.31,.55,m);
+ let grain=sin(p*vec3f(157.,198.,188.)+p.zxy*113.+sin(p.yzx*93.));
+ let detail=1.-smoothstep(.004,.024,length(fwidth(p)));
+ let pores=grain.x*grain.y*grain.z*detail;
+ let waves=sin(p*vec3f(28.,41.,47.)+sin(p.zxy*32.)*1.6);
+ let relief=(grain*detail+waves*.63)*(.006+.017*food+.029*gel);
+ var n=normalize(o.n.xyz);
+ if(n.z<0.){n=-n;}
+ n=normalize(n+relief);
+ let l=normalize(vec3f(-.55,.78,.53));
  let edge=pow(1.-abs(n.z),3.);
  let key=max(0.,dot(l,n));
- let spec=pow(max(0.,dot(n,normalize(l+ray))),24.+gloss*86.)*gloss*.62;
- let strip=pow(max(0.,dot(n,normalize(vec3f(.55,.66,.39)))),18.)*.49;
- let noise=fract(sin(dot(o.p,vec3f(99.,259.,173.)))*2934.4)-.5;
- let light=.54+key*.63+n.y*.1+noise*.041;
- let color=o.c.rgb*light+o.c.rgb*edge*.13+vec3f(1.,.91,.73)*(spec+strip)+vec3f(.26,.46,.56)*edge*.24;
- return vec4f(color,1.);
+ let speckle=.081*food*pores+.012*waves.x*waves.y;
+ let bounce=vec3f(.46,.43,.40)+vec3f(.95,.91,.82)*(.75*key+.135*n.y);
+ let diffuse=o.c.rgb*(bounce+speckle+vec3f(.077,.114,.151)*max(0.,n.x)+.096*edge);
+ // A window, a large warm reflector and a soft overhead edge light.
+ let spot=pow(max(0.,dot(n,normalize(vec3f(-.4,.42,.83)))),26.+m*107.);
+ let strip=pow(max(0.,dot(n,normalize(vec3f(.44,.76,.45)))),18.+m*26.);
+ let bounceBack=pow(max(0.,dot(n,normalize(vec3f(-.08,.85,.49)))),64.);
+ let lit=vec3f(1.,.948,.803)*(spot*(.09+.84*m*m)+strip*(.086+.41*m)+bounceBack*gel*.42);
+ let reflected=vec3f(.61,.81,.98)*edge*(.08+.18*wet);
+ let rgb=diffuse+(lit+reflected)*ao*ao;
+ return vec4f(rgb-max(vec3f(0.),rgb-.9)*.31,1.);
 }`
 async function device(){
  if(!navigator.gpu)return null
@@ -79,15 +95,31 @@ function sharedGL(el,mesh){
     gl.shaderSource(m,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(m);gl.attachShader(program,m)
    }
    shader(gl.VERTEX_SHADER,`layout(location=0) in vec3 p;layout(location=1) in vec4 normal;layout(location=2) in vec4 paint;
-    uniform vec4 camera[3];out vec3 n;out vec4 c;
-    void main(){mat3 m=mat3(camera[0].xyz,camera[1].xyz,camera[2].xyz);vec3 v=p*m;n=normal.xyz*m;c=paint;
+    uniform vec4 camera[3];out vec4 n;out vec4 c;out vec3 pos;
+    void main(){mat3 m=mat3(camera[0].xyz,camera[1].xyz,camera[2].xyz);vec3 v=p*m;n=vec4(normal.xyz*m,normal.w);c=paint;pos=p;
     gl_Position=vec4(v.xy*vec2(camera[0].w,camera[1].w),-v.z*.36,1.-v.z*.14);}`)
-   shader(gl.FRAGMENT_SHADER,`in vec3 n;in vec4 c;out vec4 pix;
-    void main(){vec3 N=normalize(n);if(N.z<0.)N=-N;
-    vec3 L=normalize(vec3(-.44,.72,.51));
-    float diff=max(0.,dot(N,L)),edge=pow(1.-abs(N.z),3.);
-    float spec=pow(max(0.,dot(N,normalize(L+vec3(0,0,1)))),24.+86.*c.a)*c.a*.62;
-    pix=vec4(c.rgb*(.54+diff*.63+N.y*.1+edge*.13)+vec3(1.,.91,.73)*(spec+pow(max(0.,dot(N,normalize(vec3(.55,.66,.39)))),18.)*.49)+vec3(.26,.46,.56)*edge*.24,1.);}`)
+   shader(gl.FRAGMENT_SHADER,`in vec4 n;in vec4 c;in vec3 pos;out vec4 pix;
+    void main(){
+     float m=c.w,ao=n.w>.01?n.w:1.;
+     float wet=smoothstep(.49,.92,m),gel=smoothstep(.89,.935,m),food=1.-smoothstep(.31,.55,m);
+     vec3 grain=sin(pos*vec3(157.,198.,188.)+pos.zxy*113.+sin(pos.yzx*93.));
+     float detail=1.-smoothstep(.004,.024,length(fwidth(pos)));
+     float pores=grain.x*grain.y*grain.z*detail;
+     vec3 waves=sin(pos*vec3(28.,41.,47.)+sin(pos.zxy*32.)*1.6);
+     vec3 N=normalize(n.xyz);if(N.z<0.)N=-N;
+     N=normalize(N+(grain*detail+waves*.63)*(.006+.017*food+.029*gel));
+     float edge=pow(1.-abs(N.z),3.);
+     float key=max(0.,dot(normalize(vec3(-.55,.78,.53)),N));
+     float speckle=.081*food*pores+.012*waves.x*waves.y;
+     vec3 bounce=vec3(.46,.43,.40)+vec3(.95,.91,.82)*(.75*key+.135*N.y);
+     vec3 diffuse=c.rgb*(bounce+speckle+vec3(.077,.114,.151)*max(0.,N.x)+.096*edge);
+     float spot=pow(max(0.,dot(N,normalize(vec3(-.4,.42,.83)))),26.+m*107.);
+     float strip=pow(max(0.,dot(N,normalize(vec3(.44,.76,.45)))),18.+m*26.);
+     float bounceBack=pow(max(0.,dot(N,normalize(vec3(-.08,.85,.49)))),64.);
+     vec3 lit=vec3(1.,.948,.803)*(spot*(.09+.84*m*m)+strip*(.086+.41*m)+bounceBack*gel*.42);
+     vec3 reflected=vec3(.61,.81,.98)*edge*(.08+.18*wet);
+     vec3 rgb=diffuse+(lit+reflected)*ao*ao;
+     pix=vec4(rgb-max(vec3(0.),rgb-.9)*.31,1.);}`)
    gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
    uniform=gl.getUniformLocation(program,'camera[0]')
   }
@@ -139,7 +171,7 @@ function software(ctx,el,{pos,indices}){
  }}
 }
 function getMesh(id){
- if(!geometries.has(id))geometries.set(id,fetch(new URL('../studio/objects/'+id+'.mesh',import.meta.url)).then(async r=>{
+ if(!geometries.has(id))geometries.set(id,fetch(new URL('../studio/objects/'+id+'.mesh?v=dish3',import.meta.url)).then(async r=>{
   if(!r.ok)throw Error('mesh '+r.status)
   const b=await r.arrayBuffer(),[n,i]=new Uint32Array(b,0,2)
   if(8+20*n+4*i!==b.byteLength)throw Error('mesh length')
@@ -201,7 +233,7 @@ export function mountModels(root=document){
   if(old?.id===id)continue
   if(old){old.release?.();observer.unobserve(el);resizer.unobserve(el)}
   const food=models.includes(id)
-  const v={el,id,a:food?-.14:id==='studio'?.42:-.49,b:food?.73:.27,zoom:food?.94:1.05,phase:id.length*.97,t:0,fixed:el.id==='porcelain'}
+  const v={el,id,a:food?-.14:id==='studio'?.42:-.49,b:food?.79:.27,zoom:food?.94:1.05,phase:id.length*.97,t:0,fixed:el.id==='porcelain'}
   objects.set(el,v);observer.observe(el);resizer.observe(el)
   if(el.closest('#products,#doorways')&&!navigator.connection?.saveData){v.preload=true;load(el,v)}
   if(v.fixed)continue

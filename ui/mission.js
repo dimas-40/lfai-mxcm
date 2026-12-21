@@ -1,5 +1,5 @@
 import {steps} from './content.js'
-import {article} from '../parcel/shop.js?v=market3d2'
+import {article} from '../parcel/shop.js?v=air41'
 import {packCounts} from '../parcel/packing.js'
 
 const $=id=>document.getElementById(id)

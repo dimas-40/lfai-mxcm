@@ -1,16 +1,15 @@
-import {mountModels,models,modelTag} from './objects.js'
-import {mission} from './mission.js?v=market3d2'
-import {navigation} from './navigation.js?v=market3d2'
-import {sections} from './sections.js?v=market3d2'
-import {article,mountShop} from '../parcel/shop.js?v=market3d2'
+import {mountModels,models,modelTag} from './objects.js?v=air41'
+import {mission} from './mission.js?v=air41'
+import {navigation} from './navigation.js?v=air41'
+import {sections} from './sections.js?v=air41'
+import {article,mountShop} from '../parcel/shop.js?v=air41'
 import {steps, products, channels, faq} from './content.js'
-import {serve} from './serving.js?v=market3d2'
+import {serve} from './serving.js?v=air41'
 import {weave} from './threads.js'
 import {mount} from './gpu.js'
-import {createViewer} from '../rail/graph.js?v=market3d2'
+import {createViewer} from '../rail/graph.js?v=air41'
 
 const $=id=>document.getElementById(id)
-const installed=document.documentElement.dataset.host==='installed'
 const build=(id,rows,fn)=>{$(id).innerHTML=rows.map(fn).join('')}
 const no=i=>'0'+(1+i)
 build('stages',steps,([text],i)=>`<button><em>${no(i)}</em>${text}</button>`)
@@ -139,47 +138,5 @@ document.addEventListener('click',e=>{
     graph(code?Number(code):undefined)
   }
 })
-const form=$('draft'),msg=$('feedback'),send=$('send')
-$('offer').onclick=()=>{msg.textContent='';$('proposal').showModal()}
-$('method').textContent=installed?'접수 후 담당자가 제안을 확인합니다.':'메일 앱에서 제안 내용을 확인하고 직접 보내주세요. 공개 웹사이트에는 입력 내용이 저장되지 않습니다.'
-if(installed){
-  $('consent').hidden=false
-  send.textContent='제안 접수'
-}
-function payload(){
-  const data=Object.fromEntries(new FormData(form))
-  delete data.consent
-  return data
-}
-$('download').onclick=()=>{
-  if(!form.reportValidity())return
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(payload(),null,2)],{type:'application/json'}))
-  a.download='mxcm-proposal.json'
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
-  msg.textContent='파일에 이메일이 포함됩니다. 담당자에게만 공유하세요. 파일 저장만으로 접수되지는 않습니다.'
-}
-form.onsubmit=async e=>{
-  e.preventDefault()
-  const data=payload()
-  if(!installed){
-    const body=`시장명　${data.market}\n점포명　${data.shop}\n메뉴　${data.name}\n회신 이메일　${data.contact}\n제안 내용　${data.detail}`
-    msg.textContent='메일 앱에서 전송을 완료하세요. 앱이 열리지 않으면 저장한 파일을 contact@mxcm.co.kr로 보내세요.'
-    location.href='mailto:contact@mxcm.co.kr?subject='+encodeURIComponent('입점·제휴 제안 · '+data.shop)+'&body='+encodeURIComponent(body)
-    return
-  }
-  if(!form.elements.consent.checked){msg.textContent='검토와 회신을 위한 정보 전달에 동의해 주세요.';return}
-  send.disabled=true
-  msg.textContent='제안을 전달하고 있습니다.'
-  try{
-    const r=await fetch('/api/proposal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,consent:true})})
-    const result=await r.json()
-    if(!r.ok||!result.ok){msg.textContent=result.message||'접수를 확인할 수 없습니다.';return}
-    msg.textContent='접수 요청을 받았습니다. 같은 시장·점포의 동일 메뉴는 한 번만 등록됩니다.'
-    form.reset()
-  }catch{msg.textContent='접수 결과를 확인할 수 없습니다. 파일을 저장하고 담당자에게 문의하세요.'}
-  finally{send.disabled=false}
-}
-
+$('offer').onclick=()=>$('proposal').showModal()
 mountModels()

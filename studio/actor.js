@@ -1,27 +1,27 @@
-import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=market3d2'
+import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=air41'
 
 const $=id=>document.getElementById(id)
-const stageURL='/lfai-webgl/stage/showroom/performance/'
 const speech={hello:'어서 오세요. 오늘의 장터를 소개합니다.',shop:'마음에 드는 음식을 장바구니에 담아 보세요.',greet:'반갑습니다. 저와 함께 시장 구경을 떠나 볼까요?'}
 const lines={"mandu": "한결만두입니다. 한 봉지에 여섯 개가 들어 있어요.", "rice": "골목분식 쌀떡볶이예요. 한 팩이면 두 분이 드실 수 있어요.", "soup": "온기국밥 소고기국입니다. 한 팩에 한 그릇이에요.", "aisle": "오늘의 메뉴를 골라 보세요. 손으로 돌려 볼 수 있습니다.", "turn": "가까이 보고 싶으시면 상품을 눌러 보세요.", "put": "장바구니에 담았습니다.", "pick": "어디로 가 볼까요? 시장 구경도 하고, 광고도 만들어 보세요.", "tour": "시장을 한 바퀴 돌면서 상품이 만들어지는 과정을 따라가 보세요.", "studio": "제가 출연하는 짧은 광고를 직접 연출해 보세요.", "parcel": "선물 상자를 열고, 손만두를 포장해 보세요.", "seal": "이 로고를 손으로 돌려 보세요."}
-const motionFiles=new Map()
-async function moveTo(w,name){
- let move=name
- if(['present','welcome','offer'].includes(name)){
-  if(!motionFiles.has(name)){
-   const response=await fetch(stageURL+name+'.glb',{credentials:'omit'})
-   if(!response.ok)throw Error('motion')
-   motionFiles.set(name,await response.blob())
-  }
-  move=new w.File([motionFiles.get(name)],name+'.glb',{type:'model/gltf-binary'})
- }
- await w.__api.swapMotion(move)
-}
-
-export function actorStage({toast,unpause,effects}){
+import {broadcastLines} from './lines.js?v=air41'
+import {playMove} from './repertoire.js'
+import {score} from './score.js?v=air41'
+Object.assign(lines,broadcastLines)
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+export function actorStage({toast,unpause,effects,writer,studio}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
  let host,turn=0,queue=Promise.resolve(),posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
- let sound,source,bus,syncFrame,waiter,finish
+ let sound,source,bus,syncFrame,waiter,finish,stopMusic,beat,action
+ const load=connect(node,{
+  canRetry:()=>visible&&!paused,
+  offline(){actor.classList.remove('ready')},
+  ready(w){
+   host=w
+   awake()
+   if(paused){w.__api.yaw(0);actor.classList.add('ready')}
+   else if(mode!=='dance')direct(turn)
+  }
+ })
  function awake(){
   if(!host)return
   const off=paused||!visible
@@ -29,27 +29,15 @@ export function actorStage({toast,unpause,effects}){
   if(!off)host.dispatchEvent(new host.Event('actor-resume'))
   for(const anim of node.getAnimations())if(off)anim.pause();else anim.play()
  }
- const load=connect(node,{
-  canRetry:()=>visible&&!paused,
-  offline(){
-   actor.classList.remove('ready')
-   if(mode==='dance')toast('배우 연결이 지연돼 음악과 조명으로 진행합니다.')
-  },
-  ready(w){
-   host=w
-   awake()
-   if(!paused&&visible)direct(turn)
-   else if(paused){w.__api.yaw(0);actor.classList.add('ready')}
-  }
- })
  function direct(id){
   if(!host||!visible||paused)return
   node.getAnimations().forEach(a=>a.cancel())
   const current=()=>turn===id&&!paused&&visible
+  const plan=action
   queue=queue.then(async()=>{
    if(!current())return
-   if(!posed&&mode==='welcome'){
-    try{await moveTo(host,'m_run')}catch{}
+   if(!posed&&mode==='welcome'&&!travel&&!reduced.matches){
+    try{await playMove(host,'m_run')}catch{}
     if(!current())return
     host.__api.yaw(-1.05);node.dataset.move='m_run'
     actor.classList.add('ready')
@@ -58,54 +46,60 @@ export function actorStage({toast,unpause,effects}){
     if(!current())return
    }
    posed=true
-   const name=travel?'m_run':({guide:'offer',welcome:'present',hello:'welcome',shop:'offer',greet:'welcome',dance:'salsa1'})[mode]
-   host.__api.yaw(travel?-.84:yaw)
-   try{
-    await moveTo(host,name)
+   const name=travel?'m_run':plan?.move||'present'
+   const view=plan?.shot==='host'&&!reduced.matches?'upper':'full'
+   if(node.dataset.view!==view){host.__api.bodyView(view);node.dataset.view=view}
+   host.__api.yaw(travel?-.84:plan?.yaw??yaw)
+   try{await playMove(host,name)}
+   catch{
+    if(!current())return
+    if(mode==='dance')throw Error('dance')
+    await playMove(host,'UAL_Idle_Loop')
+    node.dataset.move='idle';actor.classList.add('ready');return
+   }
+   if(current()){
     node.dataset.move=name
-   }catch{await moveTo(host,'UAL_Idle_Loop');node.dataset.move='idle'}
-   if(current())actor.classList.add('ready')
-  }).catch(()=>{actor.classList.remove('ready')})
- }
- function setMode(next){
-  mode=next
-  const playing=mode==='dance',speaking=!['dance','welcome','guide'].includes(mode)
-  dance.setAttribute('aria-pressed',String(playing))
-  dance.querySelector('span').textContent=playing?'공연 정지':'댄스 공연'
-  dance.title=playing?'공연 정지':'댄스 공연'
-  talk.setAttribute('aria-pressed',String(speaking))
-  talk.querySelector('span').textContent=speaking?'안내 정지':'안내 듣기'
-  talk.querySelector('use').setAttribute('href',speaking?'#i-stop':'#i-talk')
-  $('stage').classList.toggle('speaking',speaking)
-  effects(playing)
-  direct(turn)
+    actor.classList.add('ready')
+   }
+  }).catch(()=>{
+   if(!current())return
+   if(mode==='dance'){toast('공연 연결이 지연됐습니다. 잠시 후 다시 눌러 주세요.');reset()}
+  })
+  return queue
  }
  function quiet(){
   turn++
-  clearTimeout(finish);cancelAnimationFrame(syncFrame)
+  clearTimeout(finish);cancelAnimationFrame(syncFrame);cancelAnimationFrame(beat)
+  stopMusic?.();stopMusic=null
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
   if(waiter){waiter();waiter=null}
   bus?.disconnect();bus=null
   host?.__api.actLine(null)
   node.getAnimations().forEach(a=>a.cancel())
   caption.hidden=true
+  if(mode==='dance'||mode==='sale'){effects(false);studio.idle()}
+  action=null;mode='welcome';travel=false
  }
  function reset(){
   quiet()
   yaw=0
-  setMode('welcome')
+  direct(turn)
  }
- function start(){
+ function start(audible=true){
   quiet()
-  unpause()
-  if(node.dataset.state!=='retry')load()
-  if(window.AudioContext){
-   sound??=new AudioContext()
-   sound.resume().catch(()=>{})
-   bus=sound.createGain();bus.connect(sound.destination)
+  if(audible){
+   unpause()
+   if(node.dataset.state!=='retry')load()
+   if(window.AudioContext)try{
+    sound??=new AudioContext()
+    sound.resume().catch(()=>{})
+    bus=sound.createGain();bus.connect(sound.destination)
+   }catch{bus=null}
   }
   return turn
  }
+ const delay=ms=>new Promise(end=>{waiter=end;finish=setTimeout(()=>{waiter=null;end()},ms)})
+
  async function say(id,key){
   const script=lines[key]||speech[key]||(await texts)[key]
   if(id!==turn)return
@@ -113,7 +107,7 @@ export function actorStage({toast,unpause,effects}){
   let record
   if(sound&&bus)try{record=await clip(key,sound,script,lines[key]?new URL('voice/'+key+'.mp3',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null)}catch{}
   if(id!==turn)return
-  if(record){
+  if(record&&sound.state==='running'){
    const audio=source=sound.createBufferSource()
    audio.buffer=record.audio;audio.connect(bus)
    const from=sound.currentTime
@@ -131,49 +125,75 @@ export function actorStage({toast,unpause,effects}){
    await new Promise(end=>{waiter=end;audio.onended=end})
    if(id!==turn)return
    source=null;audio.disconnect();host?.__api.actLine(null);cancelAnimationFrame(syncFrame)
-  }else await new Promise(end=>{waiter=end;finish=setTimeout(end,3100)})
+  }else await new Promise(end=>{waiter=end;finish=setTimeout(end,Math.max(3100,(script?.length||0)*125))})
   if(id===turn){waiter=null;caption.hidden=true}
  }
- // A short original syncopated phrase. Muting disconnects its gain, including queued notes.
- function music(){
-  if(!sound||!bus)return
-  const start=sound.currentTime+.05
-  function strike(n,when,dur,level,type){
-   const t=start+when,osc=sound.createOscillator(),gain=sound.createGain()
-   osc.type=type;osc.frequency.value=220*2**(n/12)
-   gain.gain.setValueAtTime(.00001,t)
-   gain.gain.exponentialRampToValueAtTime(level,t+.012)
-   gain.gain.exponentialRampToValueAtTime(.00001,t+dur)
-   osc.connect(gain);gain.connect(bus);osc.start(t);osc.stop(t+dur)
-  }
-  for(let j=0;j<4;j++){
-   const off=[0,5,-2,0][j],at=j*2
-   for(const t of [0,.75,1.25])strike(off-12,at+t,.55,.115,'triangle')
-   for(const [i,k] of [7,12,16,19,16,14,12].entries())strike(off+k,at+[0,.25,.625,.875,1.25,1.5,1.75][i],.33,.05,'sine')
-  }
- }
- talk.onclick=async()=>{
-  if(talk.getAttribute('aria-pressed')==='true'){reset();return}
+ async function read(choice,party){
   const id=start()
-  for(const key of ['hello','shop']){
-   if(id!==turn)return
-   setMode(key)
-   await say(id,key)
+  mode='sale'
+  const program=writer.script(choice,party)
+  studio.run(program)
+  for(const [index,cue] of program.cuts.entries()){
+   if(turn!==id)return
+   action=cue
+   studio.cut(cue,index)
+   const waiting=direct(id)
+   // Text and voice remain available even without the remote showroom.
+   if(waiting)await Promise.race([waiting,new Promise(end=>setTimeout(end,750))])
+   if(turn!==id)return
+   await say(id,cue.key)
   }
+  if(id!==turn)return
+  studio.ready()
+  action={move:'present'};direct(id)
+ }
+ async function perform(show){
+  const id=start()
+  mode='dance'
+  studio.dance(show)
+  effects(true)
+  const total=show.steps.reduce((n,x)=>n+x.ms,0)
+  const until=performance.now()+97000
+  await say(id,'rhythm')
+  while(!host&&id===turn&&localStage&&node.dataset.state!=='offline'&&performance.now()<until)await delay(250)
+  if(turn!==id)return
+  if(!host){toast('배우 무대를 연결할 수 없습니다. 쇼핑 방송은 음성으로 들을 수 있어요.');reset();return}
+  let elapsed=0
+  for(const step of show.steps){
+   action=step
+   await direct(id)
+   if(turn!==id)return
+   const startTime=performance.now()
+   stopMusic=score(sound,bus,show.id,step.ms)
+   let last=-1
+   function advance(t){
+    if(id!==turn)return
+    const ms=elapsed+Math.max(0,t-startTime)
+    const section=Math.floor(ms/4000)
+    if(last!==section){
+     if(!reduced.matches){
+      studio.shot(['wide','side','wide','floor'][section%4])
+      host.__api.yaw((step.yaw||0)+[0,.31,.1,-.21][section%4])
+     }
+     last=section
+    }
+    studio.progress(ms,total)
+    beat=requestAnimationFrame(advance)
+   }
+   advance(startTime)
+   await delay(step.ms)
+   if(turn!==id)return
+   cancelAnimationFrame(beat);stopMusic();stopMusic=null;elapsed+=step.ms
+  }
+  studio.progress(total,total)
+  action={move:'bow'};direct(id)
+  await say(id,'encore')
   if(id===turn)reset()
  }
- dance.onclick=async()=>{
-  if(mode==='dance'){reset();return}
-  const id=start()
-  setMode('dance')
-  if(!host)toast(localStage?'공연을 준비하고 있습니다.':'이 환경에서는 음성 공연을 재생합니다.')
-  await say(id,'dance')
-  if(id!==turn)return
-  music()
-  finish=setTimeout(()=>{if(id===turn)reset()},8250)
- }
- const hit=$('actorHit')
- hit.onkeydown=e=>{
+ studio.controls({perform,read,end:reset})
+ talk.onclick=()=>mode==='sale'?reset():read()
+ dance.onclick=()=>mode==='dance'?reset():perform(studio.current())
+ $('actorHit').onkeydown=e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();yaw+=e.key==='ArrowRight'?.25:-.25;host?.__api.yaw(yaw)}
  }
  function activate(){
@@ -184,19 +204,21 @@ export function actorStage({toast,unpause,effects}){
  return {
   travel(value){
    if(travel===value)return
+   if(value)quiet()
    travel=value
-   if(!paused&&visible&&mode!=='dance'&&host)direct(turn)
+   if(!paused&&visible&&host)direct(turn)
   },
-  async guide(key,audible){
-   if(!visible||paused||mode==='dance')return
-   let id
-   if(audible)id=start()
-   else{quiet();id=turn}
-   setMode('guide')
-   await say(id,key)
+  async guide(key,audible,why,product){
+   if(!visible||paused||mode==='dance'||mode==='sale')return
+   const id=start(audible)
+   mode='guide'
+   action=writer.respond(key,why,product)
+   direct(id)
+   await say(id,action.key)
    if(id===turn)reset()
   },
-  silence(){reset()},
+  silence:reset,
+  onAir:()=>mode==='dance'||mode==='sale',
   visible(v){
    if(visible===v)return
    visible=v

@@ -1,0 +1,87 @@
+/* Shopping show: the product and the showroom remain independent live 3D views. */
+#stage{--edge:max(4.6%,(100% - 1520px)/2)}
+#stage .copy .cta #listen{position:relative;bottom:auto;left:auto;background:linear-gradient(115deg,#ffc07d,#ff8a3e);color:#241405;border:0;border-radius:12px}
+.playGame{border:1px solid #ffffff54;background:#0a0c11a8}
+.showTools,.pickShow,.now,#airBuy,.buyPrompt{display:inline-flex;align-items:center;justify-content:center}
+.showTools{border:1px solid #ffffff50;background:#0d111bcc;border-radius:30px}
+.pickShow{position:relative;min-height:40px;width:37px;border-left:1px solid #ffffff2b}
+.pickShow:focus-within{outline:2px solid #ffa962;border-radius:4px}
+.pickShow svg{width:17px;height:17px}
+#showSelect{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font:inherit}
+#stage .tools #dance{display:flex;background:none;border:none;padding-right:12px}
+#stage .tools #dance span{display:inline}
+#stage .tools #dance[aria-pressed=true]{color:#ffc08e}
+#stage[data-program] .copy,#stage[data-program=sale] .showTools,#stage[data-program=sale] #expandScene{display:none}
+body:has(#stage[data-program]):not(.roaming) #pilot{display:none}
+body:has(#stage[data-program]) #actorHit{pointer-events:none}
+#district{transition:filter .46s}
+#stage[data-program] #district{filter:saturate(1.07) brightness(.72) blur(2px)}
+#stage[data-program=show] .shade{background:radial-gradient(ellipse at 50% 40%,#ffb16224,transparent 26%,#050617b8 89%),linear-gradient(0deg,#080d18b8,transparent 36%)}
+#stage[data-program=sale] .shade{background:linear-gradient(90deg,#070b15e6,transparent 95%),linear-gradient(0deg,#070912e8,transparent 47%)}
+#airSale{position:absolute;inset:5% 51% 17% var(--edge);z-index:3;display:flex;align-items:start;justify-content:center;flex-direction:column}
+#airPlate{height:46%;width:min(88%,360px);margin-block:4px;transition:transform .65s;transform-origin:28% 50%;filter:drop-shadow(0 12px 13px #0006)}
+#airPlate .model{width:100%;height:100%}
+#stage[data-shot=product] #airPlate{transform:scale(1.17) rotate(-2deg)}
+#airName{font-size:clamp(24px,min(3.15vw,5vh),54px);line-height:1.1;letter-spacing:-.045em}
+#airPack{color:#f6d5ba;margin:6px 0 9px;font-size:clamp(13px,1.2vw,18px)}
+#airBuy{gap:9px;padding-inline:18px;background:#ffab5e;color:#1a110a;font-size:16px;font-weight:750;border-radius:12px;min-height:44px}
+#airBuy svg{width:17px}
+.now{font-size:clamp(13px,1.27vw,19px);font-weight:680;color:#ffbb81;gap:8px}
+.now span{color:#dddee2;font:600 13px/1 system-ui;letter-spacing:.05em}
+.now svg{width:18px}
+:is(#airTabs,#party){display:flex;gap:6px;margin-top:9px;z-index:2}
+:is(#airTabs,#party) button{font-size:15px;min-height:37px;padding:1px 14px;border:1px solid #fff5;border-radius:24px;background:#131622bc;color:#eeeefa;white-space:nowrap}
+:is(#airTabs,#party) button[aria-pressed=true]{color:#211709;background:#ffe5c7;border-color:transparent;font-weight:680}
+#saleControls{display:flex;gap:8px;position:absolute;z-index:4;left:var(--edge);bottom:5%}
+#saleControls button{background:#0f131ee0;border:1px solid #fff4;border-radius:25px;padding:0 16px;font-size:14px}
+#replay{color:#ffbf84}
+#airCaption #caption{position:absolute;left:73%;top:auto;bottom:17%;max-inline-size:min(41vw,445px);z-index:6;font-size:clamp(13px,1.2vw,19px);background:#10121af5}
+#stage[data-program=show] #airCaption #caption{left:50%;max-inline-size:82vw}
+#song{position:absolute;left:var(--edge);top:8%;width:min(30%,238px);display:grid;gap:6px;pointer-events:none;text-shadow:0 1px 8px #0008}
+#song span{font-size:13px;color:#ffd4ad;font-weight:650;letter-spacing:.03em}
+#song b{font-size:clamp(18px,2.35vw,42px);letter-spacing:-.05em}
+#song div{height:3px;background:#fff2;overflow:hidden;border-radius:2px}
+#song i{display:block;width:100%;height:100%;transform-origin:left;background:#ff9d59}
+.market>.marketNote{margin-top:8px;font-size:14px;color:#b5b7c2}
+.buyPrompt{color:#ffe1bf;font-weight:650;font-size:14px;margin-top:8px}
+#products .food>span{pointer-events:none}
+#products .food:hover .buyPrompt{text-decoration:underline}
+#stage[data-program] .stageBar{bottom:5%}
+@media(max-width:720px){
+ #stage:not(.big){min-height:clamp(414px,108vw,475px)}
+ #stage .cta{align-items:flex-start;flex-direction:column}
+ #stage .copy .cta #listen{padding:0 13px;min-height:44px;font-size:14px}
+ #stage .copy .cta .playGame{background:transparent;border:0;padding:0 2px;min-height:30px;font-size:13px}
+ #stage .stageBar{left:4.5%;right:4.5%;bottom:4%}
+ .showTools{margin-right:auto}
+ .pickShow{min-height:37px}
+ #stage .tools #dance{width:auto;min-height:37px;padding-inline:12px}
+ #stage[data-program=sale] .tools{justify-content:end}
+ #stage[data-program=sale] .stageBar{left:auto}
+ #airSale{inset:4% 50% 26% 4.6%}
+ :is(#airTabs,#party){gap:4px;margin-top:7px}
+ :is(#airTabs,#party) button{padding:0 9px;min-height:33px;font-size:13px}
+ #airPlate{width:100%;margin-block:0}
+ #airPack{font-size:13px;line-height:1.4}
+ #airBuy{font-size:14px;min-height:39px}
+ #airCaption #caption{font-size:13px;left:50%;bottom:16%;max-inline-size:93%;line-height:1.4;padding:7px 9px;text-wrap:balance}
+ #stage[data-program=sale] #airCaption #caption{bottom:16%}
+ #saleControls{bottom:5%}
+ #song{top:4%;width:33%}
+ #song span{font-size:11px}
+ #song b{font-size:17px}
+ .market>.marketNote{font-size:12px;line-height:1.5;text-wrap:balance}
+ .buyPrompt{margin-top:4px;font-size:12px}
+ #products .item .food strong{line-height:1.23}
+}
+@media(max-width:370px){
+ #stage .tools #dance{font-size:12px;padding-inline:8px}
+ :is(#airTabs,#party) button{font-size:12px;padding:0 7px}
+ #airPack{font-size:12px}
+ #stage:not(.big) h1{font-size:9.1vw}
+ #stage .copy .cta #listen{font-size:13px;padding:0 10px}
+ #stage .copy p{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#stage[data-shot=product] #airPlate{transform:none}}
+
+#party button[data-people]:not([data-people='0']){color:#ffcf98;border-color:#ffc59192}

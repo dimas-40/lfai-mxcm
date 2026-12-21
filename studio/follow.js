@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const bound=(n,a,b)=>Math.min(b,Math.max(a,n))
-export function follow(host,sync){
+export function follow(host,sync,writer){
  const actor=$('performer'),stage=$('stage'),hit=$('actorHit'),pilot=$('pilot')
  const shop=$('shop'),caption=$('caption')
  const voice=$('voiceToggle'),hide=$('dock')
@@ -46,11 +46,18 @@ export function follow(host,sync){
   const roam=!big&&rect.top< -Math.min(48,rect.height*.13)
   const w=innerWidth,h=innerHeight
   document.body.classList.toggle('roaming',roam)
-  const subtitles=roam?pilot:actor
+  const subtitles=roam?pilot:stage.dataset.program?$('airCaption'):actor
   if(caption.parentElement!==subtitles)subtitles.prepend(caption)
   actor.classList.toggle('beside',roam)
   if(drag)return
   if(big){const H=Math.min(h*.87,w*1.34);move(w*.5,(h-H)*.41,H);return}
+  if(!roam&&stage.dataset.program){
+   position=null
+   const show=stage.dataset.program==='show',portrait=stage.dataset.shot==='host'
+   const H=Math.min(rect.height*(show?.79:.74),w*(show?1.07:portrait?.52:.76))
+   move(w*(show?.5:portrait?.747:.753),rect.top+Math.max(2,rect.height*(show?.42:.39)-H*.5),H)
+   return
+  }
   if(position){move(...position);return}
   if(!roam){
    context=''
@@ -79,8 +86,8 @@ export function follow(host,sync){
  function highlight(el){
   for(const entry of anchors)entry.classList.toggle('guided',entry===el)
  }
- function react(key,target,force=false){
-  if(hidden()||paused()||document.hidden||(document.querySelector('dialog[open]')&&actor.parentElement!==shop)||drag||!key)return
+ function react(key,target,force=false,why='look'){
+  if(host.onAir()||hidden()||paused()||document.hidden||(document.querySelector('dialog[open]')&&actor.parentElement!==shop)||drag||!key)return
   if(!force&&lastKey===key&&performance.now()-lastAt<6000)return
   lastAt=performance.now();lastKey=key
   const item=target?.closest?.('[data-guide]')
@@ -89,14 +96,15 @@ export function follow(host,sync){
   if(item&&!position&&document.body.classList.contains('roaming')){
    alignWithCard(item)
   }
-  host.guide(key,!muted)
+  host.guide(key,!muted,why,item?.dataset.guide)
  }
  function scroll(){
   if(drag||stage.classList.contains('big'))return
   if(Math.abs(scrollY-scrollY0)>1)position=null
   scrollY0=scrollY
   refresh()
-  if(paused()||hidden()||reduce.matches)return
+  if(host.onAir()&&stage.getBoundingClientRect().top<0)host.silence()
+  if(paused()||hidden()||reduce.matches||host.onAir())return
   if(!running){running=true;host.travel(true);highlight(null)}
   clearTimeout(stop);clearTimeout(gesture)
   stop=setTimeout(()=>{
@@ -122,7 +130,7 @@ export function follow(host,sync){
  document.addEventListener('model-turn',e=>{
   const item=e.target.closest('[data-guide]')
   if(!item)return
-  clearTimeout(gesture);react(item.dataset.guide,item,true)
+  clearTimeout(gesture);react(item.dataset.guide,item,true,'turn')
  })
  $('brandSeal').addEventListener('click',()=>react('seal'))
  function audio(enable){
@@ -145,9 +153,19 @@ export function follow(host,sync){
   else{position=null;refresh()}
   sync()
  }
+ $('showSelect').addEventListener('change',()=>{if(hidden())hide.click()},true)
  $('solo').onclick=()=>$('dance').click()
- for(const id of ['dance','listen','expandScene'])$(id).addEventListener('click',()=>{if(hidden())hide.click()},true)
+ for(const id of ['dance','listen','expandScene','showSelect'])$(id).addEventListener('click',()=>{if(hidden())hide.click()},true)
+ document.addEventListener('market-handoff',()=>writer.leave())
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&writer.returnToStore()){
+   const dish=$('shop').querySelector('.details .model')
+   if(dish)react(dish.dataset.model,null,true,'return')
+   else react('welcomeBack',null,true)
+  }
+ })
  hit.onpointerdown=e=>{
+  if(host.onAir())return
   if(e.button!==0)return
   moved=false;hit.setPointerCapture(e.pointerId)
   const box=actor.getBoundingClientRect()
@@ -163,7 +181,7 @@ export function follow(host,sync){
  }
  hit.onlostpointercapture=()=>{drag=null;actor.classList.remove('held')}
  hit.onclick=e=>{
-  if(moved&&e.detail){moved=false;return}
+  if(host.onAir()||moved&&e.detail){moved=false;return}
   if(paused())$('freeze').click()
   if(muted)audio(true)
   if(actor.parentElement===shop)react(shop.querySelector('.details .model')?.dataset.model,null,true)
@@ -176,7 +194,7 @@ export function follow(host,sync){
   if(product&&shop.moveBefore){
    if(actor.parentElement!==shop)shop.moveBefore(actor,null)
    sync();place()
-   react(product.dataset.model,null,true)
+   react(product.dataset.model,null,true,'detail')
   }else{
    if(actor.parentElement===shop)document.body.moveBefore(actor,pilot)
    sync();refresh()

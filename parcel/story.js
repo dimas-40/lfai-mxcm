@@ -1,7 +1,7 @@
 import {mountSeal} from '../ui/brand3d.js'
-import {navigation,currentArea} from '../ui/navigation.js?v=market3d2'
-import {mountShop} from './shop.js?v=market3d2'
-import {presenter} from './host.js?v=market3d2'
+import {navigation,currentArea} from '../ui/navigation.js?v=air41'
+import {mountShop} from './shop.js?v=air41'
+import {presenter} from './host.js?v=air41'
 import {paintSky} from './sky.js'
 import {orders,packCounts} from './packing.js'
 
@@ -154,7 +154,7 @@ function go(page){
    automatic=false
    show('05　·　이야기 완성',route==='delivery'?'새벽 첫 상자,<br><em>문 앞에 도착.</em>':'첫 손님을 맞는<br><em>오늘의 매대.</em>',
     '손만두 12개 · 6개들이 2봉 · '+channel()+'<br>'+character()+'의 공연을 초대장에 담았습니다.',
-    btn('pack','두 봉 담기')+btn('give',icon('present')+'초대장 만들기','secondary'),
+    btn('buy','구매처 보기')+btn('pack','두 봉 담기','secondary')+btn('give',icon('present')+'초대장 만들기','secondary'),
     more('film','다시 보기')+more('choose','다른 결말')+link('../company.html#mission','출고 게임')+link('../company.html?topic='+(route==='popup'?'sales':'shop')+'#contact',route==='popup'?'행사 문의':'입점 문의'),route==='popup'?'popup':'door')
    break
  }
@@ -198,6 +198,7 @@ function act(cmd,tour=false){
  clearTimeout(autoTimer)
  if(!tour&&cmd!=='auto')automatic=false
  if(cmd==='shop'){shop.open();return}
+ if(cmd==='buy'){shop.detail(1);return}
  if(cmd==='pack'){shop.pack(route,character(),total);return}
  if(cmd==='stop'){$('links').querySelector('[data-do=stop]')?.remove();return}
  if(cmd==='reset'){
@@ -270,7 +271,7 @@ if(directEntry==='studio'&&!invite)go('choose')
 else go('gift')
 shop.fromLink()
 paintSky(sky)
-import('./director.js?v=market3d2').then(m=>m.direct(world,receive)).then(d=>{
+import('./director.js?v=air41').then(m=>m.direct(world,receive)).then(d=>{
  camera=d;motion()
  camera.scene(shot,{route,actor,instant:shot!=='town'})
  for(let i=0;i<filled;i++)camera.fill(i)
