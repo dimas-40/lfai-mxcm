@@ -44,7 +44,7 @@ export function presenter(){
   host.__suspendActor=off
   if(!off)host.dispatchEvent(new host.Event('actor-resume'))
  }
- function load(){
+ function load(retried=false){
   if(!localStage||host||frame)return
   node.dataset.state='loading'
   frame=document.createElement('iframe')
@@ -53,15 +53,32 @@ export function presenter(){
   frame.src=root+'?set=clear&embed=actor&suit=001&v=54'
   node.append(frame)
   const until=Date.now()+95000
+  let watching,failed=false
   waiting=setInterval(async()=>{
    let w,status
    try{
     w=frame.contentWindow
-    status=w.document.documentElement.dataset.actor
+    const doc=w.document
+    status=doc.documentElement.dataset.actor
+    if(doc!==watching){
+     watching=doc
+     w.addEventListener('stagefailure',()=>{failed=true},{once:true})
+    }
    }catch{status='fallback'}
-   if(status==='fallback'||Date.now()>until){
-    clearInterval(waiting);frame.remove();frame=null;node.dataset.state='offline'
-    if(!source)btn.textContent='배우 다시 연결'
+   if(failed||status==='fallback'||Date.now()>until){
+    clearInterval(waiting);frame.remove();frame=null
+    // A temporary asset failure must not reset the visitor's order or cause a reload loop.
+    if(!retried&&Date.now()<until&&!navigator.connection?.saveData){
+     node.dataset.state='retry'
+     setTimeout(()=>{
+      if(node.dataset.state!=='retry')return
+      if(!blocked&&cue&&!paused)load(true)
+      else node.dataset.state='idle'
+     },1800)
+    }else{
+     node.dataset.state='offline'
+     if(!source)btn.textContent='배우 다시 연결'
+    }
     return
    }
    if(status!=='ready'||!w.__acting?.ready||w.__suit?.kit!=='001')return
@@ -183,7 +200,7 @@ export function presenter(){
   if(force||name==='town'||context)invited=true
   btn.textContent=at==='end'?'앙코르 댄스':localStage?'배우 부르기':'음성 안내'
   if(!invited||!id){clear();return}
-  if(force||!paused)load()
+  if(force||(!paused&&!['offline','retry'].includes(node.dataset.state)))load()
   if(ctx||!paused)play()
   else clear()
  }
