@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="rail/graph.css">
 <link rel="stylesheet" href="ui/company.css">
 <script type="module" src="ui/company.js"></script>
+<script type="module" src="ui/seal.js"></script>
 <script type="module" src="ui/main.js"></script>
 </head>
 <body id="top">
@@ -35,7 +36,7 @@
 <header class="top">
  <div class="wrap row">
   <a href="./" class="brand" aria-label="맥스커머스 홈"><img src="assets/mxcm/mark-3d-small.webp" alt="" width="44" height="44"><span>맥스커머스<small lang="en">MAXCOMMERCE</small></span></a>
-  <nav id="nav" aria-label="주 메뉴"><a href="#business">3D 시장</a><a href="#serving">3D 메뉴</a><a href="#symbol">회사·로고</a><a href="#channel">판매 채널</a><a href="#market">지역 협력</a><a href="#film">영상</a><a href="#contact">입점·제휴</a></nav>
+  <nav id="nav" aria-label="주 메뉴"><a href="#business">3D 시장</a><a href="#serving">3D 메뉴</a><a href="#symbol">3D 로고</a><a href="#channel">판매 채널</a><a href="#market">지역 협력</a><a href="#film">영상</a><a href="#contact">입점·제휴</a></nav>
   <a class="portal" href="portal/">업무 포털 <svg><use href="#arrow"/></svg></a>
   <button id="burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
  </div>
@@ -49,13 +50,15 @@
    <h1>시장의 맛을,<br>문 앞까지<span>.</span></h1>
    <p>점포에서 만난 한 끼가 상품이 되어<br>집에 닿기까지, 장터를 따라가 보세요.</p>
    <div class="actions"><button id="tour" class="btn"><svg><use href="#cube"/></svg><span>시장 둘러보기</span></button><button class="secondary" data-onto=""><svg><use href="#nodes"/></svg>3D 관계도</button></div>
-   <a class="goFood" href="#serving"><i><img src="assets/dumplings.webp" alt=""></i>손만두 3D로 보기 <svg><use href="#arrow"/></svg></a>
+   <div class="quick-tours"><a class="goFood" href="#serving"><i><img src="assets/dumplings.webp" alt=""></i>손만두 3D로 보기 <svg><use href="#arrow"/></svg></a><a class="goFood seal-shortcut" href="#symbol"><img src="assets/mxcm/mark-3d-small.webp" width="34" height="34" alt="">3D 로고 <svg><use href="#arrow"/></svg></a></div>
   </div>
   <div class="viewer">
    <div class="scene" id="scene">
     <div class="ground"></div>
     <canvas tabindex="0" aria-label="시장 입체 모형. 건물이나 차를 선택하세요. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소합니다."></canvas>
     <div id="markers"></div>
+    <div id="sealFlight" hidden></div>
+    <button type="button" id="sealStop" hidden><span>메뉴 발굴</span>　·　로고로 돌아가기 ×</button>
     <div class="sceneFoot">
      <div class="signature"><span data-engine>시장 모형</span><span class="guide">끌어서 회전 · 건물 선택</span></div>
      <div class="camera">
@@ -104,10 +107,23 @@
 <section id="intro" aria-label="맥스커머스 회사 소개">
  <div class="wrap section">
   <div class="identity" id="symbol">
-   <figure>
+   <figure id="sealStage">
+    <div class="seal-label"><b>MAXCOMMERCE</b><span id="sealEngine">3D 렌더 이미지</span></div>
     <div class="emblem">
-     <img id="dimensional" src="assets/mxcm/mark-3d.webp" alt="기와지붕과 쇼핑 카트를 합친 주황색 맥스커머스 3D 심볼" width="2048" height="2048" loading="lazy">
+     <div id="dimensional"><img src="assets/mxcm/mark-3d.webp" alt="기와지붕과 쇼핑 카트를 합친 주황색 맥스커머스 3D 심볼" width="2048" height="2048" loading="lazy">
+      <canvas id="sealView" width="640" height="640" tabindex="0" aria-label="입체 심볼. 드래그 또는 방향키로 회전, 두 손가락 또는 더하기와 빼기로 크기 조절, 홈 키로 처음 보기"></canvas>
+     </div>
      <img id="original" src="assets/mxcm/logo-dark.5700e4f3.webp" alt="맥스커머스 공식 로고 MAXCOMMERCE" width="398" height="100" hidden>
+    </div>
+    <div id="sealTools">
+     <div class="seal-buttons">
+      <button id="sealSpin" type="button" aria-pressed="false">자동 회전</button>
+      <button id="sealSplit" type="button" aria-pressed="false">분해</button>
+      <button id="sealMinus" type="button" aria-label="로고 축소">−</button>
+      <button id="sealPlus" type="button" aria-label="로고 확대">+</button>
+      <button id="sealReset" type="button" aria-label="로고 처음 보기">↺</button>
+     </div>
+     <button id="sealFly" type="button">로고와 장터 한 바퀴 <svg><use href="#arrow"/></svg></button>
     </div>
     <figcaption role="group" aria-label="로고 보기">
      <button aria-pressed="true" aria-controls="dimensional">3D 심볼</button>
