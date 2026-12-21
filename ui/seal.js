@@ -115,7 +115,7 @@ async function init(){
  if(renderer||loading)return
  loading=true;label.textContent='3D 준비 중'
  try{
-  const {renderSeal}=await import('./seal-render.js')
+  const {renderSeal}=await import('./seal-render.js?v=street60')
   renderer=await renderSeal(canvas,unavailable)
   label.textContent=renderer.engine
   box.classList.add('live')

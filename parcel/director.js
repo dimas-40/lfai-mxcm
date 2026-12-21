@@ -1,6 +1,6 @@
-import {stage} from './stage.js?v=mx52'
+import {stage} from './stage.js?v=street60'
 import {players} from './players.js?v=routes1'
-import {webgl,webgpu} from './render.js?v=mx52'
+import {webgl,webgpu} from './render.js?v=street60'
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x))
 const ease=x=>(x=clamp(x),x*x*(3-2*x))
@@ -36,7 +36,7 @@ export async function direct(canvas,notify){
  try{draw=await webgpu(canvas,geo,fail,counts=>notify('packs',counts[1]),cast.capacity,ranges)}
  catch(e){console.warn('WebGPU',e)}
  const engine=draw?'WebGPU':'WebGL 2'
- if(!draw)draw=webgl(canvas,geo,fail,cast.capacity,ranges)
+ if(!draw)draw=await webgl(canvas,geo,fail,cast.capacity,ranges)
  if(!draw)throw Error('No live renderer')
  notify('engine',engine)
  function request(){
@@ -91,7 +91,9 @@ export async function direct(canvas,notify){
   }
   let done
   try{done=draw(width,height,state,player)}
+
   catch(e){console.warn(e);fail();return}
+  if(done)canvas.dispatchEvent(new CustomEvent('sky-rotation',{detail:[a,b]}))
   if(!paused||k<1||pack.some(t=>t&&ms-t<440)||!done)request()
  }
  function scene(next,opts={}){

@@ -1,11 +1,16 @@
 // ComfyUI mesh output. One GPU pipeline and vertex buffer per unique shape.
+import {wgProduct,glProduct} from './product-surface.js?v=street60'
+import {streetMaps,uploadGPU,uploadGL} from './street-maps.js?v=street60'
 const {sin,cos,max,min,PI}=Math
 const objects=new Map(),geometries=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let pipeline,frameId=0,canvasGL,gl,program,uniform,auto=true
 export const models=['rice','mandu','soup']
 export const modelTag=(name,label='')=>'<canvas class="model" data-model="'+name+'" width="240" height="240" aria-label="'+label+'"></canvas>'
 const clamp=(k,a,b)=>min(b,max(a,k))
+const kinds=[...models,'tour','parcel','studio']
+let glMaps
 const code=`
+${wgProduct}
 struct View { r:vec4f, u:vec4f, f:vec4f }
 @group(0) @binding(0) var<uniform> view:View;
 struct Output { @builtin(position) pos:vec4f,@location(0) n:vec4f,@location(1) c:vec4f,@location(2) p:vec3f }
@@ -43,7 +48,9 @@ struct Output { @builtin(position) pos:vec4f,@location(0) n:vec4f,@location(1) c
  let bounceBack=pow(max(0.,dot(n,normalize(vec3f(-.08,.85,.49)))),64.);
  let lit=vec3f(1.,.948,.803)*(spot*(.09+.84*m*m)+strip*(.086+.41*m)+bounceBack*gel*.42);
  let reflected=vec3f(.61,.81,.98)*edge*(.08+.18*wet);
- let rgb=diffuse+(lit+reflected)*ao*ao;
+ let mip=clamp(log2(max(1.,length(fwidth(p))*188.)),0.,4.);
+ let albedo=finishSurface(diffuse,p,m,view.f.w,mip,mat3x3f(view.r.xyz,view.u.xyz,view.f.xyz)*n);
+ let rgb=albedo+(lit+reflected)*ao*ao;
  return vec4f(rgb-max(vec3f(0.),rgb-.9)*.31,1.);
 }`
 async function device(){
@@ -51,11 +58,13 @@ async function device(){
  const a=await navigator.gpu.requestAdapter()
  if(!a)return null
  const d=await a.requestDevice(),format=navigator.gpu.getPreferredCanvasFormat()
+ const maps=streetMaps(['detail','dishes'])
  const module=d.createShaderModule({code})
  const shader=await d.createRenderPipelineAsync({layout:'auto',
   vertex:{module,entryPoint:'vs',buffers:[{arrayStride:20,attributes:['float32x3','snorm8x4','unorm8x4'].map((format,i)=>({shaderLocation:i,offset:[0,12,16][i],format}))}]},
   fragment:{module,entryPoint:'fs',targets:[{format}]},
   depthStencil:{format:'depth24plus',depthWriteEnabled:true,depthCompare:'less'},multisample:{count:4}})
+ const [sampler,layers,dishes]=await uploadGPU(d,await maps)
  const buffer=(data,usage)=>{
   const b=d.createBuffer({size:data.byteLength,usage:usage|GPUBufferUsage.COPY_DST})
   d.queue.writeBuffer(b,0,data);return b
@@ -67,7 +76,7 @@ async function device(){
   const context=el.getContext('webgpu')
   context.configure({device:d,format,alphaMode:'premultiplied'})
   const view=buffer(new Float32Array(12),GPUBufferUsage.UNIFORM)
-  const bg=d.createBindGroup({layout:shader.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:view}}]})
+  const bg=d.createBindGroup({layout:shader.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:view}},{binding:1,resource:sampler},{binding:2,resource:layers},{binding:3,resource:dishes}]})
   let z,ms
   const target=format=>d.createTexture({size:[el.width,el.height],format,sampleCount:4,usage:GPUTextureUsage.RENDER_ATTACHMENT})
   return {mode:'WebGPU',release(){z?.destroy();ms?.destroy();view.destroy();context.unconfigure()},
@@ -84,7 +93,7 @@ async function device(){
    }}
  }
 }
-function sharedGL(el,mesh){
+function sharedGL(el,mesh,maps){
  if(!canvasGL){
   canvasGL=document.createElement('canvas')
   gl=canvasGL.getContext('webgl2',{alpha:true,antialias:true})
@@ -98,7 +107,8 @@ function sharedGL(el,mesh){
     uniform vec4 camera[3];out vec4 n;out vec4 c;out vec3 pos;
     void main(){mat3 m=mat3(camera[0].xyz,camera[1].xyz,camera[2].xyz);vec3 v=p*m;n=vec4(normal.xyz*m,normal.w);c=paint;pos=p;
     gl_Position=vec4(v.xy*vec2(camera[0].w,camera[1].w),-v.z*.36,1.-v.z*.14);}`)
-   shader(gl.FRAGMENT_SHADER,`in vec4 n;in vec4 c;in vec3 pos;out vec4 pix;
+   shader(gl.FRAGMENT_SHADER,`${glProduct}
+in vec4 n;in vec4 c;in vec3 pos;out vec4 pix;
     void main(){
      float m=c.w,ao=n.w>.01?n.w:1.;
      float wet=smoothstep(.49,.92,m),gel=smoothstep(.89,.935,m),food=1.-smoothstep(.31,.55,m);
@@ -118,9 +128,14 @@ function sharedGL(el,mesh){
      float bounceBack=pow(max(0.,dot(N,normalize(vec3(-.08,.85,.49)))),64.);
      vec3 lit=vec3(1.,.948,.803)*(spot*(.09+.84*m*m)+strip*(.086+.41*m)+bounceBack*gel*.42);
      vec3 reflected=vec3(.61,.81,.98)*edge*(.08+.18*wet);
-     vec3 rgb=diffuse+(lit+reflected)*ao*ao;
+     float mip=clamp(log2(max(1.,length(fwidth(pos))*188.)),0.,4.);
+     vec3 albedo=finishSurface(diffuse,pos,m,camera[2].w,mip,mat3(camera[0].xyz,camera[1].xyz,camera[2].xyz)*N);
+     vec3 rgb=albedo+(lit+reflected)*ao*ao;
      pix=vec4(rgb-max(vec3(0.),rgb-.9)*.31,1.);}`)
-   gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
+   gl.linkProgram(program)
+   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+   gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
+   uploadGL(gl,program,maps,['detailMap','dishMap'])
    uniform=gl.getUniformLocation(program,'camera[0]')
   }
  }
@@ -171,7 +186,7 @@ function software(ctx,el,{pos,indices}){
  }}
 }
 function getMesh(id){
- if(!geometries.has(id))geometries.set(id,fetch(new URL('../studio/objects/'+id+'.mesh?v=dish3',import.meta.url)).then(async r=>{
+ if(!geometries.has(id))geometries.set(id,fetch(new URL('../studio/objects/'+id+'.mesh?v=street60',import.meta.url)).then(async r=>{
   if(!r.ok)throw Error('mesh '+r.status)
   const b=await r.arrayBuffer(),[n,i]=new Uint32Array(b,0,2)
   if(8+20*n+4*i!==b.byteLength)throw Error('mesh length')
@@ -197,7 +212,7 @@ function tick(t){
   const scale=min(2,devicePixelRatio||1,850/max(W,H)),w=max(1,Math.round(W*scale)),h=max(1,Math.round(H*scale))
   const a=v.a+(moving?.23*sin(t*.00083+v.phase):0),b=v.b
   const c=cos(a),s=sin(a),u=sin(b),q=cos(b),k=v.zoom*min(w,h)
-  v.draw(w,h,new Float32Array([c,0,-s,k/w,-s*u,q,-c*u,k/h,s*q,u,c*q,0]))
+  v.draw(w,h,new Float32Array([c,0,-s,k/w,-s*u,q,-c*u,k/h,s*q,u,c*q,v.kind]))
  }
  if(more)request()
 }
@@ -215,9 +230,11 @@ const resizer=new ResizeObserver(entries=>{for(const {target} of entries){const 
 async function load(el,v){
  v.loading=true
  try{
-  const [mesh,gpu]=await Promise.all([getMesh(v.id),pipeline??=device().catch(()=>null)])
+  const [mesh,gpu]=await Promise.all([getMesh(v.id),pipeline??=device().catch(e=>{console.warn(e);return null})])
   if(objects.get(el)!==v||!el.isConnected)return
-  const renderer=gpu?gpu(el,mesh):sharedGL(el,mesh)
+  const maps=gpu?null:await (glMaps??=streetMaps(['detail','dishes']))
+  if(objects.get(el)!==v||!el.isConnected)return
+  const renderer=gpu?gpu(el,mesh):sharedGL(el,mesh,maps)
   Object.assign(v,renderer);v.dirty=true
   el.dataset.engine=v.mode;request()
  }catch(error){el.dataset.engine='unavailable';console.warn('3D model',v.id,error)}
@@ -233,7 +250,7 @@ export function mountModels(root=document){
   if(old?.id===id)continue
   if(old){old.release?.();observer.unobserve(el);resizer.unobserve(el)}
   const food=models.includes(id)
-  const v={el,id,a:food?-.14:id==='studio'?.42:-.49,b:food?.79:.27,zoom:food?.94:1.05,phase:id.length*.97,t:0,fixed:el.id==='porcelain'}
+  const v={el,id,kind:kinds.indexOf(id)+1,a:food?-.14:id==='studio'?.42:-.36,b:food?.79:.27,zoom:food?.94:1.05,phase:id.length*.97,t:0,fixed:el.id==='porcelain'}
   objects.set(el,v);observer.observe(el);resizer.observe(el)
   if(el.closest('#products,#doorways')&&!navigator.connection?.saveData){v.preload=true;load(el,v)}
   if(v.fixed)continue

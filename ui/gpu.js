@@ -1,34 +1,36 @@
-import {village} from './village.js?v=mx52'
-import {webgpu,webgl} from './render.js?v=mx52'
+import {village} from './village.js?v=street60'
+import {webgpu,webgl} from './render.js?v=street60'
 const clamp=(a,l,h)=>Math.min(h,Math.max(l,a))
 // yaw, pitch, magnification, orbit centre in metres
-const home=[.425,.495,.993,0,1.71,0]
+const home=[.185,.093,1,0,2.24,0]
 const views=[
- [.205,.32,2.17,-3.63,2.28,-.15],
- [-.235,.365,2.05,-1.27,2.25,-.26],
- [.319,.56,1.86,1.84,2.28,-1.5],
- [.72,.44,2.04,4.03,1.98,-.54],
- [.43,.295,2.45,1.87,1.23,2.54]
+ [.18,.075,2.62,-4.21,1.92,-.23],
+ [-.14,.081,2.66,-1.37,1.95,-.3],
+ [.15,.14,2.38,1.57,2.16,-1.1],
+ [.27,.11,2.62,4.43,1.82,-.57],
+ [.56,.149,2.37,1.66,1.29,2.74]
 ]
-const anchors=[[-4.21,3.56,.38],[-1.05,3.66,-.48],[2.18,4.59,-1.97],[4.56,3.75,-.73],[.03,2.12,2.69]]
-// Orthographic ray/triangle intersection in view space, including the moving van.
+const anchors=[[-4.49,4.55,-.41],[-1.43,3.69,-.53],[1.59,4.55,-1.43],[4.53,3.69,-.68],[.02,2.17,2.72]]
+// Shear the basis by the screen ray. Solving x = dot(h,q) / (1 - dot(d,q)/distance)
+ // keeps picking and projection on the same moving geometry without perspective division.
 function pick(mesh,m,x,y){
- const a=m[0],b=m[2],c=m[4],d=m[5],e=m[6]
+ const a=m[0]+x*m[8]*m[11],ay0=x*m[9]*m[11],b=m[2]+x*m[10]*m[11]
+ const c=m[4]+y*m[8]*m[11],d=m[5]+y*m[9]*m[11],e=m[6]+y*m[10]*m[11]
  let near=-Infinity,result=-1
  for(let j=0;j<mesh.length;j+=33){
   const id=mesh[j+9]
-  if(mesh[j+10]>2.5&&mesh[j+10]<4)continue
+  if(id===-3||mesh[j+10]>2.5&&mesh[j+10]<4)continue
   const tx=mesh[j]-m[12]+(id===4?m[18]:0),ty=mesh[j+1]-m[13],tz=mesh[j+2]-m[14]
-  const ax=a*tx+b*tz,ay=c*tx+d*ty+e*tz
+  const ax=a*tx+ay0*ty+b*tz,ay=c*tx+d*ty+e*tz
   const bx=mesh[j+11]-mesh[j],by=mesh[j+12]-mesh[j+1],bz=mesh[j+13]-mesh[j+2]
   const cx=mesh[j+22]-mesh[j],cy=mesh[j+23]-mesh[j+1],cz=mesh[j+24]-mesh[j+2]
-  const u=a*bx+b*bz,v=c*bx+d*by+e*bz,s=a*cx+b*cz,t=c*cx+d*cy+e*cz
+  const u=a*bx+ay0*by+b*bz,v=c*bx+d*by+e*bz,s=a*cx+ay0*cy+b*cz,t=c*cx+d*cy+e*cz
   const det=u*t-s*v
   if(Math.abs(det)<1e-8)continue
   const l=((x-ax)*t-(y-ay)*s)/det,r=((y-ay)*u-(x-ax)*v)/det
   if(l<0||r<0||l+r>1)continue
   const depth=(tx+l*bx+r*cx)*m[8]+(ty+l*by+r*cy)*m[9]+(tz+l*bz+r*cz)*m[10]
-  if(depth>near){near=depth;result=id}
+  if(depth>near&&depth*m[11]<.93){near=depth;result=id}
  }
  return result
 }
@@ -38,7 +40,7 @@ export async function mount(scene,pins,focus,stop=()=>{}){
  const reduce=matchMedia('(prefers-reduced-motion:reduce)')
  let pose=home.slice(),spin=!reduce.matches,view=-1,clock=0,phase=0,truck=0,night=0,dusk=false
  let render,raf=0,last=0,visible=true,transition,matrix,unit=1,gesture,lost=false
- const mesh=village()
+ const mesh=village(true)
  const request=()=>{if(!raf&&visible&&!document.hidden&&!document.querySelector('dialog[open]'))raf=requestAnimationFrame(frame)}
  const spinLabel=()=>{
   motor.textContent=spin?'Ⅱ':'▷'
@@ -63,8 +65,8 @@ export async function mount(scene,pins,focus,stop=()=>{}){
   truck=toward(truck,view===4?1.87:0,1.5)
   const angle=pose[0]+Math.sin(phase*.48)*.176
   const c=Math.cos(angle),s=Math.sin(angle),u=Math.sin(pose[1]),v=Math.cos(pose[1])
-  unit=Math.min(w/15.6,h/11.45)*pose[2]
-  const m=new Float32Array([c,0,-s,unit*2/w,-s*u,v,-c*u,unit*2/h,s*v,u,c*v,0,...pose.slice(3),0,clock,night,truck,view<0?-9:view])
+  unit=Math.min(w/13.9,h/7.15)*pose[2]
+  const m=new Float32Array([c,0,-s,unit*2/w,-s*u,v,-c*u,unit*2/h,s*v,u,c*v,Math.min(.092,.057*pose[2]),...pose.slice(3),0,clock,night,truck,view<0?-9:view])
   if(render){
    try{if(!render(w,h,m)){request();return}}
    catch{fallback();return}
@@ -73,9 +75,10 @@ export async function mount(scene,pins,focus,stop=()=>{}){
   scene.dispatchEvent(new CustomEvent("projection",{detail:{angle,clock,night,view}}))
   pins.forEach((pin,i)=>{
    const [a,b,d]=anchors[i],x=a-m[12]+(i===4?truck:0),y=b-m[13],z=d-m[14]
-   const px=w/2+unit*(c*x-s*z),py=h/2-unit*(v*y-u*(s*x+c*z))
+   const factor=unit/(1-m[11]*(m[8]*x+m[9]*y+m[10]*z))
+   const px=w/2+factor*(c*x-s*z),py=h/2-factor*(v*y-u*(s*x+c*z))
    pin.style.transform=`translate3d(${px}px,${py}px,0) translate(-50%,-74%)`
-   pin.hidden=px<15||px>w-15||py<20||py>h-14||(view!==-1&&i!==view&&pose[2]>1.26)
+   pin.hidden=(view!==-1&&pose[2]>1.7)||px<15||px>w-15||py<20||py>h-14||(view!==-1&&i!==view&&pose[2]>1.26)
   })
   if(render&&(spin||transition||night!==Number(dusk)||truck!==(view===4?1.87:0)))request()
  }
@@ -123,8 +126,8 @@ export async function mount(scene,pins,focus,stop=()=>{}){
  scene.addEventListener('overview',reset)
  reduce.addEventListener('change',()=>{spin=!reduce.matches;spinLabel();request()})
  request()
- try{render=await webgpu(canvas,mesh,fallback)}catch{render=null}
- if(!render&&!lost){try{render=webgl(canvas,mesh,fallback);if(render)find('engine').textContent='WebGL 2'}catch{render=null}}
+ try{render=await webgpu(canvas,mesh,fallback)}catch(error){console.warn(error);render=null}
+ if(!render&&!lost){try{render=await webgl(canvas,mesh,fallback);if(render)find('engine').textContent='WebGL 2'}catch{render=null}}
  else if(render)find('engine').textContent='WebGPU 3D'
  if(lost||!render){fallback();return}
  scene.classList.add('ready')
@@ -152,7 +155,7 @@ export async function mount(scene,pins,focus,stop=()=>{}){
   if(touches.size!==1||gesture.distance)return
   if(!gesture.drag&&Math.hypot(x-gesture.x,y-gesture.y)>4){manual();gesture.drag=true}
   if(gesture.drag){
-   pose[0]-=(x-prev.x)*.008;pose[1]=clamp(pose[1]+(y-prev.y)*.005,.17,1.24)
+   pose[0]-=(x-prev.x)*.008;pose[1]=clamp(pose[1]+(y-prev.y)*.005,.035,1.24)
    request()
   }
  }
@@ -178,7 +181,7 @@ export async function mount(scene,pins,focus,stop=()=>{}){
   if(e.key==='+'||e.key==='=')zoom(1.12)
   if(e.key==='-')zoom(.89)
   if(e.key==='ArrowLeft'||e.key==='ArrowRight')pose[0]+=e.key==='ArrowLeft'?.16:-.16
-  if(e.key==='ArrowDown'||e.key==='ArrowUp')pose[1]=clamp(pose[1]+(e.key==='ArrowDown'?-.1:.1),.17,1.24)
+  if(e.key==='ArrowDown'||e.key==='ArrowUp')pose[1]=clamp(pose[1]+(e.key==='ArrowDown'?-.1:.1),.035,1.24)
  }
  request()
 }

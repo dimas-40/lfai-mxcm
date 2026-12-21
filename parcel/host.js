@@ -1,8 +1,8 @@
 import {speechClock} from './speech-clock.js?v=mic57'
 import {lens,gestures} from '../studio/lens.js?v=mx53'
-import {dialogue} from '../studio/dialogue.js?v=mic56'
+import {dialogue} from '../studio/dialogue.js?v=street60'
 import {playMove,shows} from '../studio/repertoire.js?v=mic56'
-import {localStage,texts,clip,primeVoice,connect} from './showroom.js?v=mic56'
+import {localStage,texts,clip,primeVoice,connect} from './showroom.js?v=air58'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
 export function presenter(){
@@ -14,6 +14,7 @@ export function presenter(){
   host.__suspendActor=off
   if(!off)host.dispatchEvent(new host.Event('actor-resume'))
  }
+ dialogue(sub,node,node,node)
  const camera=lens(node)
  const hit=document.createElement('div')
  hit.className='guest-touch'
@@ -25,7 +26,6 @@ export function presenter(){
   offline(){if(!source)btn.textContent='배우 다시 연결'},
   ready(w,f){
    host=w;frame=f;camera.attach(w)
-   dialogue(sub,frame,node,node)
    offscreen(true)
    if(featured)perform()
    else if(!blocked&&cue&&!source&&!paused)play()

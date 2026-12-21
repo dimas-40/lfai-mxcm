@@ -1,4 +1,4 @@
-import {renderSeal} from './seal-render.js'
+import {renderSeal} from './seal-render.js?v=street60'
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 export function mountSeal(el){
  let inside=false,render,requested=false,raf=0,phase=0,last=0,yaw=-.28,pitch=-.14,spin=false,drag,manual=false,moved=false

@@ -1,0 +1,60 @@
+/* A continuous street view, with the tour controls outside the hit area. */
+body[data-chapter="business"]{background:#0d1014}
+#business{background:linear-gradient(140deg,#171b20,#0d1014 70%);color:#f6f3ed;padding-bottom:38px}
+#business.night{background:linear-gradient(130deg,#111921,#080b10)}
+#business .world{width:min(94%,1680px);padding:38px 0 89px;grid-template-columns:minmax(295px,.76fr) minmax(0,1.85fr);gap:3%}
+#business .intro{padding:0}
+#business .intro h1{font-size:clamp(38px,4.45vw,80px);letter-spacing:-.06em;color:#fff8ef;margin:11px 0 23px}
+#business .eyebrow,#business h1 span,#business .quick-tours a{color:#ffb37a}
+#business .intro .actions{margin-top:22px;gap:9px}
+#business .intro button{min-height:44px;padding:11px 15px;border-radius:9px}
+#business #tour{background:#ffad6a;color:#201209}
+#business #tour:hover,#business #tour[aria-pressed=true]{background:#ffe0b6}
+#business #taskStart{border:1px solid #ffffff40;color:#fffbf5}
+#business #taskStart:hover{background:#fff1}
+#business .intro .mx-terminal{background:#090d11;border-color:#ffffff1f}
+#business .intro .mx-bar{background:#ffffff0b}
+#business .scene{margin:0;aspect-ratio:1.62;background:#191c1f;border-radius:15px}
+#business .scene canvas{border-radius:inherit;filter:none}
+#business .sceneFoot{bottom:-56px;left:0;right:0}
+#business .camera,#business #expand{color:#f8f5f0;background:#1c2025;border-color:#ffffff25;border-radius:9px}
+#business .camera [data-light]{border-color:#ffffff26;white-space:nowrap;width:auto;min-width:70px}
+#business .camera button:hover,#business #expand:hover{background:#353b42}
+#business .signature span{color:#d1d1d3}
+#business #markers button{width:32px;height:32px;background:#0a1018c9;backdrop-filter:blur(5px);color:#fff;border:1px solid #fcf2d8d0;box-shadow:0 2px 7px #0006;font:600 13px/1 system-ui}
+#business #markers button[aria-pressed=true]{background:#ffae6e;color:#1f0f06;border:2px solid white}
+#business #markers button:after{width:1px;height:10px;background:#fff}
+#business #markers button:before{content:'';position:absolute;inset:-6px}
+#business .route{background:#171c21;color:#eeeae6;border:1px solid #ffffff1f;box-shadow:none}
+#business .steps button{color:#f0efed}
+#business .steps button[aria-pressed=true]{color:#ffb378}
+#business .steps button[aria-pressed=true] em{background:#ffae6e;color:#281307}
+#business.wide{padding:8px 0}
+#business.wide .world{width:100%;padding:0 0 64px;display:block}
+#business.wide .scene{aspect-ratio:auto}
+#business.wide .sceneFoot{left:1%;right:1%}
+@media(max-width:1050px){#business .world{gap:2%}}
+@media(max-width:900px){
+ #business:not(.wide) .world{display:flex;flex-direction:column;width:100%;align-items:center;padding:21px 0 20px;gap:0}
+ #business:not(.wide) .intro{display:contents}
+ #business:not(.wide) .eyebrow{order:1;font-size:12px}
+ #business:not(.wide) h1{order:2;font-size:clamp(32px,5vw,40px);margin:5px 0 18px}
+ #business:not(.wide) .viewer{order:3;width:min(100%,760px);margin:0 auto 56px}
+ #business:not(.wide) .scene{aspect-ratio:1.55}
+ #business .sceneFoot{left:4%;right:4%;bottom:-50px}
+ #business .actions{order:4;justify-content:center}
+ #business .quick-tours{order:5;justify-content:center}
+ #business .mx-terminal{order:6;width:92%;max-width:660px;margin:15px auto 0}
+ #business .route .mx-terminal{margin:0;width:100%}
+ #business .guide{display:none}
+}
+@media(max-width:570px){
+ #business:not(.wide) .scene{border-radius:0;aspect-ratio:1.28}
+ #business #markers button{width:26px;height:26px;font-size:11px}
+ #business #markers button:before{inset:-9px}
+ #business .signature [data-engine]{font-size:10px}
+ #business .camera [data-light]{padding:0 8px}
+ #business .camera button:not([data-light]){width:34px}
+ #business .sceneFoot{gap:6px}
+}
+@media(max-width:370px){#business .signature{display:none}#business .sceneFoot{justify-content:space-between}}

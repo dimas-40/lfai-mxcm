@@ -54,8 +54,8 @@ struct V { @builtin(position) clip:vec4f, @location(0) normal:vec3f, @location(1
  let uv=base+vec2f(.25)+vec2f(v.x,-v.y)*.247;
  var col=textureSample(studio,samp,uv).rgb;
  let sweep=1.0-smoothstep(0.0,.21,abs(i.p.x-.48*i.p.y-view.c.w));
- let edge=pow(1.0-abs(n.z),3.0);
- col=col+vec3f(1,.79,.44)*(.23*sweep+.12*edge);
+ let edge=pow(1.0-clamp(abs(n.z),0.,1.),3.0);
+ col=col+vec3f(1,.79,.44)*(.165*sweep+.09*edge);
  col*=.94+.055*i.p.y+.04*i.p.z;
  return vec4f(col,1);
 }`
@@ -135,7 +135,7 @@ function compatible(canvas,model,image,lose){
   vec3 col=texture(studio,base+.25+vec2(v.x,-v.y)*.247).rgb;
   float sweep=1.-smoothstep(0.,.21,abs(q.x-.48*q.y-view[2].w));
   float edge=pow(1.-abs(n.z),3.);
-  col+=vec3(1.,.79,.44)*(.23*sweep+.12*edge);
+  col+=vec3(1.,.79,.44)*(.165*sweep+.09*edge);
   result=vec4(col*(.94+.055*q.y+.04*q.z),1.);
  }`)
  gl.linkProgram(program)

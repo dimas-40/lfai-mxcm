@@ -1,4 +1,4 @@
-import {modelTag,mountModels,models} from '../ui/objects.js?v=air41'
+import {modelTag,mountModels,models} from '../ui/objects.js?v=street60'
 // Only the approved public catalogue and demonstration amounts reach this tab.
 import {products} from '../ui/content.js'
 import {orders} from './packing.js'

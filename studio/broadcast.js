@@ -1,4 +1,4 @@
-import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=air41'
+import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=street60'
 import {dishes} from './director.js?v=mx53'
 import {programme} from './repertoire.js?v=mic56'
 

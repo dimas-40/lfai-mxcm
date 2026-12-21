@@ -1,4 +1,4 @@
-import {mountSeal} from './brand3d.js'
+import {mountSeal} from './brand3d.js?v=street60'
 // Public navigation is identical on the home, game, studio and company routes.
 const root=new URL('../',import.meta.url)
 const header=document.querySelector('.mx-top')

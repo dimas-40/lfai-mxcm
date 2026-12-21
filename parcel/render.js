@@ -1,4 +1,6 @@
-import {wgStreet,glStreet} from '../ui/surface.js'
+import {wgWrapping,glWrapping} from './wrapping.js?v=street60'
+import {wgStreet,streetFragment} from '../ui/surface.js?v=street60'
+import {streetMaps,uploadGPU,uploadGL,names,uniforms as mapSlots} from '../ui/street-maps.js?v=street60'
 import {checkPacking} from './packing.js'
 // One transformation for the light pass, the camera and the WebGL fallback.
 const motion=`
@@ -36,27 +38,6 @@ const motion=`
   }
  }
 `
-const paint=`
- if(tag>=4.){
-  let eye=normalize(cam.d.xyz);
-  let fresnel=pow(1.-abs(dot(n,eye)),3.);
-  let shine=max(0.,dot(n,normalize(eye+vec3f(-.5,.86,.7))));
-  if(tag==4.){
-   let uv=vec2f(p.x+p.z,p.y+.38*(p.x-p.z)*abs(n.y));
-   let r=length(fract(uv*1.95)-.5);
-   let weave=1.-smoothstep(.014,.037,abs(r-.47));
-   rgb=day*(.94+.19*weave)+vec3f(.05,.12,.13)*fresnel;
-  }
-  if(tag==5.){
-   let k=.98+.16*sin(1.6*p.x+1.13*p.y+2.*p.z+eye.x*4.);
-   rgb=day*k+vec3f(.36,.30,.16)*(pow(shine,18.)+fresnel)+vec3f(.13,.065,.006);
-  }
-  if(tag==6.){
-   rgb=day+vec3f(.33,.16,.12)*(pow(shine,12.)+fresnel)+.023*sin(32.*(p.x+p.y+p.z))*vec3f(1.,.58,.43);
-  }
-  if(tag==7.){rgb=day+vec3f(.1,.052,.02)*pow(shine,8.);}
- }
-`
 function native(source){
  return source.replaceAll('modulo(id+1.,2.)','((id+1.)%2.)')
 }
@@ -71,7 +52,7 @@ struct Cam { h:vec4f, v:vec4f, d:vec4f, centre:vec4f, fx:vec4f, box:vec4f, meal:
 @group(0) @binding(1) var shadow: texture_depth_2d;
 @group(0) @binding(2) var compare: sampler_comparison;
 struct Input { @location(0) p:vec3f, @location(1) n:vec3f, @location(2) c:vec3f, @location(3) id:vec2f }
-struct Out { @builtin(position) p:vec4f, @location(0) n:vec3f, @location(1) col:vec3f, @location(2) world:vec3f, @location(3) id:vec2f }
+struct Out { @builtin(position) p:vec4f, @location(0) n:vec3f, @location(1) col:vec3f, @location(2) world:vec3f, @location(3) @interpolate(flat) id:vec2f, @location(4) localP:vec3f }
 const sun=vec3f(-.49,.81,.32);
 fn light(p:vec3f)->vec4f{
  let d=normalize(sun);
@@ -107,13 +88,16 @@ fn shift(a:Input)->vec3f{
    if(a.id.x<13.){n=vec3f(n.x,n.y*c-n.z*s,n.z*c+n.y*s);}
    else{n=vec3f(n.x*c+n.y*s,n.y*c-n.x*s,n.z);}
  }
- return Out(p,n,a.c,t,a.id);
+ return Out(p,n,a.c,t,a.id,a.p);
 }
 fn glow(p:vec3f,at:vec3f)->f32{
  let d=p-at; return 1./(1.+dot(d,d)*2.8);
 }
 ${wgStreet}
+${wgWrapping}
 @fragment fn color(a:Out)->@location(0) vec4f{
+ let mip=log2(max(1.,length(fwidth(a.world))*149.));
+ if(a.id.y>22.5){return vec4f(panorama(a.world,cam.fx.y,0.),1.);}
  var n=normalize(a.n);
  if(dot(n,cam.d.xyz)<0.){n = -n;}
  let s=light(a.world+n*.013);
@@ -138,10 +122,10 @@ ${wgStreet}
  var rgb=mix(day,night,dusk);
  if(a.id.y>.5&&a.id.y<1.5){rgb=mix(a.col,vec3f(1.,.64,.17)+a.col*.29,dusk);}
  if(a.id.y>1.5&&a.id.y<2.5){rgb=mix(rgb,vec3f(.98,.56,.19)+a.col*.21,dusk*.91);}
- if(a.id.y>=8.){rgb=street(a.id.y,p,n,a.col,day,cam.d.xyz,cam.fx.z,dusk,select(0.,1.,a.id.x==4.));}
- if(abs(a.id.x-cam.fx.w)<.3){rgb+=vec3f(.06,.034,.01);}
+ if(a.id.y>=8.){rgb=street(a.id.y,p,n,a.col,day,cam.d.xyz+(cam.centre.xyz-p)*cam.d.w,cam.fx.z,dusk,select(0.,1.,a.id.x==4.),mip);}
+ if(abs(a.id.x-cam.fx.w)<.3){rgb+=vec3f(.045,.023,.006);}
  let tag=a.id.y;
- ${native(paint)}
+ if(tag>=4. && tag<8.){rgb=wrapSurface(tag,a.localP,rgb,cam.d.xyz,n,mip-1.); }
  return vec4f(rgb,1.);
 }`
 function extent(w,h){
@@ -152,6 +136,7 @@ export async function webgpu(canvas,mesh,lost,onPacking,actorBytes=0,drawRanges)
  const adapter=await navigator.gpu?.requestAdapter()
  if(!adapter)return null
  const device=await adapter.requestDevice()
+ const maps=streetMaps([...names,'detail'])
  if(onPacking)checkPacking(device).then(onPacking).catch(error=>console.warn('Packing compute',error))
  const format=navigator.gpu.getPreferredCanvasFormat()
  const code=device.createShaderModule({code:wgsl})
@@ -170,7 +155,7 @@ export async function webgpu(canvas,mesh,lost,onPacking,actorBytes=0,drawRanges)
  const av=device.createTexture({size:[1024,1024],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING}).createView()
  const sampler=device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'})
  const bind=(pipe,resources)=>device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:resources.map((resource,binding)=>({binding,resource}))})
- const a=bind(sun,[{buffer:buf}]),b=bind(main,[{buffer:buf},av,sampler])
+ const a=bind(sun,[{buffer:buf}]),b=bind(main,[{buffer:buf},av,sampler,...await uploadGPU(device,await maps)])
  const depth=view=>({view,depthLoadOp:'clear',depthStoreOp:'store',depthClearValue:1})
  let count=mesh.length/11
  function draw(encoder,colors,z,pipe,group){
@@ -202,7 +187,7 @@ export async function webgpu(canvas,mesh,lost,onPacking,actorBytes=0,drawRanges)
   return true
  }
 }
-export function webgl(canvas,mesh,lost,actorBytes=0,drawRanges){
+export async function webgl(canvas,mesh,lost,actorBytes=0,drawRanges){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
  if(!gl)return null
  canvas.addEventListener('webglcontextlost',lost,{once:true})
@@ -220,8 +205,10 @@ export function webgl(canvas,mesh,lost,actorBytes=0,drawRanges){
  layout(location=2) in vec3 col;
  layout(location=3) in vec2 id;
  out vec3 rgb,world,faceN,pigment,baseDay;
- out vec2 streetId;
+ flat out vec2 streetId;
+ out vec3 localP;
  void main(){
+  localP=pos;
   vec3 p=pos;
   ${legacy(motion).replace(/\bid\b/g,'id.x')}
   if(id.y>2.5&&id.y<4.){
@@ -240,13 +227,14 @@ export function webgl(canvas,mesh,lost,actorBytes=0,drawRanges){
   world=p;faceN=n;pigment=col;baseDay=day;streetId=id;
   rgb=mix(day,night,fx.y);
   float tag=id.y;
-  ${legacy(paint)}
+
   if(id.x==fx.w)rgb+=vec3(.06,.034,.01);
  }`)
- compile(gl.FRAGMENT_SHADER,glStreet)
+ compile(gl.FRAGMENT_SHADER,streetFragment(glWrapping,'if(streetId.y>=4.&&streetId.y<8.)c=wrapSurface(streetId.y,localP,rgb,d.xyz,normalize(faceN),mip-1.);'))
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
+ uploadGL(gl,program,await streetMaps([...names,'detail']),[...mapSlots,'detailMap'])
  const uniforms=['h','v','d','centre','fx','box','meal'].map(k=>gl.getUniformLocation(program,k))
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
  if(actorBytes){

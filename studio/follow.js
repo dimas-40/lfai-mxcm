@@ -1,12 +1,12 @@
 import {gestures} from './lens.js?v=mx53'
-import {dialogue} from './dialogue.js?v=mx53'
+import {dialogue} from './dialogue.js?v=street60'
 const $=id=>document.getElementById(id)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const bound=(n,a,b)=>Math.min(b,Math.max(a,n))
 export function follow(host,sync,writer){
  const actor=$('performer'),stage=$('stage'),hit=$('actorHit'),pilot=$('pilot')
  const shop=$('shop'),caption=$('caption')
- dialogue(caption,actor,$('frame'))
+ const dialogueRow=dialogue(caption,actor,$('frame'))
  const voice=$('voiceToggle'),hide=$('dock')
  let raf,stop,gesture,drag,position,context='',lastKey='',lastAt=0
  let muted=true,running=false,scrollY0=scrollY,until=0
@@ -39,7 +39,6 @@ export function follow(host,sync,writer){
  function place(){
   raf=0
   if(actor.parentElement===shop){
-   if(caption.parentElement!==actor)actor.prepend(caption)
    const box=shop.querySelector('.details .model')?.getBoundingClientRect()
    if(box)move(Math.min(innerWidth-52,box.right-31),box.top,Math.min(190,box.height))
    return
@@ -124,7 +123,10 @@ export function follow(host,sync,writer){
  }
  addEventListener('scroll',scroll,{passive:true})
  addEventListener('resize',()=>{position=null;refresh()})
- new ResizeObserver(refresh).observe(stage)
+ const geometry=new ResizeObserver(refresh)
+ geometry.observe(stage)
+ geometry.observe(shop)
+ new ResizeObserver(()=>{if(shop.open)refresh()}).observe(dialogueRow)
  for(const item of anchors){
   const linger=()=>{clearTimeout(gesture);gesture=setTimeout(()=>react(item.dataset.guide,item),370)}
   item.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')linger()})

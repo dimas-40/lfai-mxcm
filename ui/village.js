@@ -2,7 +2,7 @@ import {letters} from './lettering.js'
 
 // Metres. One interleaved stream for the hero, store tour, picking and parcel game.
 // Stage ids 0–3 are shops, 4 is the translating truck, -1 is static scenery.
-export function village(){
+export function village(street=false){
  let stage=-1,used=0,buffer=new Float32Array(11*3*36000),seed=873
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const tau=Math.PI*2,palette=new Map()
@@ -70,19 +70,27 @@ export function village(){
   for(const s of [-1,1])tube(x,y+s*.19,z,.074,.044,iron)
   tube(x,y+.265,z,.011,.139,iron)
  }
+ // Keep the parcel diorama bounded by its hinged walls. The street extends
+ // to an environment dome sampled by ray direction rather than screen position.
+ if(street){
+  stage=-3
+  face([-1,-1,0],[1,-1,0],[1,1,0],'ffffff',23,[-1,1,0])
+  face([-55,.024,-55],[55,.024,-55],[55,.024,55],'454b51',8,[-55,.024,55])
+  stage=-1
+ }
  // Dark aggregate and granite curbs. Reflections share the translation of the cargo body.
  box(0,-.33,0,12.58,.66,8.75,'404447',15)
  box(0,-.012,2.72,12.6,.086,2.94,'485159',8)
  for(let i=0;i<21;i++){
   const x=i*.6-6
-  for(const z of [1.16,4.25])box(x,.103,z,.594,.202,.22,'949089',15)
+  for(const z of (street?[1.16]:[1.16,4.25]))box(x,.103,z,.594,.202,.22,'949089',15)
   for(let j=0;j<4;j++)box(x,.1,.77-.55*j,.594,.19,.544,['797673','807d79','716f6c'][Math.floor(rand()*3)],15)
   if(i%4===1){
    box(x,.035,1.405,.48,.006,.19,iron,10)
    for(let j=0;j<14;j++)box(x-.21+j*.032,.04,1.405,.012,.008,.178,'626366',10)
   }
  }
- for(const z of [1.64,3.95])box(0,.034,z,12.58,.004,.042,'d9ab58',8)
+ for(const z of (street?[1.64]:[1.64,3.95]))box(0,.034,z,12.58,.004,.042,'d9ab58',8)
  for(let i=0;i<7;i++)box(-5.34,.035,1.77+i*.333,1.13,.004,.17,'cec9b9',8)
  function eaves(x,y,z,w){
   // Curved tile courses, upturned ends, rafters and a copper edge.
@@ -91,10 +99,10 @@ export function village(){
   for(let i=0;i<count;i++){
    const t=(i+.5)/count-.5,xx=x+w*t,h=y+.13*Math.pow(2*t,6)
    const c=['34434d','354049','454b50','37454e'][i%4]
-   box(xx,h+.16,z-.35,w/count+.001,.073,1.02,c,15,.38)
-   box(xx,h+.51,z-1.17,w/count+.001,.079,.86,c,15,.439)
-   box(xx,h+.49,z-1.93,w/count+.001,.08,.93,c,15,-.42)
-   box(xx,h+.128,z-2.69,w/count+.001,.08,.93,c,15,-.37)
+   box(xx,h+.16,z-.35,w/count+.001,.073,1.02,c,18,.38)
+   box(xx,h+.51,z-1.17,w/count+.001,.079,.86,c,18,.439)
+   box(xx,h+.49,z-1.93,w/count+.001,.08,.93,c,18,-.42)
+   box(xx,h+.128,z-2.69,w/count+.001,.08,.93,c,18,-.37)
    for(const s of [-1,1]){
     box(xx+.059,h+.24,z+(s<0?-2.61:-.38),.046,.06,1.12,'5f6970',15,.38*s)
     box(xx+.059,h+.58,z+(s<0?-1.89:-1.14),.046,.065,.78,'53616a',15,.427*s)
@@ -107,14 +115,12 @@ export function village(){
  }
  function stall(id,x,z,w,name,menu,color,levels){
   stage=id
-  box(x,1.58,z-1.31,w,2.79,2.39,'553827')
-  box(x,1.27,z-.042,w-.21,2.06,.17,'b7814c',14)
-  box(x,.456,z+.039,w-.21,.45,.12,soot)
-  for(let i=0;i<=12;i++){
-   const tx=x+(w-.23)*(i/12-.5)
-   box(tx,1.53,z+.07,i%3?.021:.057,1.89,.069,i%3?timber:soot)
-  }
-  for(const h of [.7,1.64,1.87,2.11])box(x,h,z+.087,w-.17,.035,.06,soot)
+  box(x,1.58,z-1.35,w,2.79,2.25,'553827',19)
+  // Recessed rooms are separated from the counter by 60 cm of real depth.
+  const rear=z-.20
+  face([x-w*.47,.81,rear],[x+w*.47,.81,rear],[x+w*.47,2.24,rear],'b7814c',20,[x-w*.47,2.24,rear])
+  box(x,.48,z-.067,w-.21,.57,.25,soot)
+  box(x,2.24,z-.04,w-.16,.21,.37,soot)
   for(const s of [-1,1]){
    const p=x+s*(w/2-.096)
    box(p,1.61,z+.112,.179,2.89,.33,timber)
@@ -123,52 +129,63 @@ export function village(){
    box(p,1.56,z-1.15,.2,2.84,2.35,soot)
   }
   // Cut canvas valance and projecting signboard
-  box(x,2.21,z+.401,w-.113,.053,.926,color,16,.39)
+  box(x,2.297,z+.32,w-.113,.035,.818,color,16,.33)
   for(let i=0;i<10;i++){
    const tx=x+(i-4.5)*(w-.115)/10
-   box(tx,1.944,z+.827,(w-.12)/10-.007,.223+.016*Math.sin(i),.034,color,16)
-   box(tx,1.873,z+.847,(w-.12)/10-.01,.016,.004,'e8ca91',16)
+   box(tx,2.069,z+.711,(w-.12)/10-.007,.159+.012*Math.sin(i),.034,color,16)
+   box(tx,2.016,z+.731,(w-.12)/10-.01,.016,.004,'e8ca91',16)
   }
   box(x,2.686,z+.142,w-.083,.597,.41,'3b241a')
   box(x,2.68,z+.355,w-.161,.51,.04,color,16)
   for(const y of [2.433,2.924])box(x,y,z+.391,w-.145,.018,.021,gold,10)
   lettering(name,x,2.68,z+.392,Math.min(.379,(w-.29)/name.length),ivory)
-  for(const s of [-1,1])lantern(x+s*(w*.5-.27),1.75,z+.653,id%2?'ffd78b':'ff7641')
+  for(const s of [-1,1])lantern(x+s*(w*.5-.27),1.808,z+.605,id%2?'ffd78b':'ee7f4b')
   // Warm pass counter, shelves, utensils, trays and steamers
   box(x,.572,z+.526,w-.65,.74,.735,'714027')
   for(let i=-4;i<=4;i++)box(x+i*(w-.68)/9,.57,z+.909,(w-.72)/9-.01,.664,.035,timber)
-  box(x,.945,z+.52,w-.53,.079,.88,silver,10)
+  box(x,.902,z+.364,w-.54,.146,1.12,timber)
+  box(x,.989,z+.36,w-.53,.046,1.16,silver,10)
   box(x,.83,z+.95,w-.67,.018,.019,gold,13)
   box(x,.595,z+.94,1.05,.307,.045,soot)
   lettering(menu,x,.596,z+.968,.178,'fff4d6')
-  for(let j=0;j<3;j++){
-   const a=x+(j-1)*.501
-   if(id===0||id===2){
-    const layers=1+(j+id)%3
-    for(let i=0;i<layers;i++){
-     tube(a,1.057+i*.159,z+.52,.211,.157,'d89852',9,16)
-     tube(a,1.101+i*.159,z+.52,.215,.017,timber,9,16)
+  // Real steamers, serving bowls and cutlery break the counter silhouette.
+  for(let side of [-1,1]){
+   const a=x+side*.895
+   if(id===0 || (id===3&&side===1)){
+    const count=side===1?2:3
+    for(let i=0;i<count;i++){
+     const yy=1.067+i*.112
+     tube(a,yy,z+.566,.185,.11,'ce8747',9,24)
+     tube(a,yy+.034,z+.566,.189,.009,'623214',9,24)
     }
-    tube(a,.995+layers*.159,z+.52,.218,.052,'e8ae66',9,16)
-    box(a,1.038+layers*.159,z+.52,.09,.041,.054,timber)
+    tube(a,1.03+count*.112,z+.566,.19,.023,'e8a359',9,24)
+    box(a,1.05+count*.112,z+.566,.085,.037,.045,oak)
+   }else if(side===1){
+    tube(a,1.096,z+.46,.077,.168,silver,10,16)
+    for(let j=0;j<11;j++)strand([a,1.14,z+.46],[a+rand()*.16-.08,1.29+rand()*.044,z+.39+rand()*.14],oak,9,.006)
    }else{
-    box(a,1.036,z+.51,.478,.112,.61,silver,10)
-    for(let k=0;k<14;k++){
-     const dx=rand()*.34-.17,dz=rand()*.48-.24
-     lathe(a+dx,1.113+rand()*.064,z+.51+dz,[[-.063,.02],[0,.068],[.052,.03],[.07,0]],['ba3f1c','e76a22','a32213','e4ab4c'][k%4],11,6)
-    }
+    for(let j=0;j<4;j++)lathe(a,1.025+j*.038,z+.525,[[0,.079],[.04,.116],[.088,.14],[.09,.136],[.034,.07],[.034,0]],'e6dbca',11,20)
    }
   }
   if(levels===2){
-   box(x,3.78,z-1.21,w,1.63,2.55,'b49979',15)
+   box(x,3.78,z-1.21,w,1.63,2.55,'b49979',19)
    box(x,3.79,z+.072,w-.33,1.15,.125,'fed186',14)
-   for(let i=-6;i<=6;i++)box(x+i*(w-.33)/12,3.79,z+.156,i%3?.028:.074,1.22,.066,soot)
-   for(const y of [3.24,3.46,4.112,4.34])box(x,y,z+.169,w-.26,.056,.083,timber)
+   for(let i=-6;i<=6;i+=6)box(x+i*(w-.33)/12,3.79,z+.156,i%3?.028:.074,1.22,.066,soot)
+   for(const y of [3.24,4.34])box(x,y,z+.169,w-.26,.056,.083,timber)
    box(x,3.075,z+.264,w+.055,.131,.678,soot)
    for(let i=-8;i<=8;i++)box(x+i*w/17,3.434,z+.54,.043,.524,.052,timber)
    for(const y of [3.211,3.635])box(x,y,z+.55,w,.07,.094,soot)
   }
-  eaves(x,levels===2?4.59:3.2,z+.43,w+.06)
+  // Side elevations, rain gutters and rear timber framing remain visible on orbit.
+  const top=levels===2?4.59:3.2
+  for(const side of [-1,1]){
+   for(let k=0;k<3;k++)box(x+side*(w*.5-.025),top*.5,z-.34-k*1.06,.092,top,.104,soot)
+   for(const h of [.34,2.93,top-.08])box(x+side*w*.5,h,z-1.25,.092,.115,2.58,timber)
+   tube(x+side*(w*.5+.021),top*.49,z-2.32,.044,top*.98,'463e3c',10)
+  }
+  for(let k=-2;k<=2;k++)box(x+k*w*.228,top*.5,z-2.513,.122,top,.099,timber)
+  for(const h of [.4,2.935,top-.055])box(x,h,z-2.52,w,.112,.125,soot)
+  eaves(x,top,z+.43,w+.06)
  }
  stall(0,-4.532,-.6,3.13,'한결손만두','손만두','74261d',2)
  stall(1,-1.43,-.61,3.04,'골목분식','떡볶이','274c4b',1)
@@ -189,48 +206,63 @@ export function village(){
   tube(x,2.026,.602,.054,3.907,'4a4744')
   tube(x,.533,.602,.109,.814,iron)
  }
- // Cab-over reefer. The swept A-pillars and the tyre shoulders use separate profiles.
- stage=4
- const tx=-.247,z=2.716,paint='19565b',rubber='14171a',glass='1a303d',enamel='e2dfd6'
- const block=(x,y,d,w,h,t,...args)=>box(x+tx,y,z+d,w,h,t,...args)
- function extrusion(points,r,col,tag,both=true){
-  for(const s of [-1,1]){
-   const p=points.map(([x,y])=>[x+tx,y,z+r*s])
-   for(let i=1;i<p.length-1;i++)face(p[0],p[i],p[i+1],col,tag)
-   if(s>0&&both)for(let i=0;i<p.length;i++){
-    const a=p[i],b=p[(i+1)%p.length]
-    face(a,b,[b[0],b[1],z-r],col,tag,[a[0],a[1],z-r])
+ // A brick alley wall under a pitched coping. No cutoff on the edges of the street.
+ if(street){
+  for(const side of [-1,1]){
+   const x=side*10.65
+   box(x,1.08,-1.04,9.35,2.18,.4,'665144',19)
+   for(const r of [-1,1])box(x,2.21,-1.04+r*.198,9.38,.086,.463,'444d54',18,r*.39)
+   box(x,2.315,-1.04,9.4,.09,.13,'394146',15)
+   box(side*10.8,.087,-.12,9,.2,2.57,'716c69',15)
+   for(let j=0;j<6;j++){
+    const dx=side*(6.46+j*1.72)
+    box(dx,1.09,-.824,.096,2.23,.1,'48372f')
+    box(dx,.132,1.175,1.703,.155,.19,'938c83',15)
+    if(j%2===1)lantern(dx,1.65,-.57)
    }
   }
+  box(0,1.03,-6.05,23,2.27,.36,'68574a',19)
+  box(0,2.21,-6.04,23,.14,.81,'3b4653',18,.26)
  }
+ // Cab-over reefer. The swept A-pillars and the tyre shoulders use separate profiles.
+ stage=4
+ const tx=-.247,z=2.716,paint='19565b',rubber='14171a',enamel='e2dfd6'
+ const block=(x,y,d,w,h,t,...args)=>box(x+tx,y,z+d,w,h,t,...args)
  block(-.06,.469,0,3.81,.242,1.07,iron,10)
  block(-.74,.65,0,2.66,.174,1.46,'495054',10)
  block(-.745,1.511,0,2.633,1.61,1.464,enamel,11)
  block(-.745,2.325,0,2.681,.065,1.517,silver,10)
  block(.704,2.123,0,.285,.344,1.09,'d7d6cd',11)
  for(let i=0;i<7;i++)block(.851,2.049+i*.025,0,.019,.015,.865,'33393c',10)
- block(1.244,.823,0,1.269,.564,1.349,paint,11)
- extrusion([[.637,.92],[1.903,.92],[1.895,1.26],[1.661,1.897],[1.572,1.952],[.735,1.952],[.645,1.872]],.688,paint,11)
- extrusion([[1.905,1.307],[1.682,1.87],[1.717,1.859],[1.939,1.307]],.628,glass,12)
- block(1.139,1.964,0,.959,.061,1.319,paint,11)
- block(1.221,1.996,0,.833,.016,1.03,'326167',11)
- block(1.924,1.281,0,.041,.047,1.257,rubber,10)
- block(1.931,.831,0,.083,.423,.893,iron,10)
- for(let i=0;i<5;i++)block(1.977,.679+i*.075,0,.027,.02,.861,silver,10)
- block(1.936,.522,0,.15,.178,1.434,paint,11)
- block(1.994,.651,0,.042,.117,.426,'eba846',10)
- block(1.958,1.115,0,.018,.059,.554,silver,10)
- block(-2.081,1.519,0,.043,1.619,1.49,'d4d4d2',11)
+ // Horizontal rounded body sections taper into the windshield and cab roof.
+ let previous
+ for(const [height,front,halfWidth,back] of [
+  [.427,1.939,.665,.628],[.486,1.976,.72,.625],[.65,1.99,.718,.622],
+  [.724,1.967,.706,.62],[1.11,1.949,.704,.62],[1.257,1.914,.702,.627],
+  [1.854,1.683,.668,.64],[1.944,1.633,.648,.652],[1.983,1.57,.605,.692]
+ ]){
+  const ring=[]
+  for(const [sx,sz,start] of [[1,-1,-1],[1,1,0],[-1,1,1],[-1,-1,2]]){
+   for(let k=0;k<=4;k++){
+    const a=(start+k*.25)*Math.PI/2
+    ring.push([tx+(sx>0?front:back)-sx*.097+.097*Math.cos(a),height,z+sz*(halfWidth-.097)+.097*Math.sin(a)])
+   }
+  }
+  if(previous)for(let i=0;i<ring.length;i++){
+   const next=(i+1)%ring.length
+   face(previous[i],ring[i],ring[next],paint,21,previous[next])
+  }
+  previous=ring
+ }
+ for(let i=0;i<previous.length;i++)face(previous[i],previous[(i+1)%previous.length],[tx+1.13,1.997,z],paint,11)
+ for(let k=0;k<8;k++)block(-.716,2.366,-.607+.17*k,2.51,.017,.035,'b2b6b2',10)
+ block(-2.081,1.519,0,.043,1.619,1.49,'d4d4d2',21)
  block(-2.119,.557,0,.15,.105,1.534,iron,10)
  for(const s of [-1,1]){
-  block(-2.118,1.51,s*.349,.043,1.668,.024,iron,10)
-  block(-2.15,1.518,s*.341,.04,1.561,.034,silver,10)
-  for(const y of [1.034,1.978])block(-2.13,y,s*.657,.04,.086,.192,silver,10)
   block(-2.133,.634,s*.527,.028,.099,.284,'d62f18',13)
-  block(1.92,.893,s*.565,.112,.274,.244,silver,10)
-  block(1.989,.922,s*.565,.03,.15,.21,'fff1c5',17)
-  block(1.982,.781,s*.565,.044,.063,.211,'ffab3a',13)
-  block(1.801,.92,s*.703,.14,.049,.02,'ffa437',13)
+  for(const pos of [-1.986,.461]){
+   for(const height of [.812,2.227])block(pos,height,s*.771,.092,.044,.021,'f5b758',13)
+  }
   block(1.772,1.466,s*.777,.047,.054,.236,iron,10)
   block(1.752,1.595,s*.903,.12,.307,.086,rubber,11)
   block(1.689,1.601,s*.903,.012,.245,.071,silver,12)
@@ -247,28 +279,14 @@ export function village(){
   block(.033,.488,s*.579,.697,.301,.304,'899291',10)
   block(.084,.327,s*.619,.973,.05,.242,silver,10)
   block(-1.787,.339,s*.592,.047,.378,.34,rubber,15)
-  block(1.149,1.013,s*.699,.916,.394,.018,paint,11)
-  block(.876,1.099,s*.72,.177,.042,.04,rubber,10)
-  for(const x of [.741,1.654])block(x,1.002,s*.712,.013,.471,.009,'123338',11)
-  block(1.216,.869,s*.715,.783,.024,.016,'45777a',11)
   for(const x of [-1.291,1.31]){
    const axle=(profile,c,m=10,n=28)=>lathe(x+tx,.399,z+s*.638,profile.map(([l,r])=>[l*s,r]),c,m,n,'z')
-   axle([[-.102,0],[-.102,.324],[-.066,.367],[.073,.367],[.118,.324],[.124,.199],[.124,0]],rubber,15)
-   axle([[.125,.286],[.133,.279],[.124,.258]],'303236',15)
-   axle([[.127,.211],[.14,.185],[.132,.166],[.13,0]],silver)
-   axle([[.132,.148],[.141,.135],[.14,0]],'474d51')
-   axle([[.144,.098],[.153,.089],[.156,.057],[.156,0]],'c6cace')
-   for(let i=0;i<8;i++){
-    const a=tau*i/8
-    tube(tx+x+.118*Math.cos(a),.399+.118*Math.sin(a),z+s*.784,.018,.018,silver,10,6,'z')
-   }
+   axle([[-.102,0],[-.102,.327],[-.071,.36],[.073,.367],[.118,.339],[.124,.208],[.115,.187],[.113,.132],[.138,.065],[.138,0]],rubber,22,40)
    for(let i=0;i<15;i++){
     const point=(i,r)=>[tx+x+r*Math.cos(i*Math.PI/15),.399+r*Math.sin(i*Math.PI/15),z+s*.769]
     face(point(i,.379),point(i,.421),point(i+1,.421),x<0?iron:paint,11,point(i+1,.379))
    }
   }
  }
- extrusion([[.742,1.242],[1.724,1.242],[1.735,1.371],[1.565,1.872],[.765,1.872]],.703,rubber,15,false)
- extrusion([[.79,1.292],[1.694,1.292],[1.683,1.396],[1.531,1.831],[.79,1.831]],.71,glass,12,false)
  return buffer.subarray(0,used)
 }

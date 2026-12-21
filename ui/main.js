@@ -1,12 +1,11 @@
-import {mountModels,models,modelTag} from './objects.js?v=air41'
-import {mission} from './mission.js?v=air41'
-import {navigation} from './navigation.js?v=air41'
-import {sections} from './sections.js?v=air41'
-import {article,mountShop} from '../parcel/shop.js?v=mx52'
+import {mountModels,models,modelTag} from './objects.js?v=street60'
+import {mission} from './mission.js?v=street60'
+import {navigation} from './navigation.js?v=street60'
+import {sections} from './sections.js?v=street60'
+import {article,mountShop} from '../parcel/shop.js?v=street60'
 import {steps, products, channels, faq} from './content.js'
-import {serve} from './serving.js?v=air41'
-import {weave} from './threads.js'
-import {mount} from './gpu.js?v=mx52'
+import {serve} from './serving.js?v=street60'
+import {mount} from './gpu.js?v=street60'
 import {createViewer} from '../rail/graph.js?v=air41'
 
 const $=id=>document.getElementById(id)
@@ -40,7 +39,6 @@ function locate(i){
 }
 Array.from($('stages').children).forEach((el,i)=>el.onclick=()=>locate(i))
 select(0,false)
-weave(scene,$('threads'))
 mount(scene,pins,locate,stopTour)
 const showPhoto=serve()
 const shop=mountShop(()=>stopTour(),()=>location.assign('parcel/?start=studio'))
