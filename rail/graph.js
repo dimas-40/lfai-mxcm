@@ -175,9 +175,9 @@ export function createViewer(dialog,goTo){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   dialog.addEventListener('close',()=>{
     stop();scene.stop();hideMenu()
-    if(location.hash.startsWith('#graph')){
+    if(!onReturn&&(location.hash.startsWith('#graph')||location.hash==='#ledger')){
       if(history.state?.kgFromLab)history.back()
-      else history.replaceState(null,'',location.pathname+location.search)
+      else history.replaceState(null,'',location.pathname+location.search+'#business')
     }
     if(onReturn){goTo(onReturn);onReturn=null}
   })

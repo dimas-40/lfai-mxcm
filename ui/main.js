@@ -1,8 +1,12 @@
+import {mission} from './mission.js'
+import {navigation} from './navigation.js'
+import {sections} from './sections.js'
+import {article,mountShop} from '../parcel/shop.js?v=routes1'
 import {steps, products, channels, faq} from './content.js'
 import {serve} from './serving.js'
 import {weave} from './threads.js'
 import {mount} from './gpu.js'
-import {createViewer} from '../rail/graph.js'
+import {createViewer} from '../rail/graph.js?v=routes1'
 
 const $=id=>document.getElementById(id)
 const installed=document.documentElement.dataset.host==='installed'
@@ -38,6 +42,14 @@ select(0,false)
 weave(scene,$('threads'))
 mount(scene,pins,locate,stopTour)
 const showPhoto=serve()
+const shop=mountShop(()=>stopTour(),()=>location.assign('parcel/?start=studio'))
+navigation(shop,stopTour)
+const requested=article.findIndex(p=>p.sku===new URLSearchParams(location.search).get('dish'))
+if(requested!==-1)showPhoto(requested)
+$('dishBuy').onclick=()=>{
+ const i=Array.from($('picks').children).findIndex(el=>el.getAttribute('aria-pressed')==='true')
+ shop.detail(i<0?1:i)
+}
 function run(i){
  if(i===steps.length){scene.dispatchEvent(new Event('overview'));stopTour();return}
  select(i,true,true)
@@ -81,11 +93,13 @@ Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
   const [shop,title,,body,channel,check,node]=products[i]
   $('dishInfo').innerHTML=`${plate(i)}<div class="eyebrow">${shop} · 기획 예시</div><h2>${title}</h2><p>${body}</p>
     <dl><dt>판매 구성</dt><dd>${channel}</dd><dt>검토 항목</dt><dd>${check}</dd></dl>
+    <button id="toShop" class="buy">상품 보기</button>
     <button id="toServing" class="secondary">사진 위 3D 보기 ↗</button>
     <button class="secondary" data-onto="${node}">관련 업무 살펴보기 ↗</button>`
+  $('toShop').onclick=()=>{$('dish').close();shop.detail(i)}
   $('toServing').onclick=()=>{
    $('dish').close()
-   showPhoto(i)
+   location.hash='serving';showPhoto(i)
    $('serving').scrollIntoView({block:'start'})
    $('porcelain').focus({preventScroll:true})
   }
@@ -93,14 +107,12 @@ Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
 })
 build('channels',channels,([title,desc],i)=>`<article><small>${no(i)}</small><h3>${title}</h3><p>${desc}</p></article>`)
 build('faq',faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)
-function toggle(visible){
-  $('nav').classList.toggle('open',visible)
-  $('burger').setAttribute('aria-expanded',String(visible))
-}
-$('burger').onclick=()=>toggle(!$('nav').classList.contains('open'))
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
+const selectPage=sections(stopTour)
+mission(select,shop)
 const ledger=$('ledger')
 const viewer=createViewer(ledger,step=>{
+  history.replaceState(null,'','#business')
+  selectPage('business')
   select(step-1)
   setTimeout(()=>$('business').scrollIntoView({block:'center'}),90)
 })
@@ -112,13 +124,12 @@ function graph(code){
 }
 function route(){
   const hash=location.hash
-  if(/^#graph(\/|$)/.test(hash))graph(hash.split('/')[1])
+  if(hash==='#ledger'||/^#graph(\/|$)/.test(hash))graph(hash.split('/')[1])
   else if(ledger.open)ledger.close()
 }
 addEventListener('hashchange',route)
 route()
 document.addEventListener('click',e=>{
-  if(!e.target.closest('#burger'))toggle(false)
   if(e.target.closest('[data-close]'))e.target.closest('dialog').close()
   const button=e.target.closest('[data-onto]')
   if(button){
@@ -130,7 +141,7 @@ document.addEventListener('click',e=>{
 })
 const form=$('draft'),msg=$('feedback'),send=$('send')
 $('offer').onclick=()=>{msg.textContent='';$('proposal').showModal()}
-$('method').textContent=installed?'접수하면 담당자가 업무 포털에서 제안을 확인할 수 있습니다.':'메일 앱에서 제안 내용을 확인하고 직접 보내주세요. 공개 웹사이트에는 입력 내용이 저장되지 않습니다.'
+$('method').textContent=installed?'접수 후 담당자가 제안을 확인합니다.':'메일 앱에서 제안 내용을 확인하고 직접 보내주세요. 공개 웹사이트에는 입력 내용이 저장되지 않습니다.'
 if(installed){
   $('consent').hidden=false
   send.textContent='제안 접수'

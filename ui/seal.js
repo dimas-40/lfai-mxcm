@@ -89,11 +89,16 @@ function land(back){
  flying=false;stage.append(canvas);stop.hidden=flightBox.hidden=true
  canvas.tabIndex=0;canvas.removeAttribute('aria-hidden')
  if(!back&&document.activeElement===stop)hero.querySelector('canvas').focus({preventScroll:true})
- if(back){box.scrollIntoView({block:'center'});fly.focus({preventScroll:true})}
+ if(back){location.hash='symbol';box.scrollIntoView({block:'center'});fly.focus({preventScroll:true})}
  resize()
 }
 function launch(){
  if(!renderer||flying)return
+ if(id('business').hidden){
+  location.hash='business'
+  window.addEventListener('hashchange',()=>{if(!id('business').hidden)launch()},{once:true})
+  return
+ }
  touches.clear();pause()
  hero.querySelector('[data-reset]').click()
  travel=0;flying=true;stop.hidden=flightBox.hidden=false

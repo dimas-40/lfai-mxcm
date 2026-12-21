@@ -61,3 +61,17 @@
 @media(prefers-reduced-motion:reduce){#guest{transition:none}}
 
 #shopStatus{overflow-wrap:anywhere}
+#story:not(.playing) #guest{bottom:0}
+#story.playing #guest.featured{display:block;visibility:visible;opacity:1;inset:8% 0 15%;overflow:hidden}
+#guest.featured:before{content:"";position:absolute;inset:0;background:url('../studio/parksy.webp') center bottom / auto 98% no-repeat}
+#guest.featured iframe{left:50%;translate:-50%;width:125%;height:98%;opacity:0}
+#guest.featured.on iframe{opacity:1}
+#guest.featured.on:before{display:none}
+#captions{z-index:2}
+#story #stageTools{margin-block:6px}
+#story h1{font-family:inherit;font-weight:800;letter-spacing:-.062em}
+#story .primary{background:#ffa15f;border:1px solid #ffb77e;color:#261609;border-radius:12px}
+#story .secondary,#story .bare{font-family:inherit}
+#story .secondary{border-radius:12px}
+#story em,#story .eyebrow{color:#ffb376}
+#story #subtitle{z-index:3}

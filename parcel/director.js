@@ -1,5 +1,5 @@
 import {stage} from './stage.js'
-import {players} from './players.js'
+import {players} from './players.js?v=routes1'
 import {webgl,webgpu} from './render.js'
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x))
@@ -18,7 +18,7 @@ const empty=new Float32Array(0)
 export async function direct(canvas,notify){
  const {geo,marketCount,boxCount,sealCount,parcelCount,servingCount}=await stage()
  const cast=players(),end=geo.length/11
- let pose=gift.slice(),from=pose,target=pose,start=0,duration=0,shot='gift',actor='dumpling',route='delivery'
+ let pose=gift.slice(),from=pose,target=pose,start=0,duration=0,shot='gift',actor='parksy',route='delivery'
  let age=0,last=0,pack=[0,0],raf=0,active=true,az=0,el=0
  let off=false,paused=still.matches,filmStart
  const ranges=(draw,count)=>{
@@ -83,7 +83,7 @@ export async function direct(canvas,notify){
    x,y+(shot==='gift'?.08*Math.sin(age*1.22):0),z,0,age,night,truck,-9,lid,sides,market,food,
    ...pack.map(t=>t?ease((ms-t)/400):0),shop,0])
   let player=empty
-  if(person>.02){
+  if(person>.02&&actor!=='parksy'){
    const beat=age*5.5,holding=sing===0
    player=cast.frame(actor,{time:age+.35,x:sing?0:shop>.5?1.03:-.27,z:sing?2.72:3.29,turn:a+.1,
     walk:0,stride:0,sing,taste:0,shop:holding?.82:0,jaw:sing*Math.max(0,Math.sin(beat*2)),beat,holding:false})

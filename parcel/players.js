@@ -5,7 +5,7 @@ import {Object3D,Matrix3,Vector3,BoxGeometry,SphereGeometry,CylinderGeometry,Tor
 const ball=new SphereGeometry(1,12,8), small=new SphereGeometry(1,8,6)
 const cube=new BoxGeometry(2,2,2),tube=new CylinderGeometry(1,1,2,10)
 const ring=new TorusGeometry(.78,.18,6,16)
-const coal='342233',gold='ffae2c',cream='fff0c9',red='ce3825',jade='097565',skin='ffbf82'
+const coal='342233',gold='ffae2c',cream='fff0c9',red='ce3825',jade='097565'
 const pi=Math.PI
 function node(parent,x=0,y=0,z=0){
  const o=new Object3D()
@@ -29,21 +29,6 @@ function bun(parent,x,y,z,scale){
  }
  return group
 }
-function keeper(head){
- shape(head,ball,skin,0,0,0,.415,.408,.397)
- shape(head,ball,coal,0,.1,-.065,.438,.416,.417)
- for(const s of [-1,1]){
-  shape(head,small,skin,.405*s,-.01,0,.089,.117,.096)
-  shape(head,small,coal,.345*s,.17,.154,.087,.175,.09)
-  shape(head,small,coal,.146*s,.106,.37,.09,.021,.023).rotation.z=s*-.16
- }
- shape(head,small,skin,0,-.06,.393,.058,.051,.055)
- shape(head,ball,jade,0,.332,-.03,.463,.274,.44)
- shape(head,tube,'0c504c',0,.247,0,.475,.05,.464)
- shape(head,ball,jade,0,.232,.296,.454,.045,.325)
- shape(head,small,gold,0,.422,.393,.091,.091,.035)
- shape(head,small,red,0,.62,-.045,.062,.04,.055)
-}
 function dumpling(head){
  bun(head,0,0,0,1.24)
  for(const s of [-1,1]){
@@ -51,21 +36,20 @@ function dumpling(head){
   shape(head,small,'89431f',.15*s,.09,.43,.068,.015,.018).rotation.z=-s*.18
  }
 }
-export const cast={keeper,dumpling}
+export const cast={dumpling}
 function build(makeHead){
  const root=node(), torso=node(root,0,.82),head=node(torso,0,.67)
- const chef=makeHead===keeper
- const coat=chef?jade:red,hand=chef?skin:cream
+ const coat=red,hand=cream
  shape(torso,ball,coat,0,-.035,0,.334,.399,.24)
  shape(torso,cube,cream,0,-.122,.194,.211,.201,.046)
- shape(torso,small,chef?red:jade,0,-.115,.246,.088,.087,.015)
+ shape(torso,small,jade,0,-.115,.246,.088,.087,.015)
  shape(torso,small,'ffda79',0,-.11,.263,.041,.043,.015)
- shape(torso,tube,chef?red:jade,0,.24,0,.25,.073,.243)
+ shape(torso,tube,jade,0,.24,0,.25,.073,.243)
  shape(torso,small,gold,.11,.195,.211,.095,.053,.073)
  makeHead(head)
  const eyes=[],legs=[],arms=[]
  for(const s of [-1,1]){
-  const front=chef?.368:.438
+  const front=.438
   eyes.push(shape(head,small,coal,s*.15,-.014,front,.04,.065,.026))
   shape(head,small,'fffdfa',s*.15+.01,.008,front+.022,.011)
   shape(head,small,'ef805e',s*.253,-.095,front-.06,.069,.039,.031)
@@ -79,7 +63,7 @@ function build(makeHead){
   arms.push({palm,upper:shape(root,tube,coat,0,0,0,.104,.15,.104),
     lower:shape(root,tube,hand,0,0,0,.074,.15,.074)})
  }
- const mouth=shape(head,ball,'531d23',0,-.16,chef?.369:.42,.093,.045,.032)
+ const mouth=shape(head,ball,'531d23',0,-.16,.42,.093,.045,.032)
  const bite=bun(arms[0].palm,.024,.118,.005,.287)
  const bag=node(arms[1].palm,0,-.4,.03)
  shape(bag,cube,'dc8c37',0,-.033,0,.245,.24,.15)

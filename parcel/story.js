@@ -1,19 +1,22 @@
-import {mountShop,settlement} from './shop.js?v=2'
-import {presenter} from './host.js?v=park1'
+import {navigation,currentArea} from '../ui/navigation.js'
+import {mountShop} from './shop.js?v=routes1'
+import {presenter} from './host.js?v=routes1'
 import {paintSky} from './sky.js'
 import {orders,packCounts} from './packing.js'
 
 const $=id=>document.getElementById(id)
 const order=orders[1], total=packCounts[1]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const invite=/^#open\/(delivery|popup)\/(dumpling|keeper)$/.exec(location.hash)
-let route=invite?.[1]||'delivery', actor=invite?.[2]||'dumpling', state='gift',filled=0
+// Old keeper invitations now open the original Parksy actor.
+const invite=/^#open\/(delivery|popup)\/(parksy|dumpling|keeper)$/.exec(location.hash)
+let route=invite?.[1]||'delivery', actor=invite?.[2]==='dumpling'?'dumpling':'parksy', state='gift',filled=0
 let staticFilm=false,playing=false,automatic=false,autoTimer,muted=true,sound,paused=reduced.matches
 let camera,still=false,clock=0,elapsed=0,animation=0,shot='',lastBeat=-1
 const sky=$('dusk'),world=$('world'),body=document.body
 const host=presenter()
 const shop=mountShop(overlay,()=>{automatic=false;busy=false;clearTimeout(advance);clearTimeout(arrival);go('choose')})
-const character=()=>actor==='keeper'?'시장 사장님':'만두 대장'
+navigation(shop,overlay)
+const character=()=>actor==='parksy'?'박씨':'만두 대장'
 const channel=()=>route==='delivery'?'새벽배송':'백화점 팝업'
 const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>'
 const btn=(doIt,title,style='primary')=>'<button class="'+style+'" data-do="'+doIt+'">'+title+'</button>'
@@ -44,7 +47,7 @@ $('soundBtn').onclick=()=>{
  sound??=new AudioContext()
  muted=!muted
  if(!muted){sound.resume();chime()}
- host.show(state,route,muted?null:sound,true)
+ if(!playing)host.show(state,route,muted?null:sound,true)
  $('soundBtn').setAttribute('aria-pressed',String(!muted))
  $('soundBtn').innerHTML=icon(muted?'muted':'sound')
 }
@@ -72,7 +75,7 @@ function overlay(){
  else schedule()
 }
 document.addEventListener('visibilitychange',overlay)
-for(const [trigger,name,close] of [['menu','sitemap','close'],['give','invite','dismiss']]){
+for(const [trigger,name,close] of [['give','invite','dismiss']]){
  const dialog=$(name)
  if($(trigger))$(trigger).onclick=()=>{dialog.showModal();overlay()}
  $(close).onclick=()=>dialog.close()
@@ -98,13 +101,16 @@ function show(title,headline,desc,actions,links,view){
 function schedule(){
  clearTimeout(autoTimer)
  if(!automatic||playing||document.hidden||document.querySelector('dialog[open]'))return
- const cmd={town:'cook',kitchen:'fill',choose:'delivery',cast:'dumpling'}[state]
+ const cmd={town:'cook',kitchen:'fill',choose:'delivery',cast:'parksy'}[state]
  if(cmd)autoTimer=setTimeout(()=>act(cmd,true),state==='town'?4700:state==='kitchen'?(filled?1500:3200):4300)
 }
 function go(page){
  clearTimeout(arrival)
  cancelAnimationFrame(animation);clearTimeout(autoTimer);say('')
  state=page;playing=page==='film'
+ currentArea(['choose','cast','film','end'].includes(page)?'studio':'game')
+ if(page==='cast')host.prime()
+ host.feature(playing&&actor==='parksy')
  const sent=invite&&state==='gift'&&!history.state?.reset
  switch(page){
   case 'gift':
@@ -125,14 +131,14 @@ function go(page){
     btn('fill',next(filled?'나머지 여섯 개 담기':'여섯 개 담기')),link('../company.html#b2','생산과 품질관리'),filled?null:'kitchen')
    break
   case 'choose':
-   show('03　·　판매 채널','이 만두를<br><em>어디로</em> 보낼까요?',
+   show(directEntry==='studio'?'광고 스튜디오　·　판매 채널':'03　·　판매 채널','이 만두를<br><em>어디로</em> 보낼까요?',
     '집으로 보낼 때는 보냉과 도착 시간을, 매장에서 팔 때는 진열과 시식 동선을 먼저 정합니다.',
     btn('delivery','새벽배송')+btn('popup','백화점 팝업','secondary'),link('../company.html#channel','판매 채널 네 곳 보기'),'town')
    break
   case 'cast':
    show('04　·　'+channel()+' 광고','우리 가게의<br><em>주인공을 골라요.</em>',
     '선택한 배우와 판매 방식으로 7.5초짜리 세로 광고를 연출합니다. 가상의 장터에서만 재생돼요.',
-    btn('dumpling','만두 대장')+btn('keeper','시장 사장님','secondary'),more('choose','판매처 바꾸기'),route==='delivery'?'delivery':'popup')
+    btn('parksy','디지털 배우 박씨')+btn('dumpling','만두 대장','secondary'),more('choose','판매처 바꾸기'),route==='delivery'?'delivery':'popup')
    break
   case 'film':
    show('04　·　'+channel(),'지금 상영 중<br><em> '+character()+'</em>',
@@ -148,11 +154,11 @@ function go(page){
    show('05　·　이야기 완성',route==='delivery'?'새벽 첫 상자,<br><em>문 앞에 도착.</em>':'첫 손님을 맞는<br><em>오늘의 매대.</em>',
     '손만두 12개 · 6개들이 2봉 · '+channel()+'<br>'+character()+'의 공연을 초대장에 담았습니다.',
     btn('pack','두 봉 담기')+btn('give',icon('present')+'초대장 만들기','secondary'),
-    more('film','다시 보기')+more('choose','다른 결말')+link('../company.html?topic='+(route==='popup'?'sales':'shop')+'#contact',route==='popup'?'행사 문의':'입점 문의')+(route==='popup'?'':link(settlement(total),'정산 실습')),route==='popup'?'popup':'door')
+    more('film','다시 보기')+more('choose','다른 결말')+link('../company.html#mission','출고 게임')+link('../company.html?topic='+(route==='popup'?'sales':'shop')+'#contact',route==='popup'?'행사 문의':'입점 문의'),route==='popup'?'popup':'door')
    break
  }
  if(page!=='film'&&staticFilm){staticFilm=false;paused=true;motion()}
- host.show(state,route,muted?null:sound)
+ if(!playing||actor!=='parksy')host.show(state,route,muted?null:sound)
  if(page!=='gift'&&!automatic) $('headline').focus({preventScroll:true})
  if(page!=='film'&&window.scrollY>20)window.scrollTo(0,0)
  schedule()
@@ -191,7 +197,7 @@ function act(cmd,tour=false){
  if(cmd==='reset'){
   clearTimeout(advance);clearTimeout(arrival);busy=false
   history.replaceState({reset:true},'',location.pathname)
-  route='delivery';actor='dumpling';go('gift');return
+  route='delivery';actor='parksy';go('gift');return
  }
  if(busy)return
  note(10)
@@ -214,7 +220,7 @@ function act(cmd,tour=false){
    advance=setTimeout(()=>proceed(()=>{busy=false;go('choose')}),900)
   }else go('kitchen')
  }else if(cmd==='popup'||cmd==='delivery'){route=cmd;go('cast')}
- else if(cmd==='keeper'||cmd==='dumpling'){actor=cmd;go('film')}
+ else if(cmd==='parksy'||cmd==='dumpling'){actor=cmd;go('film')}
  else if(cmd==='skip')go('end')
  else if(cmd==='give')give()
  else if(['film','choose','cast'].includes(cmd))go(cmd)
@@ -258,7 +264,7 @@ if(directEntry==='studio'&&!invite)go('choose')
 else go('gift')
 shop.fromLink()
 paintSky(sky)
-import('./director.js').then(m=>m.direct(world,receive)).then(d=>{
+import('./director.js?v=routes1').then(m=>m.direct(world,receive)).then(d=>{
  camera=d;motion()
  camera.scene(shot,{route,actor,instant:shot!=='town'})
  for(let i=0;i<filled;i++)camera.fill(i)

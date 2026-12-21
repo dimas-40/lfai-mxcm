@@ -1,10 +1,10 @@
-import {localStage,texts,clip,connect} from './showroom.js?v=park1'
+import {localStage,texts,clip,connect} from './showroom.js?v=routes1'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
 export function presenter(){
  const node=$('guest'),sub=$('subtitle'),btn=$('mc')
  let frame,host,serial=0,cue='',ctx,source,raf,timer,paused=false,blocked=false,invited=false
- let moves=Promise.resolve(),at='gift'
+ let moves=Promise.resolve(),at='gift',featured=false
  function offscreen(off){
   if(!host)return
   host.__suspendActor=off
@@ -16,7 +16,8 @@ export function presenter(){
   ready(w,f){
    host=w;frame=f
    offscreen(true)
-   if(!blocked&&cue&&!source&&!paused)play()
+   if(featured)perform()
+   else if(!blocked&&cue&&!source&&!paused)play()
    else if(source)enter(serial)
   }
  })
@@ -112,6 +113,27 @@ export function presenter(){
   }
   audio.start();track()
  }
+ // Keep a single showroom iframe alive across the transition into the ad.
+ function perform(){
+  const ticket=serial
+  if(!host||paused||blocked)return
+  offscreen(false)
+  frame.style.transform='none'
+  host.__api.yaw(0)
+  move('salsa1',ticket).then(()=>{
+   if(featured&&ticket===serial&&node.dataset.move==='salsa1')node.classList.add('on')
+  })
+ }
+ function feature(value){
+  if(value===featured)return
+  featured=value
+  clear();cue=''
+  node.classList.toggle('featured',value)
+  if(value){
+   if(!navigator.connection?.saveData&&!paused)load()
+   perform()
+  }
+ }
  function show(name,route,context,force=false){
   const id=name==='end'?route:name==='film'?'':name
   if(!force&&id===cue&&ctx===context)return
@@ -125,12 +147,14 @@ export function presenter(){
   else clear()
  }
  return {
-  show,
+  show,feature,
+  prime(){if(!paused&&!navigator.connection?.saveData&&!['retry','offline'].includes(node.dataset.state))load()},
   close(){clear();cue='';btn.textContent=at==='end'?'앙코르 댄스':'배우 부르기'},
   active:()=>!!source||node.classList.contains('on')||!sub.hidden,
-  pause(value){paused=value;if(paused){clear();btn.textContent='음성 안내'}},
+  pause(value){paused=value;if(featured){if(paused)offscreen(true);else perform();return}if(paused){clear();btn.textContent='음성 안내'}},
   suspend(value){
    blocked=value
+   if(featured){if(blocked)offscreen(true);else perform();return}
    if(value){clear();btn.textContent=at==='end'?'앙코르 댄스':'배우 부르기'}
   }
  }

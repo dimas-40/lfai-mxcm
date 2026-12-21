@@ -42,7 +42,7 @@ export function connect(node,{ready,canRetry,offline}){
   frame=document.createElement('iframe')
   frame.title='쇼룸 디지털 배우'
   frame.tabIndex=-1
-  frame.src=root+'?set=clear&embed=actor&suit=001&v=54'
+  frame.src=root+'?set=clear&embed=actor&v=55'
   node.append(frame)
   const until=Date.now()+95000
   let watching,failed=false
@@ -73,17 +73,21 @@ export function connect(node,{ready,canRetry,offline}){
     }
     return
    }
-   if(status!=='ready'||!w.__acting?.ready||w.__suit?.kit!=='001')return
+   if(status!=='ready'||!w.__acting?.ready||!w.__suit)return
    // Only the original Parksy showroom can replace the Parksy poster.
    // Never inherit a selected guide mask, a query-string avatar or a saved skin.
    const page=new URL(w.location.href),cfg=page.searchParams
    if(page.pathname!==root+'showroom/index.html'||cfg.get('layers')!==layers||
-      cfg.get('glb')!=='_draft/std_mouth.glb'||cfg.get('glasses')!=='2'||cfg.has('mask')){
+      cfg.get('glb')!=='_draft/std_mouth.glb'||cfg.get('glasses')!=='2'||cfg.has('mask')||
+      cfg.get('hair')!=='wave_v27'||cfg.get('bodyv')!=='cut12'||cfg.get('body')!=='1'||
+      w.__suit.kit!=='001'||w.__suit.outfit!=='CUT-12R'||w.__suit.model!=='HEAD03'){
     failed=true
     return
    }
    clearInterval(waiting)
    node.dataset.face='parksy_face_v1'
+   node.dataset.body=w.__suit.outfit
+   node.dataset.kit=w.__suit.kit
    // Match the child colour scheme so Chrome composites the transparent canvas.
    for(const element of [w.document.documentElement,w.document.body]){
     element.style.background='transparent'

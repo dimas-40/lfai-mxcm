@@ -1,11 +1,12 @@
-import {mountShop,article} from '../parcel/shop.js?v=2'
-import {actorStage} from './actor.js?v=park1'
+import {navigation} from '../ui/navigation.js'
+import {mountShop,article} from '../parcel/shop.js?v=routes1'
+import {actorStage} from './actor.js?v=routes1'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)
 const icon=k=>'<svg aria-hidden="true"><use href="#i-'+k+'"/></svg>'
 const won=n=>n.toLocaleString('ko-KR')
-const shelf=$('products'),stage=$('stage'),drawer=$('directory')
+const shelf=$('products'),stage=$('stage')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let running=!reduced.matches,onScreen=true,toastTimer,light,host
 function toast(msg){
@@ -41,7 +42,7 @@ function fit(value){
  b.innerHTML=icon(value?'back':'full')
  b.title=value?'원래 크기로':'무대 크게 보기'
  b.setAttribute('aria-label',b.title)
- for(const n of document.querySelectorAll('.mast,footer,.market,.spaces'))n.inert=value
+ for(const n of document.querySelectorAll('.mx-top,footer,.market'))n.inert=value
  b.focus({preventScroll:true})
 }
 $('expandScene').onclick=()=>fit(!stage.classList.contains('big'))
@@ -64,9 +65,7 @@ function refresh(qty,count,total){
 }
 const shop=mountShop(sync,()=>location.assign('parcel/?start=studio'),refresh)
 $('basket').onclick=$('toBag').onclick=shop.cart
-for(const b of document.querySelectorAll('[data-catalog]')){
- b.onclick=()=>{if(drawer.open)drawer.close();shop.open()}
-}
+navigation(shop,sync)
 shelf.onclick=e=>{
  const btn=e.target.closest('button')
  if(!btn)return
@@ -85,16 +84,10 @@ shelf.onclick=e=>{
   move.finished.finally(()=>flight.remove())
  }
 }
-$('all').onclick=$('menuBtn').onclick=()=>{drawer.showModal();sync()}
-$('dismiss').onclick=()=>drawer.close()
-drawer.onclose=sync
-for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{
- const r=dialog.getBoundingClientRect()
- if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
-})
 shop.fromLink()
 host=actorStage({toast,unpause:()=>{if(!running)motion(true)},effects:v=>light?.concert(v)})
 motion(running)
+if(new URLSearchParams(location.search).get("view")==="actor")fit(true)
 illuminate($('night'),mode=>{
  $('engine').textContent=mode
  $('engine').classList.toggle('gpu',mode==='WebGPU')

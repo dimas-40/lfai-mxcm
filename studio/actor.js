@@ -1,4 +1,4 @@
-import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=park1'
+import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=routes1'
 
 const $=id=>document.getElementById(id)
 const stageURL='/lfai-webgl/stage/showroom/performance/'
@@ -74,6 +74,7 @@ export function actorStage({toast,unpause,effects}){
   talk.setAttribute('aria-pressed',String(speaking))
   talk.querySelector('span').textContent=speaking?'안내 정지':'안내 듣기'
   talk.querySelector('use').setAttribute('href',speaking?'#i-stop':'#i-talk')
+  $('stage').classList.toggle('speaking',speaking)
   effects(playing)
   direct(turn)
  }

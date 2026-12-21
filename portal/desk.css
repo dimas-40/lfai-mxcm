@@ -170,3 +170,18 @@ li{margin-bottom:10px}
  .engine p{max-width:97%}
  .map.engine{background:linear-gradient(#132b24d9,#132b24d9),url(../assets/bojagi.webp) 70% center/cover}
 }
+/* Keep the operations workspace visually separate from the public shop. */
+:root{--ink:#22262d;--green:#253242;--sub:#565f6b;--rule:#e1e5eb;background:#f4f5f8}
+aside{background:#10141b;color:#faf9f6}
+aside .caption{color:#ffb078}
+nav button{border-radius:8px}
+nav button[aria-current]{background:#ffe0c7;color:#2c1b0f;box-shadow:inset 3px 0 #ff9347;font-weight:750}
+aside .asideFoot{color:#dadde5}
+main .banner{color:#55402b;border-radius:9px;background:#fff0df}
+main .box{border-radius:12px}
+main header{background:#fff}
+@media(max-width:960px){
+ aside nav button[aria-current]{box-shadow:inset 0 -3px #ff9347}
+ aside nav button{padding-inline:4px}
+ aside{position:relative}
+}

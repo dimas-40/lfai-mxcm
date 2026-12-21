@@ -1,0 +1,57 @@
+:root{--paper:#faf8f4;--ink:#212328;--warm:#a64013;--green:#23312e;--muted:#5d5e62}
+body{background:var(--paper)}
+#subjects{background:#15171c;color:#dedfe3;padding:0 4.5%;display:flex;align-items:center;justify-content:center;font:600 14px/1.5 system-ui,sans-serif}
+#chapterLinks{width:min(100%,1520px);display:flex;justify-content:space-between;align-items:center}
+#chapterLinks a{padding:17px 0;border-bottom:2px solid transparent}
+#chapterLinks a[aria-current],#chapterLinks a:hover{color:#ffb37a;border-color:currentColor}
+#chapterPick,#prevChapter,#nextChapter{display:none}
+#main{min-height:calc(100svh - 237px)}
+#main .section{padding-block:clamp(40px,5vw,95px)}
+#main .section>.company-data,#main .section>.business-steps{margin-top:0}
+#main .section>.business-steps{padding-top:1px}
+.business-steps article:target{border-color:#c66537}
+#main .company-data h3,#main .business-steps h3{line-height:1.32}
+#main .section>.identity{margin:0}
+#main #intro .wrap.section{min-height:54vh}
+#main h1,#main h2,#main h3,.dishTitle h3{font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",system-ui,sans-serif}
+#main .eyebrow{letter-spacing:-.012em}
+#main #business h1{line-height:1.12}
+#main .hero .intro{padding-top:0}
+#main .paths .buy{background:#ffab67;color:#1f1511;border-radius:9px;font-weight:700;padding:11px 20px}
+#dishInfo .buy{background:#252932;color:#fff;padding:14px 20px;border-radius:10px;margin:10px 4px 0 0}
+#main #b1,#main #b2,#main #b3{scroll-margin-top:15px}
+body:has(.hero.wide) #subjects{display:none}
+#sourceMenu{border-bottom:1px solid #ffffff20}
+#sourceMenu>summary{padding-block:20px;cursor:pointer;font-size:14px}
+#sourceMenu .site-switch{padding:8px 0}
+footer .bottom{padding:20px 0;margin-top:0;flex-wrap:wrap;gap:12px}
+footer .policies{padding-bottom:5px}
+#directory nav a:before,.mx-top nav a:before{display:none}
+#directory nav{gap:20px}
+#main #offer{white-space:normal}
+@media(max-width:920px){
+ #subjects{justify-content:space-between;height:52px}
+ #chapterLinks{display:none}
+ #chapterPick,#prevChapter,#nextChapter{display:block;background:#15171c;color:#fff;border:0;min-height:42px;font-size:15px}
+ #chapterPick{color:#ffbc87;min-width:130px;text-align:center;font-weight:700}
+ #prevChapter,#nextChapter{width:42px;font:400 24px/42px system-ui;text-align:center}
+ #main .section{padding-block:32px}
+ #main .wrap{width:90%}
+ #main .company-story h2{font-size:clamp(30px,8vw,44px)}
+ #main .tasting{padding-top:34px}
+ #main .company-data{gap:28px}
+ footer .bottom{font-size:12px}
+}
+#mission{margin:16px auto 22px;background:#fffdf9;color:#191e25;border:1px solid #e5ddd1;border-radius:15px;padding:clamp(17px,2.4vw,30px);position:relative}
+#taskOptions,.taskHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.taskHead strong{margin-right:auto;color:#963908;font-size:14px}
+.taskHead button{min-height:42px;font-size:14px}
+#taskClose{width:38px;font-size:23px}
+#mission #taskTitle{font-size:clamp(20px,2.3vw,31px);letter-spacing:-.045em;line-height:1.38;margin:10px 0 20px;outline:none}
+#taskOptions button{background:#192a31;color:white;min-height:46px;border-radius:9px;padding:10px 19px;font-size:15px}
+#taskOptions button:hover{background:#80411d}
+#taskHint:not(:empty){color:#973809;margin-top:14px;line-height:1.65}
+#business:has(#mission:not([hidden])) #explanation{display:none}
+#business.wide #mission{display:none}
+#business:not(.wide){padding-bottom:32px}
+@media(max-width:570px){#taskOptions button{flex:auto;padding:10px 13px}}

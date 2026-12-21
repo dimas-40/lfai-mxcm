@@ -1,9 +1,25 @@
 import {setup} from './simulator.js'
 let releasePractice
-import {demo, layout, logo, esc, label, channel, status, money, packing} from './views.js'
+import {demo, layout, logo, esc, label, channel, status, money, packing} from './views.js?v=routes1'
 
 const $=id=>document.getElementById(id),app=$('app'),panel=$('panel')
-let s,page=location.hash==='#order'?7:location.hash==='#automation'?6:0,sandbox,timer,refreshTimer
+const paths=['overview','products','stock','shipping','settlement','activity','automation','order']
+const routePage=()=>Math.max(0,paths.indexOf(location.hash.slice(1)))
+function gotoPage(next){
+ if(next===page)return
+ history.pushState(null,'','#'+paths[next])
+ routeChanged()
+}
+function routeChanged(){
+ if(panel.open)panel.close()
+ page=routePage()
+ if(!s)return
+ paint()
+ scrollTo(0,0)
+ app.querySelector('nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+addEventListener('hashchange',routeChanged)
+let s,page=routePage(),sandbox,timer,refreshTimer
 const formData=f=>Object.fromEntries(new FormData(f))
 function notice(text){
  const el=$('notice')
@@ -31,7 +47,7 @@ async function api(resource,payload){
  return data
 }
 function login(){
- releasePractice?.();s=null;page=location.hash==='#order'?7:location.hash==='#automation'?6:0
+ releasePractice?.();s=null;page=routePage()
  clearTimeout(refreshTimer)
  if(panel.open)panel.close()
  app.innerHTML=`<div class="login"><div>${logo}<h1>직원 로그인</h1><p>설치 서버에 등록된 계정으로 접속하세요.</p>
@@ -81,8 +97,7 @@ app.addEventListener('click',async e=>{
  if(!b||!s)return
  try{
   if(b.hasAttribute('data-page')){
-    page=Number(b.dataset.page);history.replaceState(null,'',page===7?'#order':page===6?'#automation':location.pathname);paint();scrollTo(0,0)
-    app.querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'})
+    gotoPage(Number(b.dataset.page))
   }
   if(b.dataset.op)edit(b.dataset.op,Number(b.dataset.id))
   if(b.id==='sync'){await load();notice(demo?'체험 기록을 다시 표시했습니다.':'최신 기록을 불러왔습니다.')}
@@ -181,6 +196,7 @@ function edit(op,id){
    panel.close()
    if(op==='submit')page=1
    if(op==='order')page=3
+   if(page!==routePage())history.replaceState(null,'','#'+paths[page])
    try{await load();notice(result.ref+' · '+label[op]+' 완료')}
    catch{notice('처리되었습니다. 최신 목록을 불러오려면 새로고침하세요.')}
  }

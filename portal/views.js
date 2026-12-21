@@ -22,7 +22,7 @@ const sum=(rows,key)=>rows.reduce((n,r)=>n+key(r),0)
 const net=o=>o.gross-o.fee
 const empty=(text='아직 등록된 항목이 없습니다.')=>`<p class="empty">${text}</p>`
 const btn=(action,row,alt='')=>`<button class="small ${['hold','cancel'].includes(action)?'neutral':''}" data-op="${action}" data-id="${row?.id||0}">${alt||label[action]}</button>`
-const related=(page,text)=>`<a class="more" href="../#graph${page?'/'+paths[page]:''}" target="_blank" rel="noopener">${icon(12)}${text} ↗</a>`
+const related=(page,text)=>`<a class="more" href="../company.html#graph${page?'/'+paths[page]:''}" target="_blank" rel="noopener">${icon(12)}${text} ↗</a>`
 export function layout(s,page){
  const {products,orders,lots,log,me,today}=s
  const allowed=op=>s.allowed.includes(op)
@@ -40,10 +40,10 @@ export function layout(s,page){
  const autoCount=(s.auto||preview(s)).inbox.length
  const top=`<aside>${logo}<span class="caption">MXCM　 /　 업무 포털</span>
    <nav aria-label="업무 메뉴">${titles.map((t,i)=>nav(i,icon([9,0,4,6,10,8,12,5][i])+t+(i===6?`<i class="counter">${autoCount}</i>`:''))).join('')}</nav>
-   <div class="asideFoot">${related(0,'상품 온톨로지')}<a href="../">공개 웹사이트 ↗</a></div></aside>
+   <div class="asideFoot">${related(0,'상품 온톨로지')}<a href="../">장터 홈 ↗</a></div></aside>
    <main><header><div><span class="dot"></span>${demo?'체험 모드':'업무 서버'}<time>${today.replaceAll('-','. ')}</time></div>
    <div>${esc(me.username)} · ${roles[me.role]}<button id="exit">${demo?'직원 접속 안내':'로그아웃'}</button></div></header>
-   <div class="body">${demo?'<div class="banner">가상 자료로 체험 중입니다. 실제 정보는 입력하지 마세요. 새로고침하면 초기화됩니다.</div>':''}
+   <div class="body">${demo?'<div class="banner">가상 자료만 사용하세요. 새로고침하면 실습이 초기화됩니다.</div>':''}
    <div class="title"><h1>${page===7?'주문 시뮬레이션':titles[page]}</h1><div class="tools"><button class="plain" id="help">이용 안내</button>
    <button class="plain" id="sync" aria-label="최근 기록 불러오기" title="최근 기록 불러오기">${icon(11)}</button>${page===6&&!demo&&me.role==='admin'?'<button id="scan">지금 점검</button>':page===4?'<button id="csv">CSV 저장</button>':page===5&&me.role==='admin'&&!demo?'<button id="verify">원장 검증</button>':page<2&&allowed('submit')?btn('submit',null,'＋ 제안 등록'):''}</div></div>`
  const wrap=(title,aside,html,cl='')=>`<section class="box ${cl}"><div class="cap"><h2>${title}</h2>${aside}</div>${html}</section>`

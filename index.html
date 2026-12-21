@@ -17,7 +17,7 @@
 <script>
 // Preserve old bookmarks, selection parameters and graph drill-downs.
 function routeBookmark(){
- if(/^#(?:business|serving|menu|symbol|channel|market|film|contact|b[123]|org|profile|intro|project|graph|ledger|dishes|proposal|faq)(?:\/|$)/.test(location.hash))
+ if(/^#(?:business|mission|serving|menu|symbol|channel|market|film|contact|b[123]|org|profile|intro|project|graph|ledger|dishes|proposal|faq)(?:\/|$)/.test(location.hash))
   location.replace('company.html'+location.search+location.hash)
 }
 routeBookmark()
@@ -27,8 +27,9 @@ addEventListener('hashchange',routeBookmark)
 <link rel="preload" href="studio/parksy.webp" as="image">
 <link rel="stylesheet" href="ui/type.css">
 <link rel="stylesheet" href="parcel/shop.css">
-<link rel="stylesheet" href="studio/home.css">
-<script type="module" src="studio/home.js?v=park1"></script>
+<link rel="stylesheet" href="studio/home.css?v=routes1">
+<script type="module" src="studio/home.js?v=routes1"></script>
+<link rel="stylesheet" href="ui/navigation.css">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -51,23 +52,7 @@ addEventListener('hashchange',routeBookmark)
  <symbol viewBox="0 0 24 24" id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
  <symbol viewBox="0 0 24 24" id="i-close"><path d="m5 5 14 14M5 19 19 5"/></symbol>
 </svg>
-<header class="mast">
- <div class="shell">
-  <a href="./" class="logo" aria-label="맥스커머스 홈"><img src="assets/mxcm/mark-3d-small.webp" width="46" height="46" alt=""><span>맥스커머스<small lang="en">MAXCOMMERCE</small></span></a>
-  <nav aria-label="주 메뉴">
-   <a href="./" aria-current="page">홈</a>
-   <a href="parcel/">장터 게임</a>
-   <button data-catalog>장보기</button>
-   <a href="parcel/?start=studio">광고 스튜디오</a>
-   <a href="company.html#intro">회사 소개</a>
-  </nav>
-  <div class="access">
-   <a class="partner" href="company.html#contact">입점·제휴 <svg><use href="#i-out"/></svg></a>
-   <button id="basket" aria-label="장바구니" aria-haspopup="dialog"><svg><use href="#i-bag"/></svg><b id="count" hidden>0</b></button>
-   <button id="menuBtn" aria-label="전체 메뉴" aria-haspopup="dialog"><svg><use href="#i-menu"/></svg></button>
-  </div>
- </div>
-</header>
+<header class="mx-top" data-area="home"><a href="./">맥스커머스</a></header>
 <main id="main" class="shell">
  <div class="front">
   <section class="studio" id="stage" aria-label="디지털 배우 야시장 무대">
@@ -79,9 +64,9 @@ addEventListener('hashchange',routeBookmark)
     <button type="button" id="actorHit" aria-label="박씨와 인사하기, 좌우로 끌어 방향 조절" title="눌러서 인사하기"></button>
    </div>
    <div class="copy">
-    <div class="showName"><svg><use href="#i-wave"/></svg>디지털 배우 박씨<span></span>야시장 무대</div>
+    <div class="showName"><svg><use href="#i-wave"/></svg>디지털 배우 박씨</div>
     <h1>시장의 맛을,<br><em>문 앞까지.</em></h1>
-    <p>전통시장의 한 끼가 우리 집에 오기까지</p>
+    <p>손만두가 우리 집에 오기까지</p>
     <div class="cta">
      <a class="launch" href="parcel/"><svg><use href="#i-play"/></svg>장터 게임 시작</a>
      <button id="listen" aria-pressed="false"><svg><use href="#i-talk"/></svg><span>안내 듣기</span></button>
@@ -97,43 +82,18 @@ addEventListener('hashchange',routeBookmark)
    </div>
   </section>
   <section class="market" aria-labelledby="marketTitle">
-   <div class="sectionHead"><h2 id="marketTitle"><svg><use href="#i-store"/></svg>오늘의 장터</h2><button data-catalog>전체 보기 <svg><use href="#i-right"/></svg></button></div>
+   <div class="sectionHead"><h2 id="marketTitle"><svg><use href="#i-store"/></svg>오늘의 메뉴</h2><button data-catalog>전체 보기 <svg><use href="#i-right"/></svg></button></div>
    <div id="products"></div>
    <button id="toBag"><svg><use href="#i-bag"/></svg><span>장바구니 보기</span><svg><use href="#i-arrow"/></svg></button>
   </section>
  </div>
- <section class="spaces" aria-label="체험 공간">
-  <div class="sectionHead"><h2>빠른 이동</h2><button id="all"><svg><use href="#i-grid"/></svg>전체 메뉴</button></div>
-  <div class="tilesRow">
-   <a class="tile tour" href="company.html#business"><div><h3>3D 시장 투어</h3><p>시장의 다섯 단계</p></div><svg><use href="#i-arrow"/></svg><i></i></a>
-   <a class="tile movie" href="parcel/?start=studio"><div><h3>광고 스튜디오</h3><p>나만의 숏폼 연출</p></div><svg><use href="#i-arrow"/></svg><i></i></a>
-   <a class="tile gift" href="parcel/"><div><h3>상자 속 장터</h3><p>손만두 포장 게임</p></div><svg><use href="#i-arrow"/></svg><i></i></a>
-   <a class="tile portal" href="portal/"><div><h3>업무 포털</h3><p>주문부터 정산까지</p></div><svg><use href="#i-arrow"/></svg><i></i></a>
-  </div>
- </section>
  <noscript>무대와 장바구니에는 자바스크립트가 필요합니다. <a href="company.html">회사 안내</a></noscript>
 </main>
 <footer class="shell">
  <span>© 2026 MAXCOMMERCE</span>
- <a href="company.html#symbol">브랜드·CI</a><a href="company.html#film">브랜드 필름</a><a href="company.html#graph">상품 관계도</a><a href="company.html#contact">입점·제휴 문의</a>
+ <a href="company.html#business">3D 시장 투어</a><a href="company.html#serving">3D 메뉴</a><a href="company.html#film">브랜드 필름</a><a href="company.html#contact">입점·제휴</a>
  <span id="engine" aria-live="polite">무대 준비 중</span>
 </footer>
 <p id="toast" role="status" hidden></p>
-<dialog id="shop" aria-labelledby="shopTitle">
- <div class="bar"><h2 id="shopTitle" tabindex="-1">시장 장보기</h2><button id="shopClose" aria-label="장보기 닫기"><svg><use href="#i-close"/></svg></button></div>
- <p class="demoLabel">체험 매장 · 예시 가격이며 결제나 실제 출고는 없습니다.</p>
- <div id="aisle"></div><p id="shopStatus" role="status"></p>
-</dialog>
-<dialog id="directory" aria-labelledby="directoryTitle">
- <div class="bar"><h2 id="directoryTitle">전체 메뉴</h2><button id="dismiss" autofocus aria-label="메뉴 닫기"><svg><use href="#i-close"/></svg></button></div>
- <div class="navGrid">
-  <section><h3>디지털 장터</h3><a href="parcel/">장터 게임</a><button data-catalog>장보기</button><a href="parcel/?start=studio">광고 스튜디오</a><a href="company.html#business">3D 시장 투어</a><a href="company.html#serving">3D 메뉴</a></section>
-  <section><h3>회사 소개</h3><a href="company.html#intro">맥스커머스</a><a href="company.html#symbol">브랜드·CI</a><a href="company.html#profile">기업 개요</a><a href="company.html#org">실행 체계</a><a href="company.html#film">브랜드 필름</a></section>
-  <section><h3>사업</h3><a href="company.html#b1">시장 소싱·상품 발굴</a><a href="company.html#b2">상품 기획·생산</a><a href="company.html#b3">판매·라스트마일</a><a href="company.html#channel">판매 채널</a><a href="company.html#market">전통시장 활성화</a></section>
-  <section><h3>업무 실습</h3><a href="portal/">업무 포털</a><a href="portal/#order">주문·정산</a><a href="portal/#automation">업무 자동화</a><a href="company.html#graph">상품 관계도</a></section>
-  <section><h3>문의</h3><a href="company.html#contact">입점·제휴 문의</a><a href="company.html?topic=project#contact">지자체·상인회</a><a href="company.html?topic=ir#contact">투자·채용</a><a href="https://mxcm.co.kr/">공식 홈페이지 ↗</a></section>
- </div>
- <p>장터는 가상 상품과 예시 가격으로 진행합니다. 실제 결제나 배송은 없습니다. 무대에는 3D 배우와 합성 음성을 사용합니다.</p>
-</dialog>
 </body>
 </html>
