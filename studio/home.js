@@ -1,11 +1,11 @@
-import {createDirector} from './director.js?v=air41'
-import {broadcast} from './broadcast.js?v=air41'
+import {createDirector} from './director.js?v=mx52'
+import {broadcast} from './broadcast.js?v=mx52'
 import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=air41'
-import {district} from './district.js?v=air41'
-import {follow} from './follow.js?v=air41'
+import {district} from './district.js?v=mx52'
+import {follow} from './follow.js?v=mx52'
 import {navigation} from '../ui/navigation.js?v=air41'
-import {mountShop,article} from '../parcel/shop.js?v=air41'
-import {actorStage} from './actor.js?v=air41'
+import {mountShop,article} from '../parcel/shop.js?v=mx52'
+import {actorStage} from './actor.js?v=mx52'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)

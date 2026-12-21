@@ -3,22 +3,24 @@ import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=air41'
 const $=id=>document.getElementById(id)
 const speech={hello:'어서 오세요. 오늘의 장터를 소개합니다.',shop:'마음에 드는 음식을 장바구니에 담아 보세요.',greet:'반갑습니다. 저와 함께 시장 구경을 떠나 볼까요?'}
 const lines={"mandu": "한결만두입니다. 한 봉지에 여섯 개가 들어 있어요.", "rice": "골목분식 쌀떡볶이예요. 한 팩이면 두 분이 드실 수 있어요.", "soup": "온기국밥 소고기국입니다. 한 팩에 한 그릇이에요.", "aisle": "오늘의 메뉴를 골라 보세요. 손으로 돌려 볼 수 있습니다.", "turn": "가까이 보고 싶으시면 상품을 눌러 보세요.", "put": "장바구니에 담았습니다.", "pick": "어디로 가 볼까요? 시장 구경도 하고, 광고도 만들어 보세요.", "tour": "시장을 한 바퀴 돌면서 상품이 만들어지는 과정을 따라가 보세요.", "studio": "제가 출연하는 짧은 광고를 직접 연출해 보세요.", "parcel": "선물 상자를 열고, 손만두를 포장해 보세요.", "seal": "이 로고를 손으로 돌려 보세요."}
-import {broadcastLines} from './lines.js?v=air41'
-import {playMove} from './repertoire.js'
-import {score} from './score.js?v=air41'
+import {broadcastLines} from './lines.js?v=mx52'
+import {lens} from './lens.js?v=mx52'
+import {playMove,emphasis} from './repertoire.js?v=mx52'
+import {score} from './score.js?v=mx52'
 Object.assign(lines,broadcastLines)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export function actorStage({toast,unpause,effects,writer,studio}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
  let host,turn=0,queue=Promise.resolve(),posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
  let sound,source,bus,syncFrame,waiter,finish,stopMusic,beat,action
+ const camera=lens(node)
  const load=connect(node,{
   canRetry:()=>visible&&!paused,
   offline(){actor.classList.remove('ready')},
   ready(w){
-   host=w
+   host=w;camera.attach(w)
    awake()
-   if(paused){w.__api.yaw(0);actor.classList.add('ready')}
+   if(paused){camera.direct(0);actor.classList.add('ready')}
    else if(mode!=='dance')direct(turn)
   }
  })
@@ -39,7 +41,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    if(!posed&&mode==='welcome'&&!travel&&!reduced.matches){
     try{await playMove(host,'m_run')}catch{}
     if(!current())return
-    host.__api.yaw(-1.05);node.dataset.move='m_run'
+    camera.direct(-1.05);node.dataset.move='m_run'
     actor.classList.add('ready')
     const run=node.animate([{transform:'translateX(102%)'},{transform:'translateX(0)'}],{duration:1120,easing:'cubic-bezier(.24,.27,.63,1)'})
     await run.finished.catch(()=>{})
@@ -48,8 +50,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    posed=true
    const name=travel?'m_run':plan?.move||'present'
    const view=plan?.shot==='host'&&!reduced.matches?'upper':'full'
-   if(node.dataset.view!==view){host.__api.bodyView(view);node.dataset.view=view}
-   host.__api.yaw(travel?-.84:plan?.yaw??yaw)
+   camera.direct(travel?-.84:plan?.yaw??yaw,view)
    try{await playMove(host,name)}
    catch{
     if(!current())return
@@ -105,18 +106,22 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   if(id!==turn)return
   caption.textContent=script||'';caption.hidden=!script
   let record
-  if(sound&&bus)try{record=await clip(key,sound,script,lines[key]?new URL('voice/'+key+'.mp3',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null)}catch{}
+  if(sound&&bus)try{record=await clip(key,sound,script?.replace('MC 맥스','엠씨 맥스'),lines[key]?new URL('voice/'+key+'.mp3?v=mcmax',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null)}catch{}
   if(id!==turn)return
   if(record&&sound.state==='running'){
    const audio=source=sound.createBufferSource()
    audio.buffer=record.audio;audio.connect(bus)
    const from=sound.currentTime
-   let attached=false
+   let attached=false,accent=emphasis[key]
    const draw=()=>{
     if(id!==turn)return
     if(host){
      if(!attached){host.__api.actLine(record.line);attached=true}
      host.__lipT=sound.currentTime-from
+     if(accent&&!reduced.matches&&record.audio.duration>3.5&&host.__lipT>=record.audio.duration*accent[0]){
+      action={...action,move:accent[1],yaw:accent[2]};accent=null
+      direct(id)
+     }
     }
     syncFrame=requestAnimationFrame(draw)
    }
@@ -151,33 +156,36 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   const id=start()
   mode='dance'
   studio.dance(show)
-  effects(true)
+  effects(!show.solo)
   const total=show.steps.reduce((n,x)=>n+x.ms,0)
   const until=performance.now()+97000
-  await say(id,'rhythm')
+  if(!show.solo&&!show.scripted){
+   action={move:'wonder'};direct(id);await say(id,'rhythm')
+  }
   while(!host&&id===turn&&localStage&&node.dataset.state!=='offline'&&performance.now()<until)await delay(250)
   if(turn!==id)return
   if(!host){toast('배우 무대를 연결할 수 없습니다. 쇼핑 방송은 음성으로 들을 수 있어요.');reset();return}
   let elapsed=0
-  for(const step of show.steps){
+  for(const [index,step] of show.steps.entries()){
    action=step
    await direct(id)
    if(turn!==id)return
    const startTime=performance.now()
-   stopMusic=score(sound,bus,show.id,step.ms)
+   const music=!show.solo&&(!show.scripted||/^(moonwalk|breakdance|charleston|salsa|ballet)/.test(step.move))
+   stopMusic=music?score(sound,bus,step.move,step.ms):()=>{}
    let last=-1
    function advance(t){
     if(id!==turn)return
     const ms=elapsed+Math.max(0,t-startTime)
-    const section=Math.floor(ms/4000)
+    const section=Math.floor((ms-elapsed)/4000)
     if(last!==section){
-     if(!reduced.matches){
-      studio.shot(['wide','side','wide','floor'][section%4])
-      host.__api.yaw((step.yaw||0)+[0,.31,.1,-.21][section%4])
+     if(!reduced.matches&&!show.solo){
+      studio.shot(section===0&&step.cut?step.cut:['wide','side','wide','floor'][section%4])
+      camera.direct((step.yaw||0)+[0,.31,.1,-.21][section%4])
      }
      last=section
     }
-    studio.progress(ms,total)
+    studio.progress(ms,total,show.scripted?(index+1)+' / '+show.steps.length:null)
     beat=requestAnimationFrame(advance)
    }
    advance(startTime)
@@ -185,6 +193,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    if(turn!==id)return
    cancelAnimationFrame(beat);stopMusic();stopMusic=null;elapsed+=step.ms
   }
+  if(show.solo||show.scripted){reset();return}
   studio.progress(total,total)
   action={move:'bow'};direct(id)
   await say(id,'encore')
@@ -193,15 +202,13 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  studio.controls({perform,read,end:reset})
  talk.onclick=()=>mode==='sale'?reset():read()
  dance.onclick=()=>mode==='dance'?reset():perform(studio.current())
- $('actorHit').onkeydown=e=>{
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();yaw+=e.key==='ArrowRight'?.25:-.25;host?.__api.yaw(yaw)}
- }
  function activate(){
   if(!visible||paused)return
   if(host)direct(turn)
   else if(!navigator.connection?.saveData&&!['offline','retry'].includes(node.dataset.state))load()
  }
  return {
+  camera,
   travel(value){
    if(travel===value)return
    if(value)quiet()

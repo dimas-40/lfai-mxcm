@@ -1,5 +1,5 @@
 // Moving pieces share one camera and shadow map. World coordinates are in metres.
-import {village} from '../ui/village.js'
+import {village} from '../ui/village.js?v=mx52'
 const tau=Math.PI*2, {cos,sin}=Math
 const blue='11504a',gold='f1ba59',wine='a3211f',vermilion='ed4923',dark='072f31',paper='fff4d2'
 const rgb=new Map()

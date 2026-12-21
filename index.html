@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>맥스커머스 MXCM · 디지털 장터</title>
 <meta name="theme-color" content="#0c0e13">
-<meta name="description" content="디지털 배우 박씨와 만나는 전통시장. 시장 게임에서 손만두를 포장하고, 광고를 연출하고, 오늘의 메뉴를 장바구니에 담아 보세요.">
+<meta name="description" content="디지털 배우 MC 맥스와 만나는 전통시장. 시장 게임에서 손만두를 포장하고, 광고를 연출하고, 오늘의 메뉴를 장바구니에 담아 보세요.">
 <link rel="canonical" href="https://dimas-40.github.io/lfai-mxcm/">
 <meta property="og:title" content="맥스커머스 · 시장의 맛을, 문 앞까지">
-<meta property="og:description" content="박씨와 함께 야시장을 탐험하고 오늘의 광고를 직접 연출해 보세요.">
+<meta property="og:description" content="MC 맥스와 함께 야시장을 탐험하고 오늘의 광고를 직접 연출해 보세요.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/mxcm/icon-192.png">
 <link rel="apple-touch-icon" href="assets/mxcm/icon-192.png">
@@ -23,12 +23,13 @@ routeBookmark()
 addEventListener('hashchange',routeBookmark)
 </script>
 <link rel="stylesheet" href="ui/type.css">
-<link rel="stylesheet" href="parcel/shop.css?v=air41">
-<link rel="stylesheet" href="studio/home.css?v=air41">
-<script type="module" src="studio/home.js?v=air41"></script>
+<link rel="stylesheet" href="parcel/shop.css?v=mx52">
+<link rel="stylesheet" href="studio/home.css?v=mx52">
+<script type="module" src="studio/home.js?v=mx52"></script>
 <link rel="stylesheet" href="ui/navigation.css?v=air41">
-<link rel="stylesheet" href="studio/overlay.css?v=air41">
-<link rel="stylesheet" href="studio/broadcast.css?v=air41">
+<link rel="stylesheet" href="studio/overlay.css?v=mx52">
+<link rel="stylesheet" href="studio/broadcast.css?v=mx52">
+<link rel="stylesheet" href="studio/dialogue.css?v=mx52">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -59,7 +60,7 @@ addEventListener('hashchange',routeBookmark)
    <canvas id="night" aria-hidden="true"></canvas>
    <div class="shade"></div>
    <div class="copy">
-    <div class="showName"><svg><use href="#i-wave"/></svg>쇼핑 호스트 박씨</div>
+    <div class="showName"><svg><use href="#i-wave"/></svg>맥스커머스의 MC 맥스</div>
     <h1>시장의 맛을,<br><em>문 앞까지.</em></h1>
     <p>오늘의 한 끼, 같이 골라 볼까요?</p>
     <div class="cta">
@@ -68,23 +69,24 @@ addEventListener('hashchange',routeBookmark)
     </div>
    </div>
    <div id="airSale" hidden>
-    <div class="now"><svg><use href="#i-wave"/></svg>박씨의 장터 <span id="airIndex"></span></div>
+    <div class="now"><svg><use href="#i-wave"/></svg>MC 맥스의 장터 <span id="airIndex"></span></div>
     <div id="airTabs" role="group" aria-label="방송 상품 선택"></div>
     <div id="airPlate"></div>
     <h2 id="airName"></h2>
     <p id="airPack"></p>
     <button id="airBuy">구매처 보기 <svg><use href="#i-out"/></svg></button>
    </div>
-   <div id="airCaption"></div>
+
    <div id="song" hidden><span></span><b></b><div><i></i></div></div>
    <div id="saleControls" hidden>
     <button id="replay">다시 보기</button><button id="endAir">방송 닫기</button>
    </div>
    <div class="stageBar">
+    <button id="lensReset" type="button" title="배우 원위치">배우 회전 · 두 손 확대 <span>↺ 원위치</span></button>
     <div class="tools">
      <div class="showTools">
       <button id="dance" aria-pressed="false"><svg><use href="#i-note"/></svg><span>브레이크 롱</span></button>
-      <label class="pickShow" title="공연 선택"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><select id="showSelect" aria-label="댄스 공연 선택"></select></label>
+      <label class="pickShow" title="공연과 제스처 선택">연출<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><select id="showSelect" aria-label="댄스, 기획 공연, 제스처 선택"></select></label>
      </div>
      <button id="freeze" aria-label="무대 정지" title="무대 정지"><svg><use href="#i-pause"/></svg></button>
      <button id="expandScene" aria-label="무대 크게 보기" title="무대 크게 보기"><svg><use href="#i-full"/></svg></button>
@@ -102,7 +104,7 @@ addEventListener('hashchange',routeBookmark)
   <div class="sectionHead"><h2 id="goTitle">빠른 이동</h2><span>끌어서 돌려 보세요</span></div>
   <div id="doorways">
    <a data-guide="tour" href="company.html#business"><canvas class="model" data-model="tour"></canvas><strong>3D 시장 투어</strong><span>발굴부터 배송까지</span></a>
-   <a data-guide="studio" href="parcel/?start=studio"><canvas class="model" data-model="studio"></canvas><strong>광고 스튜디오</strong><span>박씨와 광고 연출</span></a>
+   <a data-guide="studio" href="parcel/?start=studio"><canvas class="model" data-model="studio"></canvas><strong>광고 스튜디오</strong><span>MC 맥스와 광고 연출</span></a>
    <a data-guide="parcel" href="parcel/"><canvas class="model" data-model="parcel"></canvas><strong>상자 속 장터</strong><span>손만두 포장 게임</span></a>
    <a data-guide="aisle" href="company.html#serving"><canvas class="model" data-model="soup"></canvas><strong>3D 메뉴</strong><span>재료와 조리 과정</span></a>
   </div>
@@ -112,9 +114,9 @@ addEventListener('hashchange',routeBookmark)
    <div id="performer">
     <div id="caption" role="status" hidden></div>
     <div id="frame" aria-hidden="true"></div>
-    <button type="button" id="actorHit" aria-label="박씨와 인사하기, 좌우로 끌어 위치 조절" title="눌러서 설명 듣기"></button>
+    <button type="button" id="actorHit" aria-label="MC 맥스에게 말 걸기. 좌우로 회전, 두 손으로 확대, 길게 눌러 이동, 두 번 탭하면 원위치" title="좌우로 회전 · 두 손으로 확대 · 두 번 탭해 원위치"></button>
    </div>
-<div id="pilot"><button id="voiceToggle" aria-pressed="false">음성 켜기</button><button id="solo" aria-label="박씨 댄스 공연">춤</button><button id="dock" aria-pressed="false">배우 숨기기</button></div>
+<div id="pilot"><button id="voiceToggle" aria-pressed="false">음성 켜기</button><button id="solo" aria-label="MC 맥스 댄스 공연">춤</button><button id="dock" aria-pressed="false">배우 숨기기</button></div>
 <footer class="shell">
  <span>© 2026 MAXCOMMERCE</span>
  <a href="company.html#intro">회사 소개</a><a href="company.html#film">브랜드 필름</a><a href="company.html#contact">입점·제휴</a>

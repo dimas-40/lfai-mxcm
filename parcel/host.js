@@ -1,4 +1,5 @@
-import {playMove,shows} from '../studio/repertoire.js'
+import {dialogue} from '../studio/dialogue.js?v=mx52'
+import {playMove,shows} from '../studio/repertoire.js?v=mx52'
 import {localStage,texts,clip,connect} from './showroom.js?v=market3d2'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
@@ -16,6 +17,7 @@ export function presenter(){
   offline(){if(!source)btn.textContent='배우 다시 연결'},
   ready(w,f){
    host=w;frame=f
+   dialogue(sub,frame,node,node)
    offscreen(true)
    if(featured)perform()
    else if(!blocked&&cue&&!source&&!paused)play()

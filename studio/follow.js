@@ -1,11 +1,14 @@
+import {gestures} from './lens.js?v=mx52'
+import {dialogue} from './dialogue.js?v=mx52'
 const $=id=>document.getElementById(id)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const bound=(n,a,b)=>Math.min(b,Math.max(a,n))
 export function follow(host,sync,writer){
  const actor=$('performer'),stage=$('stage'),hit=$('actorHit'),pilot=$('pilot')
  const shop=$('shop'),caption=$('caption')
+ dialogue(caption,actor,$('frame'))
  const voice=$('voiceToggle'),hide=$('dock')
- let raf,stop,gesture,drag,moved,position,context='',lastKey='',lastAt=0
+ let raf,stop,gesture,drag,position,context='',lastKey='',lastAt=0
  let muted=true,running=false,scrollY0=scrollY
  const paused=()=>document.body.classList.contains('still')
  const hidden=()=>document.body.classList.contains('host-off')
@@ -46,8 +49,6 @@ export function follow(host,sync,writer){
   const roam=!big&&rect.top< -Math.min(48,rect.height*.13)
   const w=innerWidth,h=innerHeight
   document.body.classList.toggle('roaming',roam)
-  const subtitles=roam?pilot:stage.dataset.program?$('airCaption'):actor
-  if(caption.parentElement!==subtitles)subtitles.prepend(caption)
   actor.classList.toggle('beside',roam)
   if(drag)return
   if(big){const H=Math.min(h*.87,w*1.34);move(w*.5,(h-H)*.41,H);return}
@@ -164,30 +165,30 @@ export function follow(host,sync,writer){
    else react('welcomeBack',null,true)
   }
  })
- hit.onpointerdown=e=>{
-  if(host.onAir())return
-  if(e.button!==0)return
-  moved=false;hit.setPointerCapture(e.pointerId)
-  const box=actor.getBoundingClientRect()
-  drag=[e.clientX,e.clientY,box.left+box.width*.5,box.top,box.height]
-  actor.classList.add('held')
- }
- hit.onpointermove=e=>{
-  if(!drag)return
-  const [x,y,cx,cy,h]=drag,dx=e.clientX-x,dy=e.clientY-y
-  if(!moved&&Math.hypot(dx,dy)<6)return
-  moved=true;position=[cx+dx,cy+dy,Math.min(h,innerHeight*.49)]
-  move(...position)
- }
- hit.onlostpointercapture=()=>{drag=null;actor.classList.remove('held')}
- hit.onclick=e=>{
-  if(host.onAir()||moved&&e.detail){moved=false;return}
-  if(paused())$('freeze').click()
-  if(muted)audio(true)
-  if(actor.parentElement===shop)react(shop.querySelector('.details .model')?.dataset.model,null,true)
-  else if(!context)$('listen').click()
-  else react(context,null,true)
- }
+ const wake=()=>{if(paused())$('freeze').click()}
+ const reset=gestures(hit,host.camera,{
+  wake,
+  movable:()=>!host.onAir()&&actor.parentElement!==shop&&!stage.classList.contains('big'),
+  begin(){
+   clearTimeout(gesture)
+   wake()
+   const box=actor.getBoundingClientRect()
+   drag=[box.left+box.width*.5,box.top,box.height]
+  },
+  lift(){actor.classList.add('held')},
+  drag(dx,dy){drag[0]+=dx;drag[1]+=dy;position=drag;move(...drag)},
+  end(){drag=null;actor.classList.remove('held');refresh()},
+  home(){position=null;refresh()},
+  tap(){
+   if(host.onAir())return
+   wake()
+   if(muted)audio(true)
+   if(actor.parentElement===shop)react(shop.querySelector('.details .model')?.dataset.model,null,true)
+   else if(!context)$('listen').click()
+   else react(context,null,true)
+  }
+ })
+ $('lensReset').onclick=reset
  // A moveBefore relocation preserves the live WebGPU iframe and animation state.
  function inspect(){
   const product=shop.open&&shop.querySelector('.details .model')

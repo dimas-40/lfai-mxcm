@@ -2,11 +2,11 @@ import {mountModels,models,modelTag} from './objects.js?v=air41'
 import {mission} from './mission.js?v=air41'
 import {navigation} from './navigation.js?v=air41'
 import {sections} from './sections.js?v=air41'
-import {article,mountShop} from '../parcel/shop.js?v=air41'
+import {article,mountShop} from '../parcel/shop.js?v=mx52'
 import {steps, products, channels, faq} from './content.js'
 import {serve} from './serving.js?v=air41'
 import {weave} from './threads.js'
-import {mount} from './gpu.js'
+import {mount} from './gpu.js?v=mx52'
 import {createViewer} from '../rail/graph.js?v=air41'
 
 const $=id=>document.getElementById(id)
@@ -89,8 +89,8 @@ $('explanation').onclick=e=>{
 const plate=i=>modelTag(models[i],products[i][1])
 build('dishes',products,([shop,title,summary],i)=>`<button><div class="picture">${plate(i)}</div><div class="dishTitle"><div class="meta">${shop}<b>↗</b></div><h3>${title}</h3><p>${summary}</p></div></button>`)
 Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
-  const [shop,title,,body,channel,check,node]=products[i]
-  $('dishInfo').innerHTML=`${plate(i)}<div class="eyebrow">${shop} · 기획 예시</div><h2>${title}</h2><p>${body}</p>
+  const [vendor,title,,body,channel,check,node]=products[i]
+  $('dishInfo').innerHTML=`${plate(i)}<div class="eyebrow">${vendor} · 기획 예시</div><h2>${title}</h2><p>${body}</p>
     <dl><dt>판매 구성</dt><dd>${channel}</dd><dt>검토 항목</dt><dd>${check}</dd></dl>
     <button id="toShop" class="buy">상품 보기</button>
     <button id="toServing" class="secondary">3D로 보기 ↗</button>

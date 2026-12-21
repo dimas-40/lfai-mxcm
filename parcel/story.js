@@ -1,7 +1,7 @@
 import {mountSeal} from '../ui/brand3d.js'
 import {navigation,currentArea} from '../ui/navigation.js?v=air41'
-import {mountShop} from './shop.js?v=air41'
-import {presenter} from './host.js?v=air41'
+import {mountShop} from './shop.js?v=mx52'
+import {presenter} from './host.js?v=mx52'
 import {paintSky} from './sky.js'
 import {orders,packCounts} from './packing.js'
 
@@ -18,7 +18,7 @@ const host=presenter()
 mountSeal($('endSeal'))
 const shop=mountShop(overlay,()=>{automatic=false;busy=false;clearTimeout(advance);clearTimeout(arrival);go('choose')})
 navigation(shop,overlay)
-const character=()=>actor==='parksy'?'박씨':'만두 대장'
+const character=()=>actor==='parksy'?'MC 맥스':'만두 대장'
 const channel=()=>route==='delivery'?'새벽배송':'백화점 팝업'
 const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>'
 const btn=(doIt,title,style='primary')=>'<button class="'+style+'" data-do="'+doIt+'">'+title+'</button>'
@@ -139,7 +139,7 @@ function go(page){
   case 'cast':
    show('04　·　'+channel()+' 광고','우리 가게의<br><em>주인공을 골라요.</em>',
     '선택한 배우와 판매 방식으로 7.5초짜리 세로 광고를 연출합니다. 가상의 장터에서만 재생돼요.',
-    btn('parksy','디지털 배우 박씨')+btn('dumpling','만두 대장','secondary'),more('choose','판매처 바꾸기'),route==='delivery'?'delivery':'popup')
+    btn('parksy','디지털 배우 MC 맥스')+btn('dumpling','만두 대장','secondary'),more('choose','판매처 바꾸기'),route==='delivery'?'delivery':'popup')
    break
   case 'film':
    show('04　·　'+channel(),'지금 상영 중<br><em> '+character()+'</em>',
@@ -271,7 +271,7 @@ if(directEntry==='studio'&&!invite)go('choose')
 else go('gift')
 shop.fromLink()
 paintSky(sky)
-import('./director.js?v=air41').then(m=>m.direct(world,receive)).then(d=>{
+import('./director.js?v=mx52').then(m=>m.direct(world,receive)).then(d=>{
  camera=d;motion()
  camera.scene(shot,{route,actor,instant:shot!=='town'})
  for(let i=0;i<filled;i++)camera.fill(i)

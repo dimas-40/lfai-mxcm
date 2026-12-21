@@ -1,5 +1,5 @@
-import {village} from './village.js'
-import {webgpu,webgl} from './render.js'
+import {village} from './village.js?v=mx52'
+import {webgpu,webgl} from './render.js?v=mx52'
 const clamp=(a,l,h)=>Math.min(h,Math.max(l,a))
 // yaw, pitch, magnification, orbit centre in metres
 const home=[.425,.495,.993,0,1.71,0]
@@ -17,7 +17,7 @@ function pick(mesh,m,x,y){
  let near=-Infinity,result=-1
  for(let j=0;j<mesh.length;j+=33){
   const id=mesh[j+9]
-  if(mesh[j+10]>2.5)continue
+  if(mesh[j+10]>2.5&&mesh[j+10]<4)continue
   const tx=mesh[j]-m[12]+(id===4?m[18]:0),ty=mesh[j+1]-m[13],tz=mesh[j+2]-m[14]
   const ax=a*tx+b*tz,ay=c*tx+d*ty+e*tz
   const bx=mesh[j+11]-mesh[j],by=mesh[j+12]-mesh[j+1],bz=mesh[j+13]-mesh[j+2]

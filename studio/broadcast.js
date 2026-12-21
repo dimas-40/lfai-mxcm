@@ -1,6 +1,6 @@
 import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=air41'
-import {dishes} from './director.js?v=air41'
-import {shows} from './repertoire.js'
+import {dishes} from './director.js?v=mx52'
+import {programme} from './repertoire.js?v=mx52'
 
 const $=id=>document.getElementById(id)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -8,7 +8,13 @@ export function broadcast({article,shop,view}){
  const stage=$('stage'),selector=$('showSelect'),air=$('airSale'),tabs=$('airTabs'),song=$('song')
  const options=['떡볶이','손만두','소고기국']
  let frame,program,spinning=false,perform,read
- for(const show of shows)selector.add(new Option(show.label,show.id))
+ const shows=programme.flatMap(([,items])=>items)
+ for(const [label,items] of programme){
+  const group=document.createElement('optgroup')
+  group.label=label
+  for(const item of items)group.append(new Option(item.label,item.id))
+  selector.append(group)
+ }
  function current(){return shows[selector.selectedIndex]||shows[0]}
  selector.onchange=()=>perform(current())
  for(const i of [1,0,2]){
@@ -76,8 +82,8 @@ export function broadcast({article,shop,view}){
   song.querySelector('b').textContent=show.label
   shot('wide')
  }
- function progress(ms,total){
-  song.querySelector('span').textContent='MXCM  /  '+Math.ceil((total-ms)/1000)+'초'
+ function progress(ms,total,act){
+  song.querySelector('span').textContent=(act||'MXCM')+'  /  '+Math.max(0,Math.ceil((total-ms)/1000))+'초'
   song.querySelector('i').style.transform='scaleX('+Math.min(ms/total,1)+')'
  }
  function idle(){

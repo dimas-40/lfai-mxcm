@@ -63,7 +63,7 @@
 #shopStatus{overflow-wrap:anywhere}
 #story:not(.playing) #guest{bottom:0}
 #story.playing #guest.featured{display:block;visibility:visible;opacity:1;inset:8% 0 15%;overflow:hidden}
-#guest.featured:before{content:'박씨 배우 연결 중';position:absolute;inset:35% 0 auto;text-align:center;color:white;text-shadow:0 2px 8px black}
+#guest.featured:before{content:'MC 맥스 연결 중';position:absolute;inset:35% 0 auto;text-align:center;color:white;text-shadow:0 2px 8px black}
 #guest.featured iframe{left:50%;translate:-50%;width:125%;height:98%;opacity:0}
 #guest.featured.on iframe{opacity:1}
 #guest.featured.on:before{display:none}

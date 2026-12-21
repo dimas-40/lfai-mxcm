@@ -1,6 +1,6 @@
-import {stage} from './stage.js'
+import {stage} from './stage.js?v=mx52'
 import {players} from './players.js?v=routes1'
-import {webgl,webgpu} from './render.js'
+import {webgl,webgpu} from './render.js?v=mx52'
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x))
 const ease=x=>(x=clamp(x),x*x*(3-2*x))

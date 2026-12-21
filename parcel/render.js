@@ -1,3 +1,4 @@
+import {wgStreet,glStreet} from '../ui/surface.js'
 import {checkPacking} from './packing.js'
 // One transformation for the light pass, the camera and the WebGL fallback.
 const motion=`
@@ -111,6 +112,7 @@ fn shift(a:Input)->vec3f{
 fn glow(p:vec3f,at:vec3f)->f32{
  let d=p-at; return 1./(1.+dot(d,d)*2.8);
 }
+${wgStreet}
 @fragment fn color(a:Out)->@location(0) vec4f{
  var n=normalize(a.n);
  if(dot(n,cam.d.xyz)<0.){n = -n;}
@@ -136,6 +138,7 @@ fn glow(p:vec3f,at:vec3f)->f32{
  var rgb=mix(day,night,dusk);
  if(a.id.y>.5&&a.id.y<1.5){rgb=mix(a.col,vec3f(1.,.64,.17)+a.col*.29,dusk);}
  if(a.id.y>1.5&&a.id.y<2.5){rgb=mix(rgb,vec3f(.98,.56,.19)+a.col*.21,dusk*.91);}
+ if(a.id.y>=8.){rgb=street(a.id.y,p,n,a.col,day,cam.d.xyz,cam.fx.z,dusk,select(0.,1.,a.id.x==4.));}
  if(abs(a.id.x-cam.fx.w)<.3){rgb+=vec3f(.06,.034,.01);}
  let tag=a.id.y;
  ${native(paint)}
@@ -216,7 +219,8 @@ export function webgl(canvas,mesh,lost,actorBytes=0,drawRanges){
  layout(location=1) in vec3 normal;
  layout(location=2) in vec3 col;
  layout(location=3) in vec2 id;
- out vec3 rgb;
+ out vec3 rgb,world,faceN,pigment,baseDay;
+ out vec2 streetId;
  void main(){
   vec3 p=pos;
   ${legacy(motion).replace(/\bid\b/g,'id.x')}
@@ -233,12 +237,13 @@ export function webgl(canvas,mesh,lost,actorBytes=0,drawRanges){
   vec3 day=col*(vec3(.77,.775,.82)+n.y*.062+vec3(.365,.319,.24)*light);
   vec3 night=day*vec3(.43,.48,.66)+vec3(.038,.04,.08);
   if(id.y>.5&&id.y<2.5)night=vec3(1.,.56,.16)+col*.24;
+  world=p;faceN=n;pigment=col;baseDay=day;streetId=id;
   rgb=mix(day,night,fx.y);
   float tag=id.y;
   ${legacy(paint)}
   if(id.x==fx.w)rgb+=vec3(.06,.034,.01);
  }`)
- compile(gl.FRAGMENT_SHADER,'in vec3 rgb;out vec4 outColor;void main(){outColor=vec4(rgb,1.);}')
+ compile(gl.FRAGMENT_SHADER,glStreet)
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST)

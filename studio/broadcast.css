@@ -13,7 +13,7 @@
 #stage .tools #dance[aria-pressed=true]{color:#ffc08e}
 #stage[data-program] .copy,#stage[data-program=sale] .showTools,#stage[data-program=sale] #expandScene{display:none}
 body:has(#stage[data-program]):not(.roaming) #pilot{display:none}
-body:has(#stage[data-program]) #actorHit{pointer-events:none}
+
 #district{transition:filter .46s}
 #stage[data-program] #district{filter:saturate(1.07) brightness(.72) blur(2px)}
 #stage[data-program=show] .shade{background:radial-gradient(ellipse at 50% 40%,#ffb16224,transparent 26%,#050617b8 89%),linear-gradient(0deg,#080d18b8,transparent 36%)}

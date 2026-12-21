@@ -1,0 +1,32 @@
+/* The two lobes of the tail are cut into the same warm paper as the text. */
+:is(#performer,#story) :is(#caption,#subtitle)[role]{
+ --paper:#ffe86e;position:absolute;inset:auto;box-sizing:border-box;width:max-content;max-width:none;
+ transform:none;translate:none;z-index:7;border:0;border-radius:20px;padding:11px 15px;
+ font-size:clamp(13px,1.1vw,17px);line-height:1.49;font-weight:690;letter-spacing:-.026em;
+ text-align:left;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;pointer-events:none;
+ color:#281f17;background:linear-gradient(155deg,#fff59d,transparent 69%),var(--paper);
+ box-shadow:inset 0 1px 0 #fff8;filter:drop-shadow(0 3px 2px #19110432) drop-shadow(0 7px 15px #130c0644);
+}
+:is(#caption,#subtitle)[data-tail]::after{
+ content:"";position:absolute;background:var(--paper);width:15px;height:15px;
+ clip-path:polygon(0% 0%,25% 40%,55% 63%,100% 75%,68% 94%,35% 100%,0 98%);top:var(--tail)
+}
+[data-tail=left]::after{left:-12px;scale:-1 1}
+[data-tail=right]::after{right:-12px}
+:is(#caption,#subtitle)[data-tail=up]::after{left:48%;top:-12px;rotate:-90deg}
+:is(#caption,#subtitle)[data-tail=down]::after{left:48%;top:auto;bottom:-12px;rotate:90deg}
+@media(prefers-reduced-motion:no-preference){
+ :is(#caption,#subtitle):not([hidden]){animation:say-in .22s ease-out}
+ @keyframes say-in{from{opacity:0;scale:.92}70%{scale:1.015}to{opacity:1;scale:1}}
+}
+#lensReset{display:block;margin:0 0 8px auto;border:0;background:#121418c2;color:#ffe8cf;padding:5px 10px;font-size:12px;border-radius:16px}
+#lensReset span{margin-left:7px;font-weight:700;color:white}
+#stage[data-program] #lensReset{display:none}
+#stage .pickShow{width:68px;color:#ffe2bf;gap:3px;font-size:13px}
+#stage .pickShow select{color:#121419}
+body:has(#stage[data-program=show]) #performer #actorHit{left:16%;width:68%}
+#performer:has(#frame[data-zoom]:not([data-zoom="1"]):not([data-zoom="1.00"])) #actorHit{left:14%;width:72%}
+@media(max-width:650px){#lensReset{margin:0 auto 7px 0;font-size:11px}}
+@media(max-width:355px){#stage .pickShow{width:55px}#stage .tools #dance{padding-inline:5px;font-size:11px}}
+
+#performer #actorHit{touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}

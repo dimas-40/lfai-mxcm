@@ -1,7 +1,7 @@
 // A small original score. Schedule ahead against the audio clock, independent of GPU frame time.
 export function score(ctx,out,id,duration){
  if(!ctx||!out)return ()=>{}
- const waltz=id.startsWith('ballet'),swing=id.startsWith('charleston'),latin=id==='salsa1'
+ const waltz=id.startsWith('ballet'),swing=id.startsWith('charleston'),latin=id.startsWith('salsa')
  const beat=60/(waltz?98:latin?112:swing?152:106)
  const start=ctx.currentTime+.04,stop=start+duration/1000,meter=waltz?3:4
  const noise=ctx.createBuffer(1,Math.round(.2*ctx.sampleRate),ctx.sampleRate)

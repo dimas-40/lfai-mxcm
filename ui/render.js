@@ -1,3 +1,4 @@
+import {wgStreet,glStreet} from '../ui/surface.js'
 // The same building geometry, camera, material ids and animation clock feed both renderers.
 const wgsl=`
 struct Cam { h:vec4f, v:vec4f, d:vec4f, centre:vec4f, fx:vec4f }
@@ -16,12 +17,12 @@ fn shift(a:Input)->vec3f{
  return a.p+vec3f(select(0.,cam.fx.z,a.id.x==4.),0.,0.);
 }
 @vertex fn depth(a:Input)->@builtin(position) vec4f{
- if(a.id.y>2.5){return vec4f(2.,2.,2.,1.);}
+ if(a.id.y>2.5&&a.id.y<4.){return vec4f(2.,2.,2.,1.);}
  return light(shift(a));
 }
 @vertex fn vs(a:Input)->Out{
  var t=shift(a);
- if(a.id.y>2.5){
+ if(a.id.y>2.5&&a.id.y<4.){
   let f=fract(a.id.y);
   let k=cam.fx.x*(.78+.62*f)+f*38.;
   let l=fract(k*.082);
@@ -36,6 +37,7 @@ fn shift(a:Input)->vec3f{
 fn glow(p:vec3f,at:vec3f)->f32{
  let d=p-at; return 1./(1.+dot(d,d)*2.8);
 }
+${wgStreet}
 @fragment fn color(a:Out)->@location(0) vec4f{
  var n=normalize(a.n);
  if(dot(n,cam.d.xyz)<0.){n = -n;}
@@ -61,6 +63,7 @@ fn glow(p:vec3f,at:vec3f)->f32{
  var rgb=mix(day,night,dusk);
  if(a.id.y>.5&&a.id.y<1.5){rgb=mix(a.col,vec3f(1.,.64,.17)+a.col*.29,dusk);}
  if(a.id.y>1.5&&a.id.y<2.5){rgb=mix(rgb,vec3f(.98,.56,.19)+a.col*.21,dusk*.91);}
+ if(a.id.y>=8.){rgb=street(a.id.y,p,n,a.col,day,cam.d.xyz,cam.fx.z,dusk,select(0.,1.,a.id.x==4.));}
  if(abs(a.id.x-cam.fx.w)<.3){rgb+=vec3f(.06,.034,.01);}
  return vec4f(rgb,1.);
 }`
@@ -132,11 +135,12 @@ export function webgl(canvas,mesh,lost){
  layout(location=1) in vec3 normal;
  layout(location=2) in vec3 col;
  layout(location=3) in vec2 id;
- out vec3 rgb;
+ out vec3 rgb,world,faceN,pigment,baseDay;
+ out vec2 streetId;
  void main(){
   vec3 p=pos;
   if(id.x==4.)p.x+=fx.z;
-  if(id.y>2.5){
+  if(id.y>2.5&&id.y<4.){
    float f=fract(id.y),k=fx.x*(.78+.62*f)+f*38.,l=fract(k*.082);
    p+=vec3(sin(k)*.49+sin(k*.44)*.49,0.,cos(k)*.42);
    p.y=.24+(1.-l)*5.4;
@@ -149,10 +153,11 @@ export function webgl(canvas,mesh,lost){
   vec3 day=col*(vec3(.77,.775,.82)+n.y*.062+vec3(.365,.319,.24)*light);
   vec3 night=day*vec3(.43,.48,.66)+vec3(.038,.04,.08);
   if(id.y>.5&&id.y<2.5)night=vec3(1.,.56,.16)+col*.24;
+  world=p;faceN=n;pigment=col;baseDay=day;streetId=id;
   rgb=mix(day,night,fx.y);
   if(id.x==fx.w)rgb+=vec3(.06,.034,.01);
  }`)
- compile(gl.FRAGMENT_SHADER,'in vec3 rgb;out vec4 outColor;void main(){outColor=vec4(rgb,1.);}')
+ compile(gl.FRAGMENT_SHADER,glStreet)
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST)

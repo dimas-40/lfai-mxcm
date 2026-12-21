@@ -2,6 +2,7 @@
 // Durations are the final keyframe of motion-bank.json?fit=28, before the return loop.
 // Its motion-capture attribution is in /lfai-webgl/stage/showroom/body/NOTICE.md.
 const timing={
+ moonwalk:6033,ballet_arch:15267,m_turn:2033,
  breakdance_long:37500, breakdance_footwork:21300, breakdance_jumptwist:6767,
  salsa1:18700, salsa2:18933, charleston_fancy:4667, charleston_duet:4233,
  ballet_pirouette:9367, ballet_glissade:9533, ballet_arabesque:16000
@@ -41,4 +42,33 @@ export async function playMove(w,id){
  const data=await gesture(id)
  if(requests.get(w)!==token)return 0
  return w.__api.swapMotion(new w.File([data],id+'.glb',{type:'model/gltf-binary'}))
+}
+
+// A full-length dance, individual takes and a cue sheet can share the same live rig.
+const expressions=['두 팔로 환영','상품 소개','건네기','어깨 으쓱','놀람','고개 젓기','끄덕임','잠깐만요','안도','약속','환호','인사','손 흔들기']
+const acting=[...gestures].map((move,i)=>({
+ id:move,label:expressions[i],solo:true,steps:[{move,ms:move==='present'?5000:4000,yaw:0}]
+}))
+const act=(move,yaw=0,cut='wide')=>({move,yaw,cut,ms:timing[move]||(move==='present'?5000:4000)})
+const scene=(id,label,...steps)=>({id,label,steps,scripted:true})
+export const programme=[
+ ['댄스',shows.concat([
+  show('문워크',step('moonwalk',-.62)),show('살사 Ⅱ',step('salsa2',.1)),
+  show('발레 아치',step('ballet_arch',-.32))
+ ])],
+ ['기획 공연',[
+  scene('market-night','야시장 오프닝',act('welcome'),act('m_turn',.21),act('moonwalk',-.78,'side'),act('breakdance_jumptwist',.09,'floor'),act('win'),act('bow')),
+  scene('last-dumpling','마지막 만두',act('offer',-.28),act('wonder',.18),act('deny'),act('shrug'),act('relief'),act('agree',-.17),act('farewell')),
+  scene('charleston-duel','발끝 대결',act('charleston_fancy'),act('charleston_duet',.24,'side'),act('breakdance_footwork',-.18,'floor'),act('win'),act('bow')),
+  scene('ballet-night','달빛 커튼콜',act('ballet_glissade',.17),act('ballet_arch',-.49,'side'),act('ballet_pirouette'),act('ballet_arabesque',.36),act('bow'),act('farewell'))
+ ]],
+ ['제스처',acting]
+]
+// Change emphasis with the second phrase in the actual recorded line.
+export const emphasis={
+ headline:[.54,'present',-.18],fold:[.52,'agree',-.16],share:[.5,'offer',0],
+ red:[.46,'offer',-.29],sauce:[.5,'halt',-.12],bowl:[.43,'present',-.17],
+ solo:[.55,'offer',-.2],second:[.43,'offer',-.12],pair:[.45,'wonder',-.18],
+ compare:[.47,'present',-.21],handoff:[.58,'farewell',0],rhythm:[.64,'win',0],
+ match:[.45,'offer',-.24],platter:[.58,'agree',0],encore:[.44,'farewell',0]
 }
