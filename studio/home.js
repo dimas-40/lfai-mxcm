@@ -5,7 +5,7 @@ import {district} from './district.js?v=mic56'
 import {follow} from './follow.js?v=mic56'
 import {navigation} from '../ui/navigation.js?v=air41'
 import {mountShop,article} from '../parcel/shop.js?v=mx53'
-import {actorStage} from './actor.js?v=mic57'
+import {actorStage} from './actor.js?v=air58'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)

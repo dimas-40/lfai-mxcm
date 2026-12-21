@@ -71,7 +71,7 @@ body:has(#shop[open]) #shop #performer{display:block;z-index:2}
 body.host-off #shop #performer{display:none!important}
 #shop:has(#performer) .details .model{padding-right:65px}
 #shop #caption{top:3px;right:66%;left:auto;transform:none;font-size:12px;max-inline-size:min(172px,51vw)}
-#performer:not(.ready):after{content:'MC 맥스 준비 중';position:absolute;top:46%;left:50%;transform:translateX(-50%);color:#ffe5cd;font-size:13px;font-weight:600;border-bottom:1px solid #ef9853;padding:6px;white-space:nowrap;background:#101621ad}
+#performer:not(.ready):after{content:'3D 준비 중';position:absolute;top:46%;left:50%;transform:translateX(-50%);color:#ffe5cd;font-size:13px;font-weight:600;border-bottom:1px solid #ef9853;padding:6px;white-space:nowrap;background:#101621ad}
 #performer:has(#frame[data-state=offline]):after{content:'음성 안내 가능'}
 body.still #performer:not(.ready):after{content:'무대 정지'}
 #performer:has(#frame[data-state=retry]):after{content:'배우 다시 연결 중'}
@@ -82,3 +82,8 @@ body.still #performer:not(.ready):after{content:'무대 정지'}
  #products .food>span{max-width:calc(58% - min(12vw,54px) - 14px)}
  #products .food strong,#products .food small{word-break:keep-all}
 }
+
+/* Keep the existing host portrait visible until the same 3D face is ready. */
+#performer .cover{object-fit:contain;pointer-events:none}
+#performer:not(.ready)::after{top:auto;bottom:0;white-space:nowrap}
+#performer:not(.ready):has(#frame[data-state="offline"])::after{content:"음성 안내"}

@@ -1,5 +1,6 @@
+import {airTrack} from './air-track.js?v=air58'
 import {speechClock} from '../parcel/speech-clock.js?v=mic57'
-import {clip,primeVoice,connect,localStage,texts} from '../parcel/showroom.js?v=mic56'
+import {clip,primeVoice,connect,localStage,texts} from '../parcel/showroom.js?v=air58'
 
 const $=id=>document.getElementById(id)
 const speech={hello:'어서 오세요. 오늘의 장터를 소개합니다.',shop:'마음에 드는 음식을 장바구니에 담아 보세요.',greet:'반갑습니다. 저와 함께 시장 구경을 떠나 볼까요?'}
@@ -13,11 +14,11 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export function actorStage({toast,unpause,effects,writer,studio}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
  let host,turn=0,direction=0,posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
- let sound,source,bus,resuming,prepared,stopClock,waiter,finish,stopMusic,beat,action
+ let sound,source,bus,resuming,stopAir,stopClock,waiter,finish,stopMusic,beat,action
  const camera=lens(node),take=walkingShow()
  const dataSaver=!!navigator.connection?.saveData
  const opening=['present','welcome','offer','agree']
- const voiceURL=key=>lines[key]?new URL('voice/'+key+'.mp3?v=mcmax',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null
+ const voiceURL=key=>lines[key]?new URL('voice/'+key+'.mp3?v=air58',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null
  function recording(key){
   const script=lines[key]||speech[key]
   return clip(key,sound,script?.replace('MC 맥스','엠씨 맥스'),voiceURL(key))
@@ -27,31 +28,15 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   primeVoice('headline',voiceURL('headline')).catch(()=>{})
   prepareMoves(null,opening.slice(0,2))
  }
- function release(){
-  prepared?.()
-  prepared=null
-  delete actor.dataset.waiting
- }
- async function firstFrame(id){
-  if(host||!localStage||node.dataset.state==='offline')return
-  actor.dataset.waiting='true'
-  // Wait only on the first cold start. A missing renderer must not disable sales.
-  await new Promise(done=>{
-   const timeout=setTimeout(()=>{if(turn===id)release()},7000)
-   prepared=()=>{clearTimeout(timeout);done()}
-  })
- }
  const load=connect(node,{
   canRetry:()=>visible&&!paused,
-  offline(){host=null;actor.classList.remove('ready');release()},
+  offline(){host=null;actor.classList.remove('ready')},
   ready(w){
    host=w;camera.attach(w)
    awake()
-   const waiting=!!prepared
-   release()
-   if(waiting||paused||mode!=='welcome')actor.classList.add('ready')
+   if(paused||mode!=='welcome')actor.classList.add('ready')
    if(paused)camera.direct(0)
-   else if(!waiting&&mode!=='dance')direct(turn)
+   else if(mode!=='dance')direct(turn)
    if(!dataSaver&&!paused&&mode==='welcome')prepareMoves(w,opening,()=>visible&&mode==='welcome')
   }
  })
@@ -104,7 +89,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  }
  function quiet(){
   turn++
-  release()
+  stopAir?.();stopAir=null
   cancelMove(host)
   clearTimeout(finish);stopClock?.();stopClock=null;cancelAnimationFrame(beat)
   stopMusic?.();stopMusic=null
@@ -170,35 +155,64 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   }else await new Promise(end=>{waiter=end;finish=setTimeout(end,Math.max(3100,(script?.length||0)*125))})
   if(id===turn){waiter=null;caption.hidden=true}
  }
+ const captionTime=cue=>Math.max(3100,(lines[cue.key]?.length||0)*125)
  async function read(choice,party){
   const id=start()
   mode='sale'
   const program=writer.script(choice,party)
   studio.run(program)
   const current=()=>turn===id
-  // Request speech immediately. Decode while the actor mounts and prepares the
-  // first gesture. No later spoken cut waits for a motion or an arbitrary timer.
-  const first=program.cuts[0]
-  if(bus)recording(first.key).catch(()=>{})
-  await firstFrame(id)
+  const complete=()=>{
+   if(!current())return
+   stopAir=null
+   caption.hidden=true
+   host?.__api.actLine(null)
+   studio.ready()
+   action={move:'present'};direct(id)
+  }
+  // Resume audio in the click handler. Do not gate the first sentence on 3D.
+  if(bus)await resuming
   if(!current())return
-  if(host){
-   const cues=program.cuts.flatMap(c=>[c.move,emphasis[c.key]?.[1]])
-   prepareMoves(host,cues,current)
+  if(!bus||sound.state!=='running'){
+   for(const [i,cue] of program.cuts.entries()){
+    if(!current())return
+    action=cue
+    studio.cut(cue,i)
+    direct(id)
+    caption.textContent=lines[cue.key]
+    caption.hidden=false
+    await delay(captionTime(cue))
+   }
+   complete()
+   return
   }
-  for(const [index,cue] of program.cuts.entries()){
-   if(turn!==id)return
-   action=cue
-   studio.cut(cue,index)
-   direct(id)
-   const line=say(id,cue.key)
-   const next=program.cuts[index+1]
-   if(next&&bus)recording(next.key).catch(()=>{})
-   await line
-  }
-  if(id!==turn)return
-  studio.ready()
-  action={move:'present'};direct(id)
+  let attached=null,accent=null
+  stopAir=airTrack(sound,bus,program.cuts,recording,captionTime,(i,record,elapsed,changed)=>{
+   if(!current())return
+   const cue=program.cuts[i]
+   if(changed){
+    action=cue
+    accent=emphasis[cue.key]
+    studio.cut(cue,i)
+    caption.textContent=lines[cue.key]
+    caption.hidden=false
+    if(!record)toast('음성을 불러오지 못해 자막으로 안내합니다.')
+    direct(id)
+    attached=null
+   }
+   if(!host)return
+   if(attached!==host){
+    host.__api.actLine(record?.line||null)
+    attached=host
+   }
+   if(!record)return
+   host.__lipT=elapsed
+   if(accent&&!reduced.matches&&record.audio.duration>3.5&&elapsed>=record.audio.duration*accent[0]){
+    action={...action,move:accent[1],yaw:accent[2]};accent=null
+    direct(id)
+   }
+  },complete)
+  if(host&&!dataSaver)prepareMoves(host,program.cuts.flatMap(c=>[c.move,emphasis[c.key]?.[1]]),current)
  }
  async function perform(show){
   const id=start()
@@ -271,8 +285,6 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    action=writer.respond(key,why,product)
    if(audible&&bus){
     recording(action.key).catch(()=>{})
-    await firstFrame(id)
-    if(id!==turn)return
    }
    direct(id)
    await say(id,action.key)

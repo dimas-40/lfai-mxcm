@@ -62,7 +62,7 @@ export function connect(node,{ready,canRetry,offline}){
   frame=document.createElement('iframe')
   frame.title='쇼룸 디지털 배우'
   frame.tabIndex=-1
-  frame.src=root+'?set=clear&embed=actor&v=56'
+  frame.src=root+'?set=clear&embed=actor&v=58'
   node.append(frame)
   const until=Date.now()+95000
   let watching,failed=false
