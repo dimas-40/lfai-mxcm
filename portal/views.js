@@ -16,7 +16,7 @@ export const status={new:'신규 제안',planning:'기획 중',hold:'보류',act
 const roles={admin:'관리자',merch:'상품 기획',fulfil:'물류',finance:'정산',viewer:'조회'}
 const titles=['운영 현황','제안·상품','생산·재고','주문·배송','정산','활동 기록','자동화','주문 실습']
 const paths=['','V-01','P-03','L-06','G-44','G-08']
-export const logo=' <a class="brand" href="../"><img src="../assets/mark.svg" width="33" height="33" alt="">맥스커머스</a>'
+export const logo=' <a class="brand" href="../"><img src="../assets/mxcm/mark-3d-small.webp" width="33" height="33" alt="">맥스커머스</a>'
 const badge=t=>`<span class="chip ${t}">${status[t]}</span>`
 const sum=(rows,key)=>rows.reduce((n,r)=>n+key(r),0)
 const net=o=>o.gross-o.fee

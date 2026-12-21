@@ -6,8 +6,8 @@
 <title>맥스커머스 MXCM · 시장의 맛을, 문 앞까지</title>
 <meta name="description" content="시장 점포와 함께 메뉴를 발굴하고 상품을 기획합니다. 생산과 포장, 판매와 배송까지 상품의 여정을 따라가 보세요.">
 <link rel="canonical" href="https://dimas-40.github.io/lfai-mxcm/">
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/mark.svg">
+<link rel="icon" href="assets/mxcm/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/mxcm/icon-192.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f9f6ec">
 <meta property="og:title" content="맥스커머스 MXCM · 시장의 맛을, 문 앞까지">
@@ -19,9 +19,11 @@
 <link rel="stylesheet" href="ui/market.css">
 <link rel="stylesheet" href="ui/serving.css">
 <link rel="stylesheet" href="rail/graph.css">
+<link rel="stylesheet" href="ui/company.css">
+<script type="module" src="ui/company.js"></script>
 <script type="module" src="ui/main.js"></script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">본문으로 이동</a>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
  <symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
@@ -32,8 +34,8 @@
 
 <header class="top">
  <div class="wrap row">
-  <a href="./" class="brand" aria-label="맥스커머스 홈"><img src="assets/mark.svg" alt="" width="44" height="44">맥스커머스</a>
-  <nav id="nav" aria-label="주 메뉴"><a href="#business">3D 시장</a><a href="#serving">3D 메뉴</a><a href="#channel">판매 채널</a><a href="#project">지역 협력</a><a href="#contact">입점·제휴</a></nav>
+  <a href="./" class="brand" aria-label="맥스커머스 홈"><img src="assets/mxcm/mark-3d-small.webp" alt="" width="44" height="44"><span>맥스커머스<small lang="en">MAXCOMMERCE</small></span></a>
+  <nav id="nav" aria-label="주 메뉴"><a href="#business">3D 시장</a><a href="#serving">3D 메뉴</a><a href="#symbol">회사·로고</a><a href="#channel">판매 채널</a><a href="#market">지역 협력</a><a href="#film">영상</a><a href="#contact">입점·제휴</a></nav>
   <a class="portal" href="portal/">업무 포털 <svg><use href="#arrow"/></svg></a>
   <button id="burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
  </div>
@@ -99,6 +101,64 @@
  <p class="note">점포와 메뉴는 상품 기획 예시이며, 이미지는 인공지능으로 제작했습니다.</p>
 </div>
 </section>
+<section id="intro" aria-label="맥스커머스 회사 소개">
+ <div class="wrap section">
+  <div class="identity" id="symbol">
+   <figure>
+    <div class="emblem">
+     <img id="dimensional" src="assets/mxcm/mark-3d.webp" alt="기와지붕과 쇼핑 카트를 합친 주황색 맥스커머스 3D 심볼" width="2048" height="2048" loading="lazy">
+     <img id="original" src="assets/mxcm/logo-dark.5700e4f3.webp" alt="맥스커머스 공식 로고 MAXCOMMERCE" width="398" height="100" hidden>
+    </div>
+    <figcaption role="group" aria-label="로고 보기">
+     <button aria-pressed="true" aria-controls="dimensional">3D 심볼</button>
+     <button aria-pressed="false" aria-controls="original">공식 원본</button>
+    </figcaption>
+   </figure>
+   <div class="company-story">
+    <div class="eyebrow"><i></i> 회사 소개 · 브랜드 CI</div>
+    <h2>기와 아래 담은<br>시장 한 바퀴</h2>
+    <p>맥스커머스는 전국 전통시장의 한 끼를 집에서도 즐길 수 있게 만듭니다. 단골이 기억하는 맛을 기준으로 조리법을 다듬고, 포장과 보냉을 거쳐 식탁에 오를 때의 맛까지 살핍니다.</p>
+    <dl class="motif">
+     <div><dt>기와지붕과 처마</dt><dd>전국 전통시장의 가게들</dd></div>
+     <div><dt>쇼핑 카트</dt><dd>점포와 고객을 잇는 온라인 주문</dd></div>
+     <div><dt>속도선</dt><dd>문 앞까지 이어지는 당일·새벽 배송</dd></div>
+     <div><dt>반짝이는 별</dt><dd>새로운 맛의 발견과 신선함</dd></div>
+    </dl>
+    <div class="story-links"><a class="textLink" href="#profile">기업 개요 ↓</a><a class="textLink" href="https://mxcm.co.kr/">공식 홈페이지 ↗</a></div>
+   </div>
+  </div>
+  <div class="company-data">
+   <div id="profile">
+    <h3>기업 개요</h3>
+    <dl>
+     <div><dt>상호</dt><dd>주식회사 맥스커머스 <small lang="en">MAXCOMMERCE CO., LTD.</small></dd></div>
+     <div><dt>대표이사</dt><dd>김은실</dd></div>
+     <div><dt>설립일</dt><dd>2019년 8월 9일</dd></div>
+     <div><dt>본사</dt><dd>서울특별시 마포구 월드컵북로 375, DMC이안상암1단지 803호</dd></div>
+     <div><dt>서비스</dt><dd>전통시장 메뉴 발굴과 상품 기획, 식품 제조와 유통, 온오프라인 판매, 라스트마일 배송</dd></div>
+     <div><dt>주요 사업</dt><dd>응용 소프트웨어 개발·공급, O2O 플랫폼 운영, 전자상거래, 식품 제조·가공, 도소매, 상품 배달·운송·보관</dd></div>
+     <div><dt>사업자번호</dt><dd>480-81-01539</dd></div>
+     <div><dt>통신판매업</dt><dd>제2026-서울마포-2707호</dd></div>
+     <div><dt>태그라인</dt><dd lang="en">Bringing Traditional Market Flavors to Your Doorstep</dd></div>
+    </dl>
+   </div>
+   <div id="org">
+    <h3>실행 체계</h3>
+    <dl>
+     <div><dt>마케팅</dt><dd>시장 맛집과 협업할 메뉴를 찾고 유통사와 판매 계획을 세웁니다.</dd></div>
+     <div><dt>생산</dt><dd>점포의 조리법을 생산 규격으로 옮기고 품질과 공급 물량을 관리합니다.</dd></div>
+     <div><dt>판매</dt><dd>매장 판매와 온라인 상품 운영을 맡고, 현장의 반응을 다음 기획에 반영합니다.</dd></div>
+     <div><dt>관리</dt><dd>회계와 정산을 맡아 상품별·판매처별 수익과 비용을 확인합니다.</dd></div>
+    </dl>
+   </div>
+  </div>
+  <div class="business-steps">
+   <article id="b1"><small>01</small><h3>시장 소싱·상품 발굴</h3><p>생산량을 늘려도 맛이 유지될지, 재료를 꾸준히 구할 수 있을지 살핍니다. 원가를 검토한 뒤 점주와 상호·조리법 사용 범위, 독점 조건과 사용료를 정합니다.</p><a href="#contact" data-inquiry="shop">입점 문의 ↗</a></article>
+   <article id="b2"><small>02</small><h3>상품 기획·생산</h3><p>맛과 식감의 기준을 세우고 OEM·ODM 생산처의 HACCP 적용 여부를 확인합니다. 보관 기간을 시험하고 보냉 포장과 식품 유형, 시장명과 조리일 등 표시 항목을 정합니다.</p><a href="#film">상품·포장 영상 ↓</a></article>
+   <article id="b3"><small>03</small><h3>판매·라스트마일</h3><p>온라인몰과 매장, 팝업 행사에 맞춰 상품을 나눕니다. 새벽 집하 때 포장의 보냉 상태를 검사하고 배송 지역에 맞춰 문 앞까지 전달합니다.</p><a href="#channel">판매 채널 ↓</a></article>
+  </div>
+ </div>
+</section>
 <section id="channel" class="green">
  <div class="wrap section">
   <div class="eyebrow"><i></i> 유통 설계</div><div class="headline"><h2>고객을 만나는 네 가지 길</h2><p>같은 메뉴라도 고객이 구매하고 보관하는 방식에 맞춰 용량과 포장, 출고 단위를 정합니다.</p></div>
@@ -106,18 +166,81 @@
   <button data-onto="5" class="textLink">판매 채널의 관계 살펴보기　↗</button>
  </div>
 </section>
-<section class="wrap section project" id="project">
+<section id="market">
+<div class="wrap section project" id="project">
  <div><div class="eyebrow"><i></i> 지자체·상인회 협력</div><h2>지역의 맛이 <br>시장의 수익으로</h2><p>상인회와 함께 참여 점포를 찾고, 상품 기획과 계약부터 판매와 정산까지 함께합니다. 지역 기획전은 온누리상품권 사용 가능 여부와 정산 방식을 먼저 확인합니다.</p>
   <button class="secondary" data-onto="8">협력 구조 살펴보기 ↗</button></div>
  <div id="faq"></div>
+ <div class="partnership">
+  <h3>전통시장 활성화 사업</h3>
+  <p>지자체와 상인회가 참여 점포를 모집하고, 맥스커머스가 공동 생산·표시·포장 단위를 설계합니다. 판매 플랫폼과 물류사는 주문부터 권역별 배송까지 맡습니다. 이후 상인에게 판매 대금을 정산하고 지자체·상인회와 성과를 공유합니다.</p>
+  <ol><li>시장 선정·진단</li><li>메뉴 발굴·계약</li><li>상품화·규격 정리</li><li>판매 개시</li><li>정산·전국 확산</li></ol>
+  <a class="textLink" href="#contact" data-inquiry="project">우리 시장 참여 문의 ↗</a>
+ </div>
+</div>
 </section>
+<section id="film" aria-labelledby="filmTitle">
+ <div class="wrap section">
+  <div class="eyebrow"><i></i> 브랜드 필름</div>
+  <div class="headline"><h2 id="filmTitle">시장에서 문 앞까지</h2><a href="https://mxcm.co.kr/#film">공식 사이트에서 보기 ↗</a></div>
+  <div class="reels">
+   <a href="https://mxcm.co.kr/assets/video/film-1.f43e75f5.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-1-thumb.dd0d05e7.webp" alt="상인이 배추에 김칫소를 넣는 모습"></span><small>01　브랜드 필름</small><strong>시장의 아침과 상인의 손맛</strong></a>
+   <a href="https://mxcm.co.kr/assets/video/film-2.a179a05a.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-2-thumb.b0a5e125.webp" alt="꽃게 위로 간장을 붓는 모습"></span><small>02　상품과 포장</small><strong>간장게장 한 팩이 되기까지</strong></a>
+   <a href="https://mxcm.co.kr/assets/video/film-3.d0d048f2.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-3-thumb.e5e66295.webp" alt="밤사이 고객에게 상품을 배달하는 모습"></span><small>03　라스트마일</small><strong>시장이 문을 닫은 뒤의 배송</strong></a>
+  </div>
+ </div>
+</section>
+<dialog id="player" aria-labelledby="playing">
+ <div><h3 id="playing"></h3><button type="button" aria-label="영상 닫기" autofocus>×</button></div>
+ <video playsinline controls preload="none"></video>
+ <a href="https://mxcm.co.kr/#film">공식 사이트에서 영상 보기 ↗</a>
+</dialog>
+
 <section class="contact" id="contact">
- <div class="wrap"><div class="eyebrow"><i></i> 입점·제휴</div><h2>함께 만들 메뉴가 있나요?</h2><p>시장과 점포, 제안할 메뉴를 알려주세요. 제안서는 작성 후 파일로 보관할 수 있습니다.</p>
+ <div class="wrap connect">
+ <div><div class="eyebrow"><i></i> 입점·제휴 문의</div><h2>맥스커머스와 함께하기</h2>
+ <p>평일 09:00–18:00 · 토요일, 일요일, 공휴일 휴무</p>
  <div class="contactLinks"><a href="mailto:contact@mxcm.co.kr">contact@mxcm.co.kr</a><a href="tel:+827077041233">070-7704-1233</a></div>
- <button class="btn" id="offer">제안서 작성 <svg><use href="#arrow"/></svg></button></div>
+ <button class="btn" id="offer">메뉴 제안서 작성 <svg><use href="#arrow"/></svg></button>
+ <small>제안서는 파일로 저장하거나 메일 앱으로 보낼 수 있습니다.</small></div>
+ <div class="topics">
+  <label for="inquiry">어떤 일로 문의하시나요?</label>
+  <select id="inquiry">
+   <option value="shop">시장 상인·맛집 점주 입점</option>
+   <option value="sales">유통 채널·행사 제안</option>
+   <option value="project">전통시장 활성화 프로젝트 (지자체·상인회)</option>
+   <option value="factory">생산·OEM/ODM 파트너</option>
+   <option value="delivery">물류·배송 파트너</option>
+   <option value="ir">투자·IR</option>
+   <option value="career">채용</option>
+  </select>
+  <p id="inquiryHint" aria-live="polite">시장명과 점포명, 대표 메뉴를 알려주세요.</p>
+  <div class="contactLinks"><a id="mailInquiry" href="mailto:contact@mxcm.co.kr">메일 작성 ↗</a>
+   <a href="https://mxcm.co.kr/#contact">공식 문의 양식 ↗</a></div>
+ </div>
+ </div>
 </section>
 </main>
-<footer class="wrap bottom"><a class="brand" href="./"><img src="assets/mark.svg" alt="" width="31" height="31">맥스커머스</a><span>© 2026 MXCM</span><a href="portal/">업무 포털 ↗</a><a href="#main">위로 ↑</a></footer>
+<footer>
+<div class="wrap site-switch">
+ <b>전체 메뉴</b><label hidden><input id="official" type="checkbox"> 공식 홈페이지에서 열기 ↗</label>
+</div>
+<div class="wrap directory" role="navigation" aria-label="전체 메뉴">
+ <div><b>회사</b>
+  <a href="#intro">회사 소개</a><a href="#symbol">브랜드·CI</a><a href="#profile">기업 개요</a><a href="#org">실행 체계</a>
+ </div>
+ <div><b>사업</b>
+  <a href="#b1">시장 소싱·상품 발굴</a><a href="#b2">상품 기획·생산</a><a href="#b3">판매·라스트마일</a><a href="#channel">판매 채널</a>
+ </div>
+ <div><b>프로젝트</b>
+  <a href="#market">전통시장 활성화</a><a href="#film">브랜드 필름</a>
+ </div>
+ <div><b>문의</b>
+  <a href="#contact" data-inquiry="shop">입점·제휴 문의</a><a href="#contact" data-inquiry="project">지자체·상인회</a><a href="#contact" data-inquiry="ir">투자·채용</a>
+ </div>
+</div>
+<p class="wrap policies">이용약관 · 개인정보 처리방침 · 이메일 무단 수집 거부는 <a href="https://mxcm.co.kr/#contact">맥스커머스 공식 사이트 하단 ↗</a>에서 확인하세요.</p>
+<div class="wrap bottom"><a class="brand" href="./"><img src="assets/mxcm/mark-3d-small.webp" alt="" width="31" height="31">맥스커머스</a><span>© 2026 MXCM</span><a href="portal/">업무 포털 ↗</a><a href="#top">위로 ↑</a></div></footer>
 <dialog class="sheet" id="dish"><button data-close class="x" aria-label="닫기">×</button><div id="dishInfo"></div></dialog>
 <dialog class="sheet" id="proposal" aria-labelledby="proposalName">
  <button data-close class="x" aria-label="닫기">×</button>
@@ -137,7 +260,7 @@
 </dialog>
 <dialog id="ledger" aria-labelledby="graphTitle">
  <div class="kg-head">
-  <div class="kg-brand"><img width="30" height="30" src="assets/mark.svg" alt="">MXCM</div>
+  <div class="kg-brand"><img width="30" height="30" src="assets/mxcm/mark-3d-small.webp" alt="">MXCM</div>
   <h2 id="graphTitle">상품 온톨로지</h2>
   <span class="kg-demo">DEMO</span>
   <button class="close" aria-label="관계도 닫기"><span>닫기</span><svg><use href="#cross"/></svg></button>

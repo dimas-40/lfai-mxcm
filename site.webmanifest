@@ -9,6 +9,6 @@
   "theme_color": "#f9f6ec",
   "lang": "ko",
   "icons": [
-    { "src": "assets/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "assets/mxcm/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
   ]
 }
