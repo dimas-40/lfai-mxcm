@@ -3,7 +3,7 @@ import {products} from '../ui/content.js'
 import {orders} from './packing.js'
 import {baseline} from '../portal/practice.js'
 
-const article=orders.map((row,i)=>({
+export const article=orders.map((row,i)=>({
  ...row, merchant:products[i][0], name:products[i][1], intro:products[i][2],
  details:products[i][3], sku:['RICE-02','MANDU-06','SOUP-01'][i],
  price:[8500,baseline.price,9600][i]
@@ -12,19 +12,36 @@ const won=x=>x.toLocaleString('ko-KR')+'원'
 const $=s=>document.getElementById(s)
 const button=(cmd,title,cl='')=>'<button class="'+cl+'" data-shop="'+cmd+'">'+title+'</button>'
 const deepLink=p=>new URL('./?sku='+p.sku,location.href).href
-const product=(p)=>'<img alt="" src="../assets/'+p.image+'.webp">'
+const base=new URL('../',import.meta.url)
+const product=p=>'<img alt="" src="'+base+'assets/'+p.image+'.webp">'
 const unit=p=>p.size+p.unit+' 한 '+(p.pack==='봉'?'봉지':'팩')
 const row=(s,a)=>'<div class="bill"><span>'+s+'</span><b>'+a+'</b></div>'
 const method=id=>id==='popup'?'백화점 팝업 수령':'새벽배송'
-export const settlement=n=>'../portal/?sku=MANDU-06&packs='+n+'#order'
+export const settlement=n=>base+'portal/?sku=MANDU-06&packs='+n+'#order'
 
-export function mountShop(overlay,film){
+export function mountShop(overlay,film,update=()=>{}){
  const modal=$('shop'),aisle=$('aisle'),qty=article.map(()=>0),hearts=new Set()
  let page='list',selected=1,pick='delivery',last,source,onlySaved=false
  const count=()=>qty.reduce((a,b)=>a+b,0)
  const total=()=>qty.reduce((a,n,i)=>a+n*article[i].price,0)
  const heart=i=>button('star'+i,hearts.has(i)?'♥ 찜 해제':'♡ 찜하기','heart')
+ // Only synthetic quantities and validated choices cross the two pages in this tab.
+ const storageKey='mxcm-demo-basket-v2'
+ const valid=q=>Array.isArray(q)&&q.length===article.length&&q.every(n=>Number.isInteger(n)&&n>=0&&n<=12)
+ function restore(){
+  try{
+   const data=JSON.parse(sessionStorage.getItem(storageKey))
+   if(!data||!valid(data.items))return
+   data.items.forEach((n,i)=>qty[i]=n)
+   pick=data.pick==='popup'?'popup':'delivery'
+   hearts.clear()
+   for(const i of article.keys())if(data.hearts?.includes(i))hearts.add(i)
+   source=['만두 대장','시장 사장님'].flatMap(actor=>['popup','delivery'].map(id=>actor+' · '+method(id))).find(title=>title===data.source)
+  }catch{}
+ }
  function badge(){
+  try{sessionStorage.setItem(storageKey,JSON.stringify({items:qty,hearts:[...hearts],pick,source}))}catch{}
+  update(qty.slice(),count(),total())
   $('count').textContent=count()
   $('count').hidden=!count()
   $('basket').setAttribute('aria-label','장보기 · 장바구니 '+count()+'팩')
@@ -55,7 +72,7 @@ export function mountShop(overlay,film){
    out='<div class="shopActions">'+button('filter',onlySaved?'전체 메뉴':'찜한 메뉴 · '+hearts.size)+recent+cart+'</div>'
    out+='<div class="tiles">'+article.map((_,i)=>!onlySaved||hearts.has(i)?item(i):'').join('')+'</div>'
    if(onlySaved&&!hearts.size)out+='<p>아직 찜한 상품이 없습니다.</p>'
-   out+='<div class="shopActions">'+button('play','손만두 광고 연출하기')+'<a href="../#contact">입점·제휴 문의 ↗</a></div>'
+   out+='<div class="shopActions">'+button('play','손만두 광고 연출하기')+'<a href="'+base+'company.html#contact">입점·제휴 문의 ↗</a></div>'
   }else if(page==='detail'){
    out='<div class="details">'+product(p)+'<div><small>'+p.merchant+' · '+p.sku+'</small><h3>'+unit(p)+' · '+won(p.price)+'</h3><p>'+p.intro+'</p><p>'+p.details+'</p><div class="tileActions">'+heart(selected)+button('copy','상품 링크 복사')+'</div>'+'</div></div>'+
     '<div class="shopActions">'+list+cart+button('add'+selected,'담기'+(qty[selected]?' ('+qty[selected]+')':''),'primary')+'</div>'
@@ -124,7 +141,12 @@ export function mountShop(overlay,film){
  $('basket').onclick=()=>{onlySaved=false;open()}
  $('shopClose').onclick=()=>modal.close()
  modal.onclose=overlay
+ restore();badge()
+ addEventListener('pageshow',e=>{if(e.persisted){restore();badge();if(modal.open)render(page)}})
  return {
+  cart:()=>open('cart'),
+  detail(i){selected=i;open('detail')},
+  put(i){const msg=add(i,1);badge();return msg},
   fromLink(){
    const key=new URLSearchParams(location.search).get('sku')
    const i=article.findIndex(p=>p.sku===key)

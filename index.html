@@ -1,334 +1,139 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko" data-host="pages">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>맥스커머스 MXCM · 시장의 맛을, 문 앞까지</title>
-<meta name="description" content="시장 점포와 함께 메뉴를 발굴하고 상품을 기획합니다. 생산과 포장, 판매와 배송까지 상품의 여정을 따라가 보세요.">
+<title>맥스커머스 MXCM · 디지털 장터</title>
+<meta name="theme-color" content="#0c0e13">
+<meta name="description" content="디지털 배우 박씨와 만나는 전통시장. 시장 게임에서 손만두를 포장하고, 광고를 연출하고, 오늘의 메뉴를 장바구니에 담아 보세요.">
 <link rel="canonical" href="https://dimas-40.github.io/lfai-mxcm/">
-<link rel="icon" href="assets/mxcm/icon-192.png" type="image/png">
+<meta property="og:title" content="맥스커머스 · 시장의 맛을, 문 앞까지">
+<meta property="og:description" content="박씨와 함께 야시장을 탐험하고 오늘의 광고를 직접 연출해 보세요.">
+<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/studio/market-night.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/mxcm/icon-192.png">
 <link rel="apple-touch-icon" href="assets/mxcm/icon-192.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#f9f6ec">
-<meta property="og:title" content="맥스커머스 MXCM · 시장의 맛을, 문 앞까지">
-<meta property="og:description" content="전통시장 한 끼가 상품이 되는 다섯 단계를 입체 지도로 만나보세요.">
-<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/assets/market.webp">
-<meta property="og:type" content="website">
-<link rel="preload" href="assets/myeongjo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="ui/site.css">
-<link rel="stylesheet" href="ui/market.css">
-<link rel="stylesheet" href="ui/serving.css">
-<link rel="stylesheet" href="rail/graph.css">
-<link rel="stylesheet" href="ui/company.css">
-<script type="module" src="ui/company.js"></script>
-<script type="module" src="ui/seal.js"></script>
-<script type="module" src="ui/main.js"></script>
+<script>
+// Preserve old bookmarks, selection parameters and graph drill-downs.
+function routeBookmark(){
+ if(/^#(?:business|serving|menu|symbol|channel|market|film|contact|b[123]|org|profile|intro|project|graph|ledger|dishes|proposal|faq)(?:\/|$)/.test(location.hash))
+  location.replace('company.html'+location.search+location.hash)
+}
+routeBookmark()
+addEventListener('hashchange',routeBookmark)
+</script>
+<link rel="preload" href="studio/market-night.webp" as="image" fetchpriority="high">
+<link rel="preload" href="studio/host.webp" as="image">
+<link rel="stylesheet" href="ui/type.css">
+<link rel="stylesheet" href="parcel/shop.css">
+<link rel="stylesheet" href="studio/home.css">
+<script type="module" src="studio/home.js"></script>
 </head>
-<body id="top">
+<body>
 <a class="skip" href="#main">본문으로 이동</a>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
- <symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
- <symbol id="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
- <symbol id="nodes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m4 15 6-8m4 0 6 8M8 18h8"/></symbol>
- <symbol id="cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-out"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-right"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-arrow"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-menu"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-bag"><path d="M4.8 7h14.4L21 20.1a1.4 1.4 0 0 1-1.4 1.5H4.4A1.4 1.4 0 0 1 3 20.1ZM8.5 9.5v-4a3.5 3.5 0 0 1 7 0v4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-play"><path d="M5 4.5a1.4 1.4 0 0 1 2.1-1.2l13 7.5a1.4 1.4 0 0 1 0 2.4l-13 7.5A1.4 1.4 0 0 1 5 19.5Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-talk"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-pause"><path d="M8 5v14m8-14v14" stroke-width="3.4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-stop"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-plus"><path d="M5 12h14m-7-7v14"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-full"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-back"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-wave"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6" stroke-width="2.3"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-note"><path d="M9 18V6l12-3v12M9 10l12-3"/><ellipse cx="5.9" cy="18.3" rx="3.1" ry="2.6"/><ellipse cx="17.9" cy="15.3" rx="3.1" ry="2.6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-store"><path d="m2 10 2.5-6h15l2.5 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM4 13v8h16v-8M9 21v-5h6v5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-close"><path d="m5 5 14 14M5 19 19 5"/></symbol>
 </svg>
-
-<header class="top">
- <div class="wrap row">
-  <a href="./" class="brand" aria-label="맥스커머스 홈"><img src="assets/mxcm/mark-3d-small.webp" alt="" width="44" height="44"><span>맥스커머스<small lang="en">MAXCOMMERCE</small></span></a>
-  <nav id="nav" aria-label="주 메뉴"><a href="#business">3D 시장</a><a href="#serving">3D 메뉴</a><a href="#symbol">3D 로고</a><a href="#channel">판매 채널</a><a href="#market">지역 협력</a><a href="#film">영상</a><a href="#contact">입점·제휴</a></nav>
-  <a class="portal" href="portal/">업무 포털 <svg><use href="#arrow"/></svg></a>
-  <button id="burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+<header class="mast">
+ <div class="shell">
+  <a href="./" class="logo" aria-label="맥스커머스 홈"><img src="assets/mxcm/mark-3d-small.webp" width="46" height="46" alt=""><span>맥스커머스<small lang="en">MAXCOMMERCE</small></span></a>
+  <nav aria-label="주 메뉴">
+   <a href="./" aria-current="page">홈</a>
+   <a href="parcel/">장터 게임</a>
+   <button data-catalog>장보기</button>
+   <a href="parcel/?start=studio">광고 스튜디오</a>
+   <a href="company.html#intro">회사 소개</a>
+  </nav>
+  <div class="access">
+   <a class="partner" href="company.html#contact">입점·제휴 <svg><use href="#i-out"/></svg></a>
+   <button id="basket" aria-label="장바구니" aria-haspopup="dialog"><svg><use href="#i-bag"/></svg><b id="count" hidden>0</b></button>
+   <button id="menuBtn" aria-label="전체 메뉴" aria-haspopup="dialog"><svg><use href="#i-menu"/></svg></button>
+  </div>
  </div>
 </header>
-<main id="main">
-<section class="hero" id="business" aria-label="입체 시장과 상품화 과정">
- <div class="sky" aria-hidden="true"><i></i><canvas id="threads"></canvas></div>
- <div class="world wrap">
-  <div class="intro">
-   <a class="eyebrow" href="parcel/" style="min-height:44px;text-decoration:underline;text-underline-offset:5px"><i></i> 상자 속 장터 · 게임으로 장보기 ↗</a>
-   <h1>시장의 맛을,<br>문 앞까지<span>.</span></h1>
-   <p>점포에서 만난 한 끼가 상품이 되어<br>집에 닿기까지, 장터를 따라가 보세요.</p>
-   <div class="actions"><button id="tour" class="btn"><svg><use href="#cube"/></svg><span>시장 둘러보기</span></button><button class="secondary" data-onto=""><svg><use href="#nodes"/></svg>3D 관계도</button></div>
-   <div class="quick-tours"><a class="goFood" href="#serving"><i><img src="assets/dumplings.webp" alt=""></i>손만두 3D로 보기 <svg><use href="#arrow"/></svg></a><a class="goFood seal-shortcut" href="#symbol"><img src="assets/mxcm/mark-3d-small.webp" width="34" height="34" alt="">3D 로고 <svg><use href="#arrow"/></svg></a></div>
-  </div>
-  <div class="viewer">
-   <div class="scene" id="scene">
-    <div class="ground"></div>
-    <canvas tabindex="0" aria-label="시장 입체 모형. 건물이나 차를 선택하세요. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소합니다."></canvas>
-    <div id="markers"></div>
-    <div id="sealFlight" hidden></div>
-    <button type="button" id="sealStop" hidden><span>메뉴 발굴</span>　·　로고로 돌아가기 ×</button>
-    <div class="sceneFoot">
-     <div class="signature"><span data-engine>시장 모형</span><span class="guide">끌어서 회전 · 건물 선택</span></div>
-     <div class="camera">
-      <button data-light aria-pressed="false" title="낮과 밤 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19.5 15a8 8 0 0 1-10-11A8.6 8.6 0 1 0 19.5 15Z"/><path d="M17 3v6m-3-3h6"/></svg><span>야시장</span></button>
-      <button data-spin aria-label="움직임 멈춤">Ⅱ</button><button data-zoom=".85" aria-label="축소">−</button><button data-zoom="1.18" aria-label="확대">+</button>
-      <button data-reset title="전체 시장 보기" aria-label="시점 초기화">↺</button>
-     </div>
-     <button id="expand" title="크게 보기" aria-label="크게 보기" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+<main id="main" class="shell">
+ <div class="front">
+  <section class="studio" id="stage" aria-label="디지털 배우 야시장 무대">
+   <canvas id="night" aria-hidden="true"></canvas>
+   <div class="shade"></div>
+   <div id="performer">
+    <img class="cover" src="studio/host.webp" width="740" height="884" alt="검은 정장 차림의 디지털 배우 박씨">
+    <div id="frame" aria-hidden="true"></div>
+    <button type="button" id="actorHit" aria-label="박씨와 인사하기, 좌우로 끌어 방향 조절" title="눌러서 인사하기"></button>
+   </div>
+   <div class="copy">
+    <div class="showName"><svg><use href="#i-wave"/></svg>디지털 배우 박씨<span></span>야시장 무대</div>
+    <h1>시장의 맛을,<br><em>문 앞까지.</em></h1>
+    <p>전통시장의 한 끼가 우리 집에 오기까지</p>
+    <div class="cta">
+     <a class="launch" href="parcel/"><svg><use href="#i-play"/></svg>장터 게임 시작</a>
+     <button id="listen" aria-pressed="false"><svg><use href="#i-talk"/></svg><span>안내 듣기</span></button>
     </div>
    </div>
-  </div>
- </div>
- <div class="wrap route">
-  <div class="steps" id="stages" role="group" aria-label="상품화 단계"></div>
-  <div id="explanation" aria-live="polite"></div>
- </div>
-</section>
-<section id="menu" class="foodSection"><div id="serving" aria-label="음식 사진과 상품화 과정">
- <div class="tasting wrap">
-  <div class="dishIntro">
-   <div class="eyebrow"><i></i> 한 접시가 상품이 되기까지</div>
-   <h2 id="dishName">손으로 빚은 만두</h2>
-   <div id="picks" role="group" aria-label="메뉴 선택"></div>
-  </div>
-  <div class="stageFood">
-   <div id="tabletop">
-    <canvas id="porcelain" tabindex="0" aria-label="음식 모형. 드래그하거나 방향키를 눌러 시점을 바꾸세요."></canvas>
-    <canvas id="orbit" aria-hidden="true"></canvas>
-    <div id="points" role="group" aria-label="사진 속 상품화 단계"></div>
-   </div>
-   <div class="dishTools"><small id="dishEngine">메뉴 사진</small><span id="dishHint">사진 위 지점을 선택하세요</span><button id="dishPlay" aria-label="자동 회전">Ⅱ</button><button id="dishReset" aria-label="접시 시점 초기화">↺</button></div>
-  </div>
-  <div class="dishStory">
-   <div id="narrative" aria-live="polite"></div>
-   <div class="paths"><button id="dishMap" data-onto="2"><svg><use href="#nodes"/></svg> 연관 업무</button><a href="portal/#order">손만두 주문 실습 <svg><use href="#arrow"/></svg></a></div>
-  </div>
- </div>
-</div>
-<div class="wrap section">
- <div class="chapter"><img src="assets/knot.svg" width="75" height="42" alt=""><h2>장터에서 만난 세 가지 맛</h2>
- <p>시장의 대표 메뉴를 집에서 즐기는 한 끼로 기획했습니다.</p></div>
- <div id="dishes" class="dishes"></div>
- <p class="note">점포와 메뉴는 상품 기획 예시이며, 이미지는 인공지능으로 제작했습니다.</p>
-</div>
-</section>
-<section id="intro" aria-label="맥스커머스 회사 소개">
- <div class="wrap section">
-  <div class="identity" id="symbol">
-   <figure id="sealStage">
-    <div class="seal-label"><b>MAXCOMMERCE</b><span id="sealEngine">3D 렌더 이미지</span></div>
-    <div class="emblem">
-     <div id="dimensional"><img src="assets/mxcm/mark-3d.webp" alt="기와지붕과 쇼핑 카트를 합친 주황색 맥스커머스 3D 심볼" width="2048" height="2048" loading="lazy">
-      <canvas id="sealView" width="640" height="640" tabindex="0" aria-label="입체 심볼. 드래그 또는 방향키로 회전, 두 손가락 또는 더하기와 빼기로 크기 조절, 홈 키로 처음 보기"></canvas>
-     </div>
-     <img id="original" src="assets/mxcm/logo-dark.5700e4f3.webp" alt="맥스커머스 공식 로고 MAXCOMMERCE" width="398" height="100" hidden>
+   <div id="caption" role="status" hidden></div>
+   <div class="stageBar">
+    <div class="tools">
+     <button id="dance" aria-pressed="false"><svg><use href="#i-note"/></svg><span>댄스 공연</span></button>
+     <button id="freeze" aria-label="무대 정지" title="무대 정지"><svg><use href="#i-pause"/></svg></button>
+     <button id="expandScene" aria-label="무대 크게 보기" title="무대 크게 보기"><svg><use href="#i-full"/></svg></button>
     </div>
-    <div id="sealTools">
-     <div class="seal-buttons">
-      <button id="sealSpin" type="button" aria-pressed="false">자동 회전</button>
-      <button id="sealSplit" type="button" aria-pressed="false">분해</button>
-      <button id="sealMinus" type="button" aria-label="로고 축소">−</button>
-      <button id="sealPlus" type="button" aria-label="로고 확대">+</button>
-      <button id="sealReset" type="button" aria-label="로고 처음 보기">↺</button>
-     </div>
-     <button id="sealFly" type="button">로고와 장터 한 바퀴 <svg><use href="#arrow"/></svg></button>
-    </div>
-    <figcaption role="group" aria-label="로고 보기">
-     <button aria-pressed="true" aria-controls="dimensional">3D 심볼</button>
-     <button aria-pressed="false" aria-controls="original">공식 원본</button>
-    </figcaption>
-   </figure>
-   <div class="company-story">
-    <div class="eyebrow"><i></i> 회사 소개 · 브랜드 CI</div>
-    <h2>기와 아래 담은<br>시장 한 바퀴</h2>
-    <p>맥스커머스는 전국 전통시장의 한 끼를 집에서도 즐길 수 있게 만듭니다. 단골이 기억하는 맛을 기준으로 조리법을 다듬고, 포장과 보냉을 거쳐 식탁에 오를 때의 맛까지 살핍니다.</p>
-    <dl class="motif">
-     <div><dt>기와지붕과 처마</dt><dd>전국 전통시장의 가게들</dd></div>
-     <div><dt>쇼핑 카트</dt><dd>점포와 고객을 잇는 온라인 주문</dd></div>
-     <div><dt>속도선</dt><dd>문 앞까지 이어지는 당일·새벽 배송</dd></div>
-     <div><dt>반짝이는 별</dt><dd>새로운 맛의 발견과 신선함</dd></div>
-    </dl>
-    <div class="story-links"><a class="textLink" href="#profile">기업 개요 ↓</a><a class="textLink" href="https://mxcm.co.kr/">공식 홈페이지 ↗</a></div>
    </div>
+  </section>
+  <section class="market" aria-labelledby="marketTitle">
+   <div class="sectionHead"><h2 id="marketTitle"><svg><use href="#i-store"/></svg>오늘의 장터</h2><button data-catalog>전체 보기 <svg><use href="#i-right"/></svg></button></div>
+   <div id="products"></div>
+   <button id="toBag"><svg><use href="#i-bag"/></svg><span>장바구니 보기</span><svg><use href="#i-arrow"/></svg></button>
+  </section>
+ </div>
+ <section class="spaces" aria-label="체험 공간">
+  <div class="sectionHead"><h2>빠른 이동</h2><button id="all"><svg><use href="#i-grid"/></svg>전체 메뉴</button></div>
+  <div class="tilesRow">
+   <a class="tile tour" href="company.html#business"><div><h3>3D 시장 투어</h3><p>시장의 다섯 단계</p></div><svg><use href="#i-arrow"/></svg><i></i></a>
+   <a class="tile movie" href="parcel/?start=studio"><div><h3>광고 스튜디오</h3><p>나만의 숏폼 연출</p></div><svg><use href="#i-arrow"/></svg><i></i></a>
+   <a class="tile gift" href="parcel/"><div><h3>상자 속 장터</h3><p>손만두 포장 게임</p></div><svg><use href="#i-arrow"/></svg><i></i></a>
+   <a class="tile portal" href="portal/"><div><h3>업무 포털</h3><p>주문부터 정산까지</p></div><svg><use href="#i-arrow"/></svg><i></i></a>
   </div>
-  <div class="company-data">
-   <div id="profile">
-    <h3>기업 개요</h3>
-    <dl>
-     <div><dt>상호</dt><dd>주식회사 맥스커머스 <small lang="en">MAXCOMMERCE CO., LTD.</small></dd></div>
-     <div><dt>대표이사</dt><dd>김은실</dd></div>
-     <div><dt>설립일</dt><dd>2019년 8월 9일</dd></div>
-     <div><dt>본사</dt><dd>서울특별시 마포구 월드컵북로 375, DMC이안상암1단지 803호</dd></div>
-     <div><dt>서비스</dt><dd>전통시장 메뉴 발굴과 상품 기획, 식품 제조와 유통, 온오프라인 판매, 라스트마일 배송</dd></div>
-     <div><dt>주요 사업</dt><dd>응용 소프트웨어 개발·공급, O2O 플랫폼 운영, 전자상거래, 식품 제조·가공, 도소매, 상품 배달·운송·보관</dd></div>
-     <div><dt>사업자번호</dt><dd>480-81-01539</dd></div>
-     <div><dt>통신판매업</dt><dd>제2026-서울마포-2707호</dd></div>
-     <div><dt>태그라인</dt><dd lang="en">Bringing Traditional Market Flavors to Your Doorstep</dd></div>
-    </dl>
-   </div>
-   <div id="org">
-    <h3>실행 체계</h3>
-    <dl>
-     <div><dt>마케팅</dt><dd>시장 맛집과 협업할 메뉴를 찾고 유통사와 판매 계획을 세웁니다.</dd></div>
-     <div><dt>생산</dt><dd>점포의 조리법을 생산 규격으로 옮기고 품질과 공급 물량을 관리합니다.</dd></div>
-     <div><dt>판매</dt><dd>매장 판매와 온라인 상품 운영을 맡고, 현장의 반응을 다음 기획에 반영합니다.</dd></div>
-     <div><dt>관리</dt><dd>회계와 정산을 맡아 상품별·판매처별 수익과 비용을 확인합니다.</dd></div>
-    </dl>
-   </div>
-  </div>
-  <div class="business-steps">
-   <article id="b1"><small>01</small><h3>시장 소싱·상품 발굴</h3><p>생산량을 늘려도 맛이 유지될지, 재료를 꾸준히 구할 수 있을지 살핍니다. 원가를 검토한 뒤 점주와 상호·조리법 사용 범위, 독점 조건과 사용료를 정합니다.</p><a href="#contact" data-inquiry="shop">입점 문의 ↗</a></article>
-   <article id="b2"><small>02</small><h3>상품 기획·생산</h3><p>맛과 식감의 기준을 세우고 OEM·ODM 생산처의 HACCP 적용 여부를 확인합니다. 보관 기간을 시험하고 보냉 포장과 식품 유형, 시장명과 조리일 등 표시 항목을 정합니다.</p><a href="#film">상품·포장 영상 ↓</a></article>
-   <article id="b3"><small>03</small><h3>판매·라스트마일</h3><p>온라인몰과 매장, 팝업 행사에 맞춰 상품을 나눕니다. 새벽 집하 때 포장의 보냉 상태를 검사하고 배송 지역에 맞춰 문 앞까지 전달합니다.</p><a href="#channel">판매 채널 ↓</a></article>
-  </div>
- </div>
-</section>
-<section id="channel" class="green">
- <div class="wrap section">
-  <div class="eyebrow"><i></i> 유통 설계</div><div class="headline"><h2>고객을 만나는 네 가지 길</h2><p>같은 메뉴라도 고객이 구매하고 보관하는 방식에 맞춰 용량과 포장, 출고 단위를 정합니다.</p></div>
-  <div id="channels" class="channels"></div>
-  <button data-onto="5" class="textLink">판매 채널의 관계 살펴보기　↗</button>
- </div>
-</section>
-<section id="market">
-<div class="wrap section project" id="project">
- <div><div class="eyebrow"><i></i> 지자체·상인회 협력</div><h2>지역의 맛이 <br>시장의 수익으로</h2><p>상인회와 함께 참여 점포를 찾고, 상품 기획과 계약부터 판매와 정산까지 함께합니다. 지역 기획전은 온누리상품권 사용 가능 여부와 정산 방식을 먼저 확인합니다.</p>
-  <button class="secondary" data-onto="8">협력 구조 살펴보기 ↗</button></div>
- <div id="faq"></div>
- <div class="partnership">
-  <h3>전통시장 활성화 사업</h3>
-  <p>지자체와 상인회가 참여 점포를 모집하고, 맥스커머스가 공동 생산·표시·포장 단위를 설계합니다. 판매 플랫폼과 물류사는 주문부터 권역별 배송까지 맡습니다. 이후 상인에게 판매 대금을 정산하고 지자체·상인회와 성과를 공유합니다.</p>
-  <ol><li>시장 선정·진단</li><li>메뉴 발굴·계약</li><li>상품화·규격 정리</li><li>판매 개시</li><li>정산·전국 확산</li></ol>
-  <a class="textLink" href="#contact" data-inquiry="project">우리 시장 참여 문의 ↗</a>
- </div>
-</div>
-</section>
-<section id="film" aria-labelledby="filmTitle">
- <div class="wrap section">
-  <div class="eyebrow"><i></i> 브랜드 필름</div>
-  <div class="headline"><h2 id="filmTitle">시장에서 문 앞까지</h2><a href="https://mxcm.co.kr/#film">공식 사이트에서 보기 ↗</a></div>
-  <div class="reels">
-   <a href="https://mxcm.co.kr/assets/video/film-1.f43e75f5.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-1-thumb.dd0d05e7.webp" alt="상인이 배추에 김칫소를 넣는 모습"></span><small>01　브랜드 필름</small><strong>시장의 아침과 상인의 손맛</strong></a>
-   <a href="https://mxcm.co.kr/assets/video/film-2.a179a05a.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-2-thumb.b0a5e125.webp" alt="꽃게 위로 간장을 붓는 모습"></span><small>02　상품과 포장</small><strong>간장게장 한 팩이 되기까지</strong></a>
-   <a href="https://mxcm.co.kr/assets/video/film-3.d0d048f2.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-3-thumb.e5e66295.webp" alt="밤사이 고객에게 상품을 배달하는 모습"></span><small>03　라스트마일</small><strong>시장이 문을 닫은 뒤의 배송</strong></a>
-  </div>
- </div>
-</section>
-<dialog id="player" aria-labelledby="playing">
- <div><h3 id="playing"></h3><button type="button" aria-label="영상 닫기" autofocus>×</button></div>
- <video playsinline controls preload="none"></video>
- <a href="https://mxcm.co.kr/#film">공식 사이트에서 영상 보기 ↗</a>
-</dialog>
-
-<section class="contact" id="contact">
- <div class="wrap connect">
- <div><div class="eyebrow"><i></i> 입점·제휴 문의</div><h2>맥스커머스와 함께하기</h2>
- <p>평일 09:00–18:00 · 토요일, 일요일, 공휴일 휴무</p>
- <div class="contactLinks"><a href="mailto:contact@mxcm.co.kr">contact@mxcm.co.kr</a><a href="tel:+827077041233">070-7704-1233</a></div>
- <button class="btn" id="offer">메뉴 제안서 작성 <svg><use href="#arrow"/></svg></button>
- <small>제안서는 파일로 저장하거나 메일 앱으로 보낼 수 있습니다.</small></div>
- <div class="topics">
-  <label for="inquiry">어떤 일로 문의하시나요?</label>
-  <select id="inquiry">
-   <option value="shop">시장 상인·맛집 점주 입점</option>
-   <option value="sales">유통 채널·행사 제안</option>
-   <option value="project">전통시장 활성화 프로젝트 (지자체·상인회)</option>
-   <option value="factory">생산·OEM/ODM 파트너</option>
-   <option value="delivery">물류·배송 파트너</option>
-   <option value="ir">투자·IR</option>
-   <option value="career">채용</option>
-  </select>
-  <p id="inquiryHint" aria-live="polite">시장명과 점포명, 대표 메뉴를 알려주세요.</p>
-  <div class="contactLinks"><a id="mailInquiry" href="mailto:contact@mxcm.co.kr">메일 작성 ↗</a>
-   <a href="https://mxcm.co.kr/#contact">공식 문의 양식 ↗</a></div>
- </div>
- </div>
-</section>
+ </section>
+ <noscript>무대와 장바구니에는 자바스크립트가 필요합니다. <a href="company.html">회사 안내</a></noscript>
 </main>
-<footer>
-<div class="wrap site-switch">
- <b>전체 메뉴</b><label hidden><input id="official" type="checkbox"> 공식 홈페이지에서 열기 ↗</label>
-</div>
-<div class="wrap directory" role="navigation" aria-label="전체 메뉴">
- <div><b>회사</b>
-  <a href="#intro">회사 소개</a><a href="#symbol">브랜드·CI</a><a href="#profile">기업 개요</a><a href="#org">실행 체계</a>
- </div>
- <div><b>사업</b>
-  <a href="#b1">시장 소싱·상품 발굴</a><a href="#b2">상품 기획·생산</a><a href="#b3">판매·라스트마일</a><a href="#channel">판매 채널</a>
- </div>
- <div><b>프로젝트</b>
-  <a href="#market">전통시장 활성화</a><a href="#film">브랜드 필름</a>
- </div>
- <div><b>문의</b>
-  <a href="#contact" data-inquiry="shop">입점·제휴 문의</a><a href="#contact" data-inquiry="project">지자체·상인회</a><a href="#contact" data-inquiry="ir">투자·채용</a>
- </div>
-</div>
-<p class="wrap policies">이용약관 · 개인정보 처리방침 · 이메일 무단 수집 거부는 <a href="https://mxcm.co.kr/#contact">맥스커머스 공식 사이트 하단 ↗</a>에서 확인하세요.</p>
-<div class="wrap bottom"><a class="brand" href="./"><img src="assets/mxcm/mark-3d-small.webp" alt="" width="31" height="31">맥스커머스</a><span>© 2026 MXCM</span><a href="portal/">업무 포털 ↗</a><a href="#top">위로 ↑</a></div></footer>
-<dialog class="sheet" id="dish"><button data-close class="x" aria-label="닫기">×</button><div id="dishInfo"></div></dialog>
-<dialog class="sheet" id="proposal" aria-labelledby="proposalName">
- <button data-close class="x" aria-label="닫기">×</button>
- <div class="eyebrow">MXCM　 /　입점·제휴</div><h2 id="proposalName">메뉴 제안서</h2>
- <p id="method"></p>
- <form id="draft" method="dialog">
-  <label>시장명<input name="market" maxlength="60" required placeholder="예시시장"></label>
-  <label>점포 또는 단체명<input name="shop" maxlength="60" required placeholder="예시상회"></label>
-  <label>대표 메뉴<input name="name" maxlength="60" required placeholder="들깨 수제비"></label>
-  <label>회신 이메일<input name="contact" maxlength="100" type="email" autocomplete="email" required></label>
-  <label>특징과 협력 희망 사항<input name="detail" maxlength="350" placeholder="메뉴의 장점과 원하는 판매 방식"></label>
-  <small>연락처 외 개인정보, 비밀 조리법, 계약 정보는 적지 마세요.</small>
-  <label id="consent" hidden><input type="checkbox" name="consent">제안 검토와 회신을 위해 위 정보를 MXCM에 전달합니다.</label>
-  <div class="actions"><button type="submit" class="btn" id="send">메일 작성</button><button class="secondary" id="download" type="button">파일 저장</button></div>
-  <p id="feedback" role="status"></p>
- </form>
+<footer class="shell">
+ <span>© 2026 MAXCOMMERCE</span>
+ <a href="company.html#symbol">브랜드·CI</a><a href="company.html#film">브랜드 필름</a><a href="company.html#graph">상품 관계도</a><a href="company.html#contact">입점·제휴 문의</a>
+ <span id="engine" aria-live="polite">무대 준비 중</span>
+</footer>
+<p id="toast" role="status" hidden></p>
+<dialog id="shop" aria-labelledby="shopTitle">
+ <div class="bar"><h2 id="shopTitle" tabindex="-1">시장 장보기</h2><button id="shopClose" aria-label="장보기 닫기"><svg><use href="#i-close"/></svg></button></div>
+ <p class="demoLabel">체험 매장 · 예시 가격이며 결제나 실제 출고는 없습니다.</p>
+ <div id="aisle"></div><p id="shopStatus" role="status"></p>
 </dialog>
-<dialog id="ledger" aria-labelledby="graphTitle">
- <div class="kg-head">
-  <div class="kg-brand"><img width="30" height="30" src="assets/mxcm/mark-3d-small.webp" alt="">MXCM</div>
-  <h2 id="graphTitle">상품 온톨로지</h2>
-  <span class="kg-demo">DEMO</span>
-  <button class="close" aria-label="관계도 닫기"><span>닫기</span><svg><use href="#cross"/></svg></button>
+<dialog id="directory" aria-labelledby="directoryTitle">
+ <div class="bar"><h2 id="directoryTitle">전체 메뉴</h2><button id="dismiss" autofocus aria-label="메뉴 닫기"><svg><use href="#i-close"/></svg></button></div>
+ <div class="navGrid">
+  <section><h3>디지털 장터</h3><a href="parcel/">장터 게임</a><button data-catalog>장보기</button><a href="parcel/?start=studio">광고 스튜디오</a><a href="company.html#business">3D 시장 투어</a><a href="company.html#serving">3D 메뉴</a></section>
+  <section><h3>회사 소개</h3><a href="company.html#intro">맥스커머스</a><a href="company.html#symbol">브랜드·CI</a><a href="company.html#profile">기업 개요</a><a href="company.html#org">실행 체계</a><a href="company.html#film">브랜드 필름</a></section>
+  <section><h3>사업</h3><a href="company.html#b1">시장 소싱·상품 발굴</a><a href="company.html#b2">상품 기획·생산</a><a href="company.html#b3">판매·라스트마일</a><a href="company.html#channel">판매 채널</a><a href="company.html#market">전통시장 활성화</a></section>
+  <section><h3>업무 실습</h3><a href="portal/">업무 포털</a><a href="portal/#order">주문·정산</a><a href="portal/#automation">업무 자동화</a><a href="company.html#graph">상품 관계도</a></section>
+  <section><h3>문의</h3><a href="company.html#contact">입점·제휴 문의</a><a href="company.html?topic=project#contact">지자체·상인회</a><a href="company.html?topic=ir#contact">투자·채용</a><a href="https://mxcm.co.kr/">공식 홈페이지 ↗</a></section>
  </div>
- <div class="kg-body">
-  <div class="kg-map">
-   <div class="kg-tools">
-    <div class="kg-search">
-     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-     <input type="search" id="kgQuery" placeholder="항목명 또는 코드 검색" aria-label="온톨로지 검색" autocomplete="off" aria-controls="kgResults" aria-expanded="false">
-     <div id="kgResults" hidden></div>
-    </div>
-    <button id="kgTrace" aria-pressed="false"><svg><use href="#nodes"/></svg>핵심 흐름</button>
-    <button id="kgIndex" aria-expanded="false">목록 <span>46</span></button>
-   </div>
-   <div id="network" role="group" aria-label="3차원 온톨로지 그래프">
-    <div class="kg-field"></div>
-    <canvas id="kgUnder" aria-hidden="true"></canvas>
-    <canvas id="kgGL" aria-hidden="true" hidden></canvas>
-    <canvas id="kgFallback" aria-hidden="true"></canvas>
-    <div id="kgLabels"></div>
-   </div>
-   <div class="kg-navigator">
-    <div class="kg-mode"><span id="kgEngine">3D</span> · <span id="kgCount"></span></div>
-    <div class="kg-hint">드래그하면 회전합니다. 노드를 선택해 상세를 확인하세요.</div>
-    <div class="kg-zoom">
-     <button id="kgSpin" aria-label="회전 일시 정지" title="자동 회전"></button>
-     <button id="kgMinus" aria-label="그래프 축소">−</button>
-     <button id="kgPlus" aria-label="그래프 확대">+</button>
-     <button id="kgFit" aria-label="그래프 시점 초기화" title="시점 초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg></button>
-    </div>
-   </div>
-   <div class="kg-steps">
-    <button id="kgPlay" aria-label="핵심 흐름 재생"></button>
-    <div id="kgTrail" role="group" aria-label="발굴부터 배송까지의 핵심 흐름"></div>
-   </div>
-  </div>
-  <aside id="kgPanel" aria-labelledby="kgTitle">
-   <div class="kg-cap">
-    <span id="kgTitle">항목 상세</span><span id="kgCode"></span>
-    <button id="kgPrev" aria-label="이전 객체" title="이전 객체">↶</button>
-    <button id="kgHide" aria-label="패널 접기" title="패널 접기"><svg><use href="#cross"/></svg></button>
-   </div>
-   <div class="kg-info">
-    <div id="record" aria-live="polite"></div>
-    <details id="kgChecks"><summary>검토 항목 <span>5</span></summary><div></div></details>
-    <div class="kg-relations"><h3 id="kgRelated"></h3><div id="kgLinks"></div></div>
-    <p class="kg-note">이 화면의 예시 데이터는 실제 거래·정산에 사용하지 않습니다.</p>
-   </div>
-   <button id="kgView"><svg><use href="#cube"/></svg><span>단계 보기</span><svg><use href="#arrow"/></svg></button>
-  </aside>
-  <button id="kgPeek" hidden><span></span><span>상세 보기 ↗</span></button>
- </div>
+ <p>장터는 가상 상품과 예시 가격으로 진행합니다. 실제 결제나 배송은 없습니다. 무대에는 3D 배우와 합성 음성을 사용합니다.</p>
 </dialog>
-</body></html>
+</body>
+</html>

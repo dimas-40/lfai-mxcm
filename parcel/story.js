@@ -1,5 +1,5 @@
-import {mountShop,settlement} from './shop.js'
-import {presenter} from './host.js'
+import {mountShop,settlement} from './shop.js?v=2'
+import {presenter} from './host.js?v=2'
 import {paintSky} from './sky.js'
 import {orders,packCounts} from './packing.js'
 
@@ -117,17 +117,17 @@ function go(page){
   case 'town':
    show('01　·　메뉴 발굴','오늘의 주인공은<br><em>시장 손만두.</em>',
     '전통시장 점주와 함께 집에서도 같은 맛을 낼 수 있는 메뉴를 찾습니다. 오늘은 손만두 열두 개를 준비합니다.',
-    btn('cook',next('찜기 열기')),link('../#b1','점포와 일하는 법'),'town')
+    btn('cook',next('찜기 열기')),link('../company.html#b1','점포와 일하는 법'),'town')
    break
   case 'kitchen':
    show('02　·　포장　　'+filled*order.size+' / '+order.amount+'개',filled?'한 봉 더 담으면<br><em>열두 개.</em>':'여섯 개씩<br><em>두 봉지.</em>',
     '한 봉지에 여섯 개가 들어갑니다. 찜기를 눌러 검수가 끝난 손만두를 담아 보세요.',
-    btn('fill',next(filled?'나머지 여섯 개 담기':'여섯 개 담기')),link('../#b2','생산과 품질관리'),filled?null:'kitchen')
+    btn('fill',next(filled?'나머지 여섯 개 담기':'여섯 개 담기')),link('../company.html#b2','생산과 품질관리'),filled?null:'kitchen')
    break
   case 'choose':
    show('03　·　판매 채널','이 만두를<br><em>어디로</em> 보낼까요?',
     '집으로 보낼 때는 보냉과 도착 시간을, 매장에서 팔 때는 진열과 시식 동선을 먼저 정합니다.',
-    btn('delivery','새벽배송')+btn('popup','백화점 팝업','secondary'),link('../#channel','판매 채널 네 곳 보기'),'town')
+    btn('delivery','새벽배송')+btn('popup','백화점 팝업','secondary'),link('../company.html#channel','판매 채널 네 곳 보기'),'town')
    break
   case 'cast':
    show('04　·　'+channel()+' 광고','우리 가게의<br><em>주인공을 골라요.</em>',
@@ -148,7 +148,7 @@ function go(page){
    show('05　·　이야기 완성',route==='delivery'?'새벽 첫 상자,<br><em>문 앞에 도착.</em>':'첫 손님을 맞는<br><em>오늘의 매대.</em>',
     '손만두 12개 · 6개들이 2봉 · '+channel()+'<br>'+character()+'의 공연을 초대장에 담았습니다.',
     btn('pack','두 봉 담기')+btn('give',icon('present')+'초대장 만들기','secondary'),
-    more('film','다시 보기')+more('choose','다른 결말')+link('../?topic='+(route==='popup'?'sales':'shop')+'#contact',route==='popup'?'행사 문의':'입점 문의')+(route==='popup'?'':link(settlement(total),'정산 실습')),route==='popup'?'popup':'door')
+    more('film','다시 보기')+more('choose','다른 결말')+link('../company.html?topic='+(route==='popup'?'sales':'shop')+'#contact',route==='popup'?'행사 문의':'입점 문의')+(route==='popup'?'':link(settlement(total),'정산 실습')),route==='popup'?'popup':'door')
    break
  }
  if(page!=='film'&&staticFilm){staticFilm=false;paused=true;motion()}
@@ -253,7 +253,9 @@ function receive(key,value){
   if(cmd)act(cmd)
  }
 }
-go('gift')
+const directEntry=new URLSearchParams(location.search).get('start')
+if(directEntry==='studio'&&!invite)go('choose')
+else go('gift')
 shop.fromLink()
 paintSky(sky)
 import('./director.js').then(m=>m.direct(world,receive)).then(d=>{
