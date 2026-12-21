@@ -52,6 +52,16 @@ function ledger(r){
  <tbody>${entries.join('')}</tbody><tfoot><tr><th>합계</th><td></td><th>${won(debit)}</th><td></td><th>${won(credit)}</th></tr></tfoot></table></div>
  <p>${entries.length?'차변·대변 차이 '+won(debit-credit):'현재 단계까지 발생한 분개가 없습니다.'} · ${entries.length}건</p></div>`
 }
+// The public practice accepts only a pack count, never client-provided amounts or PII.
+function example(demo){
+ const q=new URLSearchParams(location.search)
+ const n=q.get('packs')
+ if(!demo||q.get('sku')!=='MANDU-06'||!/^([1-9]|1[0-2])$/.test(n))return {...baseline}
+ const v={...baseline,qty:Number(n)}
+ v.approved=v.qty*v.price
+ v.statement=v.paid=local(v).net
+ return v
+}
 let publicState
 export function setup(host,api,demo,role){
  let r,tab=0,i=0,timer,playing=false,processing=false,dirty=false,dead=false
@@ -138,7 +148,7 @@ export function setup(host,api,demo,role){
    return
   }
   if(cmd==='basic'||cmd==='missing'){
-   const v={...baseline}
+   const v=example(demo)
    if(cmd==='missing')Object.assign(v,{tracking:null})
    if(!await calc(v))return
    tab=0;i=cmd==='basic'?0:r.stop
@@ -156,7 +166,7 @@ export function setup(host,api,demo,role){
   }
  }
  async function init(){
-  try{r=demo?(publicState||local({...baseline})):await api('simulation');render()}
+  try{r=demo?(publicState||local(example(demo))):await api('simulation');render()}
   catch(err){host.textContent=err.message}
  }
  init()

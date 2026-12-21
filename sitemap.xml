@@ -2,8 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://dimas-40.github.io/lfai-mxcm/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://dimas-40.github.io/lfai-mxcm/parcel/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>

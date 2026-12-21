@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081f29">
+<title>상자 속 장터 · 맥스커머스</title>
+<meta name="description" content="맥스커머스와 함께 시장 손만두 열두 개를 담고, 세상에 하나뿐인 장터 초대장을 만들어 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="상자 속 장터 · 맥스커머스">
+<meta property="og:description" content="시장 손만두를 포장하고, 오늘의 광고를 직접 연출해 보세요.">
+<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/parcel/gift.webp">
+<link rel="icon" href="../assets/mxcm/icon-192.png">
+<link rel="preload" as="font" type="font/woff2" href="../assets/myeongjo-bold.woff2" crossorigin>
+<link rel="stylesheet" href="../ui/type.css">
+<link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="shop.css">
+<script type="module" src="story.js"></script>
+</head>
+<body data-scene="gift">
+<div class="sky" aria-hidden="true"><canvas id="dusk"></canvas><div class="grain"></div></div>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="present" viewBox="0 0 24 24"><path d="M3 12v9h18v-9M2 8h20v4H2ZM12 8v13M12 8C-4 8 9-6 12 8c3-14 16 0 0 0Z"/></symbol>
+ <symbol id="muted" viewBox="0 0 24 24"><path d="m3 9 4 0 6-5v16l-6-5H3zM17 10l5 5m0-5-5 5"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="m3 9 4 0 6-5v16l-6-5H3zM17 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+ <symbol id="orbit" viewBox="0 0 26 24"><path d="M8 6C-6 9 2 19 14 18c14-1 13-9 3-11m0 0 4-3m-4 3 3 4"/></symbol>
+</svg>
+<header>
+ <a class="brand" href="./"><img width="44" height="44" src="../assets/mxcm/mark-3d-small.webp" alt=""><span>맥스커머스<small lang="en">MAXCOMMERCE</small></span></a>
+ <div class="nav">
+  <button id="soundBtn" aria-pressed="false" aria-label="배우 음성 및 효과음" title="배우 음성 및 효과음"><svg><use href="#muted"/></svg></button>
+  <button id="basket" aria-haspopup="dialog" aria-label="장보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 13H3Zm4 2V7a4 4 0 0 1 8 0v3"/></svg><span>장보기</span><b id="count" hidden>0</b></button>
+  <a class="contact" href="../#contact">입점·제휴</a>
+  <button id="menu" aria-haspopup="dialog" aria-label="전체 메뉴"><span>전체 메뉴</span><i></i></button>
+ </div>
+</header>
+<main id="story">
+ <div class="words">
+  <div class="eyebrow"><i></i><span id="chapter">첫 번째 이야기　·　손만두 열두 개</span></div>
+  <h1 id="headline" tabindex="-1">상자를 열면<br><em>시장</em>이 열립니다.</h1>
+  <p id="body">전통시장의 맛을, 문 앞까지.<br>손만두 열두 개가 도착할 곳을 직접 정해 보세요.</p>
+ </div>
+ <div class="object">
+  <div class="light"></div>
+  <div class="window">
+   <canvas id="world" width="760" height="640" tabindex="0" aria-label="선물 상자. 클릭하거나 Enter로 열기, 드래그하거나 좌우 방향키로 회전"></canvas>
+   <img id="poster" alt="" src="gift.webp">
+   <div id="steam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+   <div id="captions" hidden><div class="filmTop"><b>MAXCOMMERCE</b><small>가상 광고 시안</small></div><strong id="line"></strong><div class="filmLine"><i></i></div></div>
+  </div>
+  <div id="guest" aria-hidden="true"></div>
+  <div id="subtitle" role="status" hidden></div>
+  <div id="stageTools"><span id="hint"><svg><use href="#orbit"/></svg>끌어서 돌려 보세요</span>
+  <button id="mc" title="디지털 배우 다시 부르기">배우 부르기</button></div>
+ </div>
+ <div class="controls">
+  <div id="choices"><button class="primary" data-do="open"><svg><use href="#present"/></svg>상자 열기 <svg><use href="#arrow"/></svg></button></div>
+  <div id="links"><button data-do="auto">자동으로 보기</button></div>
+  <div role="status" id="notice"></div>
+ </div>
+</main>
+<footer>
+ <button id="again" hidden>↺　처음으로</button>
+ <span id="motto">주식회사 맥스커머스</span>
+ <ol id="steps" hidden><li>개봉</li><li>발굴</li><li>포장</li><li>판매</li><li>공연</li><li>도착</li></ol>
+ <button id="movement" aria-pressed="true"><span id="engine">3D</span><i>Ⅱ</i></button>
+</footer>
+<dialog id="sitemap" aria-labelledby="mapTitle">
+ <div class="bar"><h2 id="mapTitle">장터 안내</h2><button id="close" autofocus aria-label="닫기">×</button></div>
+ <div class="directory">
+  <section><h3>맥스커머스</h3><a href="../#intro">회사 소개</a><a href="../#symbol">브랜드·CI</a><a href="../#profile">기업 개요</a><a href="../#org">실행 체계</a></section>
+  <section><h3>사업</h3><a href="../#b1">시장 소싱·상품 발굴</a><a href="../#b2">상품 기획·생산</a><a href="../#b3">판매·라스트마일</a><a href="../#channel">판매 채널</a></section>
+  <section><h3>전통시장</h3><a href="../#market">전통시장 활성화</a><a href="../#film">브랜드 필름</a><a href="../#business">장터 자유 관람</a><a href="../#serving">메뉴 둘러보기</a></section>
+  <section><h3>문의</h3><a href="../#contact">입점·제휴 문의</a><a href="../?topic=project#contact">지자체·상인회</a><a href="../?topic=ir#contact">투자·채용</a><a href="../portal/#order">주문·정산 실습</a></section>
+ </div>
+ <p>안내에는 디지털 배우와 합성 음성을 사용합니다. 이야기 속 점포와 주문은 체험용입니다. 실제 주문이나 결제는 발생하지 않습니다.</p>
+ <a class="original" href="https://mxcm.co.kr/">맥스커머스 공식 홈페이지 ↗</a>
+</dialog>
+<dialog id="shop" aria-labelledby="shopTitle">
+ <div class="bar"><h2 id="shopTitle" tabindex="-1">시장 장보기</h2><button id="shopClose" aria-label="장보기 닫기">×</button></div>
+ <p class="demoLabel">체험 매장 · 예시 가격이며 결제나 실제 출고는 없습니다.</p>
+ <div id="aisle"></div>
+ <p id="shopStatus" role="status"></p>
+</dialog>
+<dialog id="invite" aria-labelledby="inviteTitle">
+ <div class="bar"><h2 id="inviteTitle">장터 초대장</h2><button id="dismiss" aria-label="닫기">×</button></div>
+ <p id="invitation"></p>
+ <label for="url">받은 사람이 상자를 열면 내가 만든 공연이 재생됩니다.</label>
+ <input id="url" type="text" readonly>
+ <button class="primary" id="copy">초대 링크 복사</button>
+ <button class="secondary" hidden id="share">공유하기</button>
+ <span id="copied" role="status"></span>
+</dialog>
+<noscript>이 체험에는 JavaScript가 필요합니다. <a href="../#intro">회사 소개</a>와 <a href="https://mxcm.co.kr/">공식 홈페이지</a>를 바로 열 수 있습니다.</noscript>
+</body>
+</html>

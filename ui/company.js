@@ -23,6 +23,8 @@ function updateInquiry() {
   document.getElementById('inquiryHint').textContent = topics[inquiry.value]
   document.getElementById('mailInquiry').href = 'mailto:contact@mxcm.co.kr?subject=' + encodeURIComponent(subject)
 }
+const requestedTopic = new URLSearchParams(location.search).get('topic')
+if (Object.hasOwn(topics, requestedTopic)) inquiry.value = requestedTopic
 inquiry.onchange = updateInquiry
 updateInquiry()
 for (const link of document.querySelectorAll('[data-inquiry]')) {
