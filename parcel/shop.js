@@ -1,3 +1,4 @@
+import {modelTag,mountModels,models} from '../ui/objects.js'
 // Only the approved public catalogue and demonstration amounts reach this tab.
 import {products} from '../ui/content.js'
 import {orders} from './packing.js'
@@ -12,7 +13,7 @@ const $=s=>document.getElementById(s)
 const button=(cmd,title,cl='')=>'<button class="'+cl+'" data-shop="'+cmd+'">'+title+'</button>'
 const deepLink=p=>new URL('?sku='+p.sku,base).href
 const base=new URL('../',import.meta.url)
-const product=p=>'<img alt="" src="'+base+'assets/'+p.image+'.webp">'
+const product=p=>modelTag(models[article.indexOf(p)],p.name)
 const unit=p=>p.size+p.unit+' 한 '+(p.pack==='봉'?'봉지':'팩')
 const row=(s,a)=>'<div class="bill"><span>'+s+'</span><b>'+a+'</b></div>'
 const method=id=>id==='popup'?'백화점 팝업 수령':'새벽배송'
@@ -97,7 +98,7 @@ export function mountShop(overlay,film,update=()=>{}){
    if(last.show)out+='<p>손만두 광고 시안 · '+last.show+'</p>'
    out+='<div class="shopActions">'+list+(!last.done&&!last.cancelled?button('cancel','주문 취소')+button('done','수령 완료 체험','primary'):button('again','다시 담기','secondary'))+'</div>'
   }
-  aisle.innerHTML=out
+  aisle.innerHTML=out;mountModels(aisle)
   $('shopStatus').textContent=msg
   badge()
   const focus=prev&&aisle.querySelector('[data-shop="'+prev+'"]')

@@ -1,6 +1,9 @@
-import {navigation} from '../ui/navigation.js'
-import {mountShop,article} from '../parcel/shop.js?v=routes1'
-import {actorStage} from './actor.js?v=routes1'
+import {mountModels,models,modelTag,playObjects} from '../ui/objects.js'
+import {district} from './district.js'
+import {follow} from './follow.js'
+import {navigation} from '../ui/navigation.js?v=market3d2'
+import {mountShop,article} from '../parcel/shop.js?v=market3d2'
+import {actorStage} from './actor.js?v=market3d2'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)
@@ -8,18 +11,22 @@ const icon=k=>'<svg aria-hidden="true"><use href="#i-'+k+'"/></svg>'
 const won=n=>n.toLocaleString('ko-KR')
 const shelf=$('products'),stage=$('stage')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let running=!reduced.matches,onScreen=true,toastTimer,light,host
+let running=!reduced.matches,onScreen=true,toastTimer,light,host,town,guide
 function toast(msg){
  clearTimeout(toastTimer)
  $('toast').textContent=msg
  $('toast').hidden=false
  toastTimer=setTimeout(()=>$('toast').hidden=true,2200)
 }
-function active(){return onScreen&&!document.hidden&&!document.querySelector('dialog[open]')}
+function active(){return !document.hidden&&!document.querySelector('dialog[open]')}
 function sync(){
  const visible=active()
- host?.visible(visible)
- light?.play(visible&&running)
+ const detail=$('shop').open&&$('aisle').querySelector('.details')
+ host?.visible((visible||!!detail&&!document.hidden)&&!document.body.classList.contains('host-off'))
+ town?.play(visible&&onScreen&&running)
+ playObjects(running)
+ document.body.classList.toggle('still',!running)
+ light?.play(visible&&onScreen&&running)
  if(!visible)$('toast').hidden=true
 }
 function motion(value){
@@ -38,11 +45,12 @@ reduced.addEventListener('change',()=>motion(!reduced.matches))
 $('freeze').onclick=()=>motion(!running)
 function fit(value){
  stage.classList.toggle('big',value)
+ guide?.refresh()
  const b=$('expandScene')
  b.innerHTML=icon(value?'back':'full')
  b.title=value?'원래 크기로':'무대 크게 보기'
  b.setAttribute('aria-label',b.title)
- for(const n of document.querySelectorAll('.mx-top,footer,.market'))n.inert=value
+ for(const n of document.querySelectorAll('.mx-top,footer,.market,#explore'))n.inert=value
  b.focus({preventScroll:true})
 }
 $('expandScene').onclick=()=>fit(!stage.classList.contains('big'))
@@ -50,7 +58,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.con
 
 shelf.innerHTML=[1,0,2].map(i=>{
  const p=article[i],name=['시장 쌀떡볶이','손만두','장터 소고기국'][i]
- return '<div class="item"><button class="food" data-show="'+i+'"><img src="assets/'+p.image+'.webp" alt=""><span><small>'+p.merchant+' · '+p.size+p.unit+'</small><strong>'+name+'</strong><b>'+won(p.price)+'<span>원</span></b></span></button>'+
+ return '<div class="item" data-guide="'+models[i]+'"><button class="food" data-show="'+i+'">' +modelTag(models[i],name)+'<span><small>'+p.merchant+' · '+p.size+p.unit+'</small><strong>'+name+'</strong><b>'+won(p.price)+'<span>원</span></b></span></button>'+
  '<button class="plus" aria-label="'+name+' 한 '+p.pack+' 담기" data-put="'+i+'">'+icon('plus')+'</button></div>'
 }).join('')
 function refresh(qty,count,total){
@@ -63,6 +71,7 @@ function refresh(qty,count,total){
  $('toBag').classList.toggle('full',!!count)
  $('toBag').querySelector('span').textContent=count?'장바구니 '+count+'개 · '+won(total)+'원':'장바구니 보기'
 }
+mountModels()
 const shop=mountShop(sync,()=>location.assign('parcel/?start=studio'),refresh)
 $('basket').onclick=$('toBag').onclick=shop.cart
 navigation(shop,sync)
@@ -73,12 +82,14 @@ shelf.onclick=e=>{
  else{
   const id=Number(btn.dataset.put),old=btn.textContent
   toast(shop.put(id))
-  if(reduced.matches||btn.textContent===old)return
-  const img=btn.closest('.item').querySelector('img')
+  if(btn.textContent===old)return
+  guide.react('put',btn)
+  if(reduced.matches)return
+  const img=btn.closest('.item').querySelector('.model')
   const box=img.getBoundingClientRect(),target=$('basket').getBoundingClientRect()
   const flight=img.cloneNode()
   flight.style.cssText='position:fixed;left:'+box.left+'px;top:'+box.top+'px;width:'+box.width+'px;height:'+box.height+'px;pointer-events:none;z-index:6;object-fit:cover;border-radius:50%'
-  document.body.append(flight)
+  document.body.append(flight);mountModels(document.body)
   const dx=target.left+target.width/2-box.left-box.width/2,dy=target.top+target.height/2-box.top-box.height/2
   const move=flight.animate([{transform:'scale(.93)'},{transform:'translate('+(dx*.3)+'px,'+(dy*.56-42)+'px) scale(.65)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.15)',opacity:0}],{duration:620,easing:'ease-in'})
   move.finished.finally(()=>flight.remove())
@@ -86,6 +97,8 @@ shelf.onclick=e=>{
 }
 shop.fromLink()
 host=actorStage({toast,unpause:()=>{if(!running)motion(true)},effects:v=>light?.concert(v)})
+guide=follow(host,sync)
+district($('district')).then(view=>{town=view;sync()})
 motion(running)
 if(new URLSearchParams(location.search).get("view")==="actor")fit(true)
 illuminate($('night'),mode=>{

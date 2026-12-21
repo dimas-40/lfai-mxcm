@@ -8,13 +8,17 @@
 <link rel="stylesheet" href="/lfai-mxcm/ui/type.css">
 <style>
 *{margin:0;box-sizing:border-box}
-body{min-height:100dvh;display:grid;place-items:center;background:linear-gradient(#0b0d11ac,#080a0eed),url(/lfai-mxcm/studio/market-night.webp) 60% center/cover;color:#fff9ec;text-align:center;padding:32px;word-break:keep-all}
+body{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 68% 5%,#392821,#0b1120 60%,#080a0e);color:#fff9ec;text-align:center;padding:32px;word-break:keep-all}
 h1{font:400 clamp(32px,4.2vw,60px)/1.5 var(--serif);letter-spacing:-.06em;margin:22px 0}
 p{color:#eee3ce;margin-bottom:36px;line-height:1.8}
 a{display:inline-block;border-radius:12px;margin:5px;background:#ffa15f;color:#231d15;padding:15px 25px;text-decoration:none;font-weight:600}
 </style></head>
 <body><main>
-<img src="/lfai-mxcm/assets/mxcm/mark-3d-small.webp" width="56" height="56" alt="맥스커머스">
+<canvas id="brandSeal" role="button" tabindex="0" style="width:100px;height:100px;touch-action:pan-y" aria-label="맥스커머스 로고 돌리기"></canvas>
+<script type="module">
+import {mountSeal} from '/lfai-mxcm/ui/brand3d.js'
+mountSeal(document.getElementById('brandSeal'))
+</script>
 <h1>페이지를 찾을 수 없습니다.</h1>
 <p>주소를 확인하거나 첫 화면에서 다시 찾아보세요.</p>
 <a href="/lfai-mxcm/">장터 홈　→</a><a href="/lfai-mxcm/?view=shop">장보기</a><a href="/lfai-mxcm/company.html#contact">입점·제휴</a>

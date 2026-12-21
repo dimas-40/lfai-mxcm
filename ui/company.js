@@ -44,7 +44,7 @@ for (const link of document.querySelectorAll('.reels a')) {
     event.preventDefault()
     document.getElementById('playing').textContent = link.querySelector('strong').textContent
     player.showModal()
-    video.poster = link.querySelector('img').src
+    video.removeAttribute('poster')
     video.src = link.href
     video.play().catch(() => { /* Native controls remain available. */ })
   }

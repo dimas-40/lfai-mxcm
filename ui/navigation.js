@@ -1,3 +1,4 @@
+import {mountSeal} from './brand3d.js'
 // Public navigation is identical on the home, game, studio and company routes.
 const root=new URL('../',import.meta.url)
 const header=document.querySelector('.mx-top')
@@ -13,7 +14,8 @@ const contact=link('company.html#contact','입점·제휴','contact')
 const sound=header.querySelector('#soundBtn')
 header.innerHTML=`
 <div class="mx-inner">
- <a class="mx-brand brand" href="${root}" aria-label="맥스커머스 홈"><img src="${url('assets/mxcm/mark-3d-small.webp')}" width="44" height="44" alt=""><span>맥스커머스<small>MAXCOMMERCE</small></span></a>
+ <div class="mx-lockup"><canvas id="brandSeal" class="seal-motion" role="button" tabindex="0" title="드래그로 회전 · 클릭으로 한 바퀴" aria-label="맥스커머스 3D 로고 회전"></canvas>
+ <a class="mx-brand brand" href="${root}" aria-label="맥스커머스 홈"><span>맥스커머스<small>MAXCOMMERCE</small></span></a></div>
  <nav class="mx-tabs" aria-label="주 메뉴">${catalog}${game}${studio}${brand}</nav>
  <div class="mx-actions">
   ${contact}
@@ -21,6 +23,7 @@ header.innerHTML=`
   <button type="button" id="menuBtn" aria-label="전체 메뉴" aria-haspopup="dialog">${icon('M3 5h18M3 12h18M3 19h18')}</button>
  </div>
 </div>`
+mountSeal(header.querySelector('#brandSeal'))
 if(sound)header.querySelector('#basket').before(sound)
 export function currentArea(area){
  for(const el of header.querySelectorAll('[data-area]')){

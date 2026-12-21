@@ -9,7 +9,7 @@
 #menu.foodSection{padding-top:clamp(32px,4.8vw,85px)}
 #serving{position:relative;isolation:isolate;color:#fff9e8;overflow:hidden;background:#09241f;scroll-margin-top:-14px}
 #serving:before,#serving:after{content:'';position:absolute;inset:0;z-index:-1}
-#serving:before{background:linear-gradient(90deg,#061c19ef 1%,#092c26d9 34%,#0a3029a3 69%,#081e1bba),url(../assets/craft.webp) center 43%/cover}
+#serving:before{background:linear-gradient(90deg,#061c19ef 1%,#092c26d9 34%,#0a3029a3 69%,#081e1bba)}
 #serving:after{background:radial-gradient(ellipse 45% 60% at 71% 46%,#6ddcb637,transparent),url(../assets/paper.svg)}
 .tasting{display:grid;grid-template-columns:.88fr 1.32fr;grid-template-rows:auto auto;align-items:center;column-gap:3%;padding:clamp(24px,2.5vw,52px) 0}
 .dishIntro{align-self:end;padding-top:22px}

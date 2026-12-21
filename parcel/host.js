@@ -1,4 +1,4 @@
-import {localStage,texts,clip,connect} from './showroom.js?v=routes1'
+import {localStage,texts,clip,connect} from './showroom.js?v=market3d2'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
 export function presenter(){
@@ -116,7 +116,11 @@ export function presenter(){
  // Keep a single showroom iframe alive across the transition into the ad.
  function perform(){
   const ticket=serial
-  if(!host||paused||blocked)return
+  if(paused||blocked)return
+  if(!host){
+   if(localStage&&!['offline','retry'].includes(node.dataset.state))load()
+   return
+  }
   offscreen(false)
   frame.style.transform='none'
   host.__api.yaw(0)
@@ -148,6 +152,7 @@ export function presenter(){
  }
  return {
   show,feature,
+  preparing:()=>localStage&&featured&&node.dataset.state!=='offline'&&!node.classList.contains('on'),
   prime(){if(!paused&&!navigator.connection?.saveData&&!['retry','offline'].includes(node.dataset.state))load()},
   close(){clear();cue='';btn.textContent=at==='end'?'앙코르 댄스':'배우 부르기'},
   active:()=>!!source||node.classList.contains('on')||!sub.hidden,

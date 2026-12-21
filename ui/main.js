@@ -1,12 +1,13 @@
-import {mission} from './mission.js'
-import {navigation} from './navigation.js'
-import {sections} from './sections.js'
-import {article,mountShop} from '../parcel/shop.js?v=routes1'
+import {mountModels,models,modelTag} from './objects.js'
+import {mission} from './mission.js?v=market3d2'
+import {navigation} from './navigation.js?v=market3d2'
+import {sections} from './sections.js?v=market3d2'
+import {article,mountShop} from '../parcel/shop.js?v=market3d2'
 import {steps, products, channels, faq} from './content.js'
-import {serve} from './serving.js'
+import {serve} from './serving.js?v=market3d2'
 import {weave} from './threads.js'
 import {mount} from './gpu.js'
-import {createViewer} from '../rail/graph.js?v=routes1'
+import {createViewer} from '../rail/graph.js?v=market3d2'
 
 const $=id=>document.getElementById(id)
 const installed=document.documentElement.dataset.host==='installed'
@@ -27,9 +28,10 @@ function select(index,zoom=true,tour=false){
  const [,title,body,node]=steps[index]
  for(const parent of [$('stages'),$('markers')])
    Array.from(parent.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
- const photo=['dumplings','craft','rice','bojagi','soup'][index]
+ const photo=['mandu','mandu','rice','parcel','soup'][index]
  const lang=['손만두 보기','만두 빚는 과정','떡볶이 기획안','선물 포장 보기','소고기국 기획안'][index]
- $('explanation').innerHTML=`<button class="sample" data-product="${[1,1,0,1,2][index]}" aria-label="${lang}"><img src="assets/${photo}.webp" alt=""> <span>${lang} ↗</span></button><div><b>${title}</b><p>${body}</p></div><button data-onto="${node}">관계 보기 ↗</button>`
+ $('explanation').innerHTML=`<button class="sample" data-product="${[1,1,0,1,2][index]}" aria-label="${lang}">${modelTag(photo,lang)} <span>${lang} ↗</span></button><div><b>${title}</b><p>${body}</p></div><button data-onto="${node}">관계 보기 ↗</button>`
+ mountModels($('explanation'))
  if(zoom)scene.dispatchEvent(new CustomEvent('frame-stage',{detail:index}))
 }
 function locate(i){
@@ -80,21 +82,19 @@ $('explanation').onclick=e=>{
  if(!b)return
  stopTour()
  $('dishes').children[Number(b.dataset.product)].click()
- const image=$('dishInfo').querySelector('img')
- image.src=b.querySelector('img').src
  if(current===3){
   $('dishInfo').querySelector('h2').textContent='선물용 묶음 포장'
   $('dishInfo').querySelector('p').textContent='손만두 두 봉을 한 상자에 담아 선물하는 구성입니다. 보냉 포장에 보자기를 더하는 방안을 검토합니다.'
  }
 }
-const plate=i=>`<img class="plate" src="assets/${['rice','dumplings','soup'][i]}.webp" alt="" width="720" height="720" loading="lazy">`
+const plate=i=>modelTag(models[i],products[i][1])
 build('dishes',products,([shop,title,summary],i)=>`<button><div class="picture">${plate(i)}</div><div class="dishTitle"><div class="meta">${shop}<b>↗</b></div><h3>${title}</h3><p>${summary}</p></div></button>`)
 Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
   const [shop,title,,body,channel,check,node]=products[i]
   $('dishInfo').innerHTML=`${plate(i)}<div class="eyebrow">${shop} · 기획 예시</div><h2>${title}</h2><p>${body}</p>
     <dl><dt>판매 구성</dt><dd>${channel}</dd><dt>검토 항목</dt><dd>${check}</dd></dl>
     <button id="toShop" class="buy">상품 보기</button>
-    <button id="toServing" class="secondary">사진 위 3D 보기 ↗</button>
+    <button id="toServing" class="secondary">3D로 보기 ↗</button>
     <button class="secondary" data-onto="${node}">관련 업무 살펴보기 ↗</button>`
   $('toShop').onclick=()=>{$('dish').close();shop.detail(i)}
   $('toServing').onclick=()=>{
@@ -103,7 +103,7 @@ Array.from($('dishes').children).forEach((el,i)=>el.onclick=()=>{
    $('serving').scrollIntoView({block:'start'})
    $('porcelain').focus({preventScroll:true})
   }
-  stopTour();$('dish').showModal()
+  mountModels($('dishInfo'));stopTour();$('dish').showModal()
 })
 build('channels',channels,([title,desc],i)=>`<article><small>${no(i)}</small><h3>${title}</h3><p>${desc}</p></article>`)
 build('faq',faq,([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`)
@@ -181,3 +181,5 @@ form.onsubmit=async e=>{
   }catch{msg.textContent='접수 결과를 확인할 수 없습니다. 파일을 저장하고 담당자에게 문의하세요.'}
   finally{send.disabled=false}
 }
+
+mountModels()

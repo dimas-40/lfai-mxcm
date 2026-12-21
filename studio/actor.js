@@ -1,8 +1,9 @@
-import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=routes1'
+import {clip,connect,localStage,texts} from '../parcel/showroom.js?v=market3d2'
 
 const $=id=>document.getElementById(id)
 const stageURL='/lfai-webgl/stage/showroom/performance/'
 const speech={hello:'어서 오세요. 오늘의 장터를 소개합니다.',shop:'마음에 드는 음식을 장바구니에 담아 보세요.',greet:'반갑습니다. 저와 함께 시장 구경을 떠나 볼까요?'}
+const lines={"mandu": "한결만두입니다. 한 봉지에 여섯 개가 들어 있어요.", "rice": "골목분식 쌀떡볶이예요. 한 팩이면 두 분이 드실 수 있어요.", "soup": "온기국밥 소고기국입니다. 한 팩에 한 그릇이에요.", "aisle": "오늘의 메뉴를 골라 보세요. 손으로 돌려 볼 수 있습니다.", "turn": "가까이 보고 싶으시면 상품을 눌러 보세요.", "put": "장바구니에 담았습니다.", "pick": "어디로 가 볼까요? 시장 구경도 하고, 광고도 만들어 보세요.", "tour": "시장을 한 바퀴 돌면서 상품이 만들어지는 과정을 따라가 보세요.", "studio": "제가 출연하는 짧은 광고를 직접 연출해 보세요.", "parcel": "선물 상자를 열고, 손만두를 포장해 보세요.", "seal": "이 로고를 손으로 돌려 보세요."}
 const motionFiles=new Map()
 async function moveTo(w,name){
  let move=name
@@ -19,7 +20,7 @@ async function moveTo(w,name){
 
 export function actorStage({toast,unpause,effects}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
- let host,turn=0,queue=Promise.resolve(),posed=false,paused=false,visible=true,mode='welcome',yaw=0
+ let host,turn=0,queue=Promise.resolve(),posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
  let sound,source,bus,syncFrame,waiter,finish
  function awake(){
   if(!host)return
@@ -38,6 +39,7 @@ export function actorStage({toast,unpause,effects}){
    host=w
    awake()
    if(!paused&&visible)direct(turn)
+   else if(paused){w.__api.yaw(0);actor.classList.add('ready')}
   }
  })
  function direct(id){
@@ -56,8 +58,8 @@ export function actorStage({toast,unpause,effects}){
     if(!current())return
    }
    posed=true
-   const name=({welcome:'present',hello:'welcome',shop:'offer',greet:'welcome',dance:'salsa1'})[mode]
-   host.__api.yaw(yaw)
+   const name=travel?'m_run':({guide:'offer',welcome:'present',hello:'welcome',shop:'offer',greet:'welcome',dance:'salsa1'})[mode]
+   host.__api.yaw(travel?-.84:yaw)
    try{
     await moveTo(host,name)
     node.dataset.move=name
@@ -67,7 +69,7 @@ export function actorStage({toast,unpause,effects}){
  }
  function setMode(next){
   mode=next
-  const playing=mode==='dance',speaking=!['dance','welcome'].includes(mode)
+  const playing=mode==='dance',speaking=!['dance','welcome','guide'].includes(mode)
   dance.setAttribute('aria-pressed',String(playing))
   dance.querySelector('span').textContent=playing?'공연 정지':'댄스 공연'
   dance.title=playing?'공연 정지':'댄스 공연'
@@ -105,11 +107,11 @@ export function actorStage({toast,unpause,effects}){
   return turn
  }
  async function say(id,key){
-  const script=speech[key]||(await texts)[key]
+  const script=lines[key]||speech[key]||(await texts)[key]
   if(id!==turn)return
   caption.textContent=script||'';caption.hidden=!script
   let record
-  if(sound)try{record=await clip(key,sound,script,speech[key]?new URL(key+'.mp3',import.meta.url):null)}catch{}
+  if(sound&&bus)try{record=await clip(key,sound,script,lines[key]?new URL('voice/'+key+'.mp3',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null)}catch{}
   if(id!==turn)return
   if(record){
    const audio=source=sound.createBufferSource()
@@ -171,30 +173,6 @@ export function actorStage({toast,unpause,effects}){
   finish=setTimeout(()=>{if(id===turn)reset()},8250)
  }
  const hit=$('actorHit')
- let drag
- hit.onpointerdown=e=>{
-  if(e.button!==0)return
-  hit.setPointerCapture(e.pointerId)
-  drag={x:e.clientX,start:yaw}
- }
- hit.onpointermove=e=>{
-  if(!drag||!host)return
-  yaw=drag.start+(e.clientX-drag.x)*.019
-  host.__api.yaw(yaw)
- }
- hit.onpointerup=e=>{
-  if(drag&&Math.abs(e.clientX-drag.x)<6){
-   if(mode!=='welcome')reset()
-   else{
-    const id=start()
-    setMode('greet')
-    say(id,'greet').then(()=>{if(id===turn)reset()})
-   }
-  }
-  drag=null
- }
- hit.onlostpointercapture=()=>{drag=null}
- hit.onclick=e=>{if(!e.detail)talk.click()}
  hit.onkeydown=e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();yaw+=e.key==='ArrowRight'?.25:-.25;host?.__api.yaw(yaw)}
  }
@@ -204,6 +182,21 @@ export function actorStage({toast,unpause,effects}){
   else if(!navigator.connection?.saveData&&!['offline','retry'].includes(node.dataset.state))load()
  }
  return {
+  travel(value){
+   if(travel===value)return
+   travel=value
+   if(!paused&&visible&&mode!=='dance'&&host)direct(turn)
+  },
+  async guide(key,audible){
+   if(!visible||paused||mode==='dance')return
+   let id
+   if(audible)id=start()
+   else{quiet();id=turn}
+   setMode('guide')
+   await say(id,key)
+   if(id===turn)reset()
+  },
+  silence(){reset()},
   visible(v){
    if(visible===v)return
    visible=v
@@ -212,6 +205,7 @@ export function actorStage({toast,unpause,effects}){
   },
   pause(v){
    paused=v
+   if(v&&!host&&localStage&&!navigator.connection?.saveData)load()
    if(v)reset()
    awake();activate()
   }

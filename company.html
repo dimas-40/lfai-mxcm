@@ -12,20 +12,19 @@
 <meta name="theme-color" content="#f9f6ec">
 <meta property="og:title" content="맥스커머스 MXCM · 시장의 맛을, 문 앞까지">
 <meta property="og:description" content="전통시장 한 끼가 상품이 되는 다섯 단계를 입체 지도로 만나보세요.">
-<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/assets/market.webp">
 <meta property="og:type" content="website">
 <link rel="preload" href="assets/myeongjo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="ui/site.css">
+<link rel="stylesheet" href="ui/site.css?v=market3d2">
 <link rel="stylesheet" href="ui/market.css">
-<link rel="stylesheet" href="ui/serving.css">
+<link rel="stylesheet" href="ui/serving.css?v=market3d2">
 <link rel="stylesheet" href="rail/graph.css">
 <link rel="stylesheet" href="ui/company.css">
-<script type="module" src="ui/company.js"></script>
-<script type="module" src="ui/seal.js?v=routes1"></script>
-<script type="module" src="ui/main.js?v=routes1"></script>
-<link rel="stylesheet" href="parcel/shop.css">
-<link rel="stylesheet" href="ui/sections.css">
-<link rel="stylesheet" href="ui/navigation.css">
+<script type="module" src="ui/company.js?v=market3d2"></script>
+<script type="module" src="ui/seal.js?v=market3d2"></script>
+<script type="module" src="ui/main.js?v=market3d2"></script>
+<link rel="stylesheet" href="parcel/shop.css?v=market3d2">
+<link rel="stylesheet" href="ui/sections.css?v=market3d2">
+<link rel="stylesheet" href="ui/navigation.css?v=market3d2">
 </head>
 <body id="top">
 <a class="skip" href="#main">본문으로 이동</a>
@@ -52,7 +51,7 @@
    <h1>시장 한 바퀴<span>.</span></h1>
    <p>점포에서 만난 한 끼가 상품이 되어<br>집에 닿기까지, 장터를 따라가 보세요.</p>
    <div class="actions"><button id="tour" class="btn"><svg><use href="#cube"/></svg><span>시장 둘러보기</span></button><button class="secondary" id="taskStart">출고 게임</button></div>
-   <div class="quick-tours"><a class="goFood" href="#serving"><i><img src="assets/dumplings.webp" alt=""></i>손만두 3D로 보기 <svg><use href="#arrow"/></svg></a><a class="goFood seal-shortcut" href="#symbol"><img src="assets/mxcm/mark-3d-small.webp" width="34" height="34" alt="">3D 로고 <svg><use href="#arrow"/></svg></a></div>
+   <div class="quick-tours"><a class="goFood" href="#serving"><i><canvas class="model" data-model="mandu"></canvas></i>손만두 3D로 보기 <svg><use href="#arrow"/></svg></a><a class="goFood seal-shortcut" href="#symbol">3D 로고 <svg><use href="#arrow"/></svg></a></div>
   </div>
   <div class="viewer">
    <div class="scene" id="scene">
@@ -84,7 +83,7 @@
   <div id="explanation" aria-live="polite"></div>
  </div>
 </section>
-<section id="menu" class="foodSection"><div id="serving" aria-label="음식 사진과 상품화 과정">
+<section id="menu" class="foodSection"><div id="serving" aria-label="음식 모형과 상품화 과정">
  <div class="tasting wrap">
   <div class="dishIntro">
    <div class="eyebrow"><i></i> 한 접시가 상품이 되기까지</div>
@@ -97,7 +96,7 @@
     <canvas id="orbit" aria-hidden="true"></canvas>
     <div id="points" role="group" aria-label="사진 속 상품화 단계"></div>
    </div>
-   <div class="dishTools"><small id="dishEngine">메뉴 사진</small><span id="dishHint">사진 위 지점을 선택하세요</span><button id="dishPlay" aria-label="자동 회전">Ⅱ</button><button id="dishReset" aria-label="접시 시점 초기화">↺</button></div>
+   <div class="dishTools"><small id="dishEngine">3D 메뉴</small><span id="dishHint">모형의 지점을 선택하세요</span><button id="dishPlay" aria-label="자동 회전">Ⅱ</button><button id="dishReset" aria-label="접시 시점 초기화">↺</button></div>
   </div>
   <div class="dishStory">
    <div id="narrative" aria-live="polite"></div>
@@ -106,10 +105,10 @@
  </div>
 </div>
 <div class="wrap section">
- <div class="chapter"><img src="assets/knot.svg" width="75" height="42" alt=""><h2>장터에서 만난 세 가지 맛</h2>
+ <div class="chapter"><h2>장터에서 만난 세 가지 맛</h2>
  <p>시장의 대표 메뉴를 집에서 즐기는 한 끼로 기획했습니다.</p></div>
  <div id="dishes" class="dishes"></div>
- <p class="note">점포와 메뉴는 상품 기획 예시이며, 이미지는 인공지능으로 제작했습니다.</p>
+ <p class="note">점포와 메뉴는 상품 기획 예시이며, 음식은 3D 모형으로 표현했습니다.</p>
 </div>
 </section>
 <section id="intro" aria-label="맥스커머스 회사 소개">
@@ -118,10 +117,10 @@
    <figure id="sealStage">
     <div class="seal-label"><b>MAXCOMMERCE</b><span id="sealEngine">3D 렌더 이미지</span></div>
     <div class="emblem">
-     <div id="dimensional"><img src="assets/mxcm/mark-3d.webp" alt="기와지붕과 쇼핑 카트를 합친 주황색 맥스커머스 3D 심볼" width="2048" height="2048" loading="lazy">
+     <div id="dimensional">
       <canvas id="sealView" width="640" height="640" tabindex="0" aria-label="입체 심볼. 드래그 또는 방향키로 회전, 두 손가락 또는 더하기와 빼기로 크기 조절, 홈 키로 처음 보기"></canvas>
      </div>
-     <img id="original" src="assets/mxcm/logo-dark.5700e4f3.webp" alt="맥스커머스 공식 로고 MAXCOMMERCE" width="398" height="100" hidden>
+     <a id="original" href="https://mxcm.co.kr/" hidden>공식 홈페이지에서 원본 보기 ↗</a>
     </div>
     <div id="sealTools">
      <div class="seal-buttons">
@@ -208,9 +207,9 @@
   <div class="eyebrow"><i></i> 브랜드 필름</div>
   <div class="headline"><h2 id="filmTitle">시장에서 문 앞까지</h2><a href="https://mxcm.co.kr/#film">공식 사이트에서 보기 ↗</a></div>
   <div class="reels">
-   <a href="https://mxcm.co.kr/assets/video/film-1.f43e75f5.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-1-thumb.dd0d05e7.webp" alt="상인이 배추에 김칫소를 넣는 모습"></span><small>01　브랜드 필름</small><strong>시장의 아침과 상인의 손맛</strong></a>
-   <a href="https://mxcm.co.kr/assets/video/film-2.a179a05a.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-2-thumb.b0a5e125.webp" alt="꽃게 위로 간장을 붓는 모습"></span><small>02　상품과 포장</small><strong>간장게장 한 팩이 되기까지</strong></a>
-   <a href="https://mxcm.co.kr/assets/video/film-3.d0d048f2.mp4"><span><img loading="lazy" width="960" height="540" src="assets/mxcm/film-3-thumb.e5e66295.webp" alt="밤사이 고객에게 상품을 배달하는 모습"></span><small>03　라스트마일</small><strong>시장이 문을 닫은 뒤의 배송</strong></a>
+   <a href="https://mxcm.co.kr/assets/video/film-1.f43e75f5.mp4"><span><canvas class="model" data-model="tour"></canvas></span><small>01　브랜드 필름</small><strong>시장의 아침과 상인의 손맛</strong></a>
+   <a href="https://mxcm.co.kr/assets/video/film-2.a179a05a.mp4"><span><canvas class="model" data-model="parcel"></canvas></span><small>02　상품과 포장</small><strong>간장게장 한 팩이 되기까지</strong></a>
+   <a href="https://mxcm.co.kr/assets/video/film-3.d0d048f2.mp4"><span><canvas class="model" data-model="studio"></canvas></span><small>03　라스트마일</small><strong>시장이 문을 닫은 뒤의 배송</strong></a>
   </div>
  </div>
 </section>
@@ -266,7 +265,7 @@
 </div>
 </details>
 <p class="wrap policies">이용약관 · 개인정보 처리방침 · 이메일 무단 수집 거부는 <a href="https://mxcm.co.kr/#contact">맥스커머스 공식 사이트 하단 ↗</a>에서 확인하세요.</p>
-<div class="wrap bottom"><a class="brand" href="./"><img src="assets/mxcm/mark-3d-small.webp" alt="" width="31" height="31">맥스커머스</a><span>© 2026 MXCM</span><a href="./">장터 홈 ↗</a></div></footer>
+<div class="wrap bottom"><a class="brand" href="./">맥스커머스</a><span>© 2026 MXCM</span><a href="./">장터 홈 ↗</a></div></footer>
 <dialog class="sheet" id="dish"><button data-close class="x" aria-label="닫기">×</button><div id="dishInfo"></div></dialog>
 <dialog class="sheet" id="proposal" aria-labelledby="proposalName">
  <button data-close class="x" aria-label="닫기">×</button>
@@ -286,7 +285,7 @@
 </dialog>
 <dialog id="ledger" aria-labelledby="graphTitle">
  <div class="kg-head">
-  <div class="kg-brand"><img width="30" height="30" src="assets/mxcm/mark-3d-small.webp" alt="">MXCM</div>
+  <div class="kg-brand">MXCM</div>
   <h2 id="graphTitle">상품 온톨로지</h2>
   <span class="kg-demo">DEMO</span>
   <button class="close" aria-label="관계도 닫기"><span>닫기</span><svg><use href="#cross"/></svg></button>

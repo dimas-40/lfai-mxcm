@@ -1,6 +1,7 @@
-import {navigation,currentArea} from '../ui/navigation.js'
-import {mountShop} from './shop.js?v=routes1'
-import {presenter} from './host.js?v=routes1'
+import {mountSeal} from '../ui/brand3d.js'
+import {navigation,currentArea} from '../ui/navigation.js?v=market3d2'
+import {mountShop} from './shop.js?v=market3d2'
+import {presenter} from './host.js?v=market3d2'
 import {paintSky} from './sky.js'
 import {orders,packCounts} from './packing.js'
 
@@ -11,9 +12,10 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const invite=/^#open\/(delivery|popup)\/(parksy|dumpling|keeper)$/.exec(location.hash)
 let route=invite?.[1]||'delivery', actor=invite?.[2]==='dumpling'?'dumpling':'parksy', state='gift',filled=0
 let staticFilm=false,playing=false,automatic=false,autoTimer,muted=true,sound,paused=reduced.matches
-let camera,still=false,clock=0,elapsed=0,animation=0,shot='',lastBeat=-1
+let waitingForActor=0,camera,still=false,clock=0,elapsed=0,animation=0,shot='',lastBeat=-1
 const sky=$('dusk'),world=$('world'),body=document.body
 const host=presenter()
+mountSeal($('endSeal'))
 const shop=mountShop(overlay,()=>{automatic=false;busy=false;clearTimeout(advance);clearTimeout(arrival);go('choose')})
 navigation(shop,overlay)
 const character=()=>actor==='parksy'?'박씨':'만두 대장'
@@ -26,8 +28,6 @@ const next=title=>title+' '+icon('arrow')
 const scenes={gift:0,town:1,kitchen:2,choose:3,cast:4,film:4,end:5}
 function changeView(name){
  shot=name
- const alt=name==='delivery'?'town':name==='film'?'town':name
- $('poster').src=alt+'.webp'
  camera?.scene(name,{route,actor})
 }
 function say(message){$('notice').textContent=message}
@@ -96,6 +96,7 @@ function show(title,headline,desc,actions,links,view){
  $('story').classList.toggle('playing',playing)
  $('captions').hidden=!playing
  body.dataset.scene=state
+ $('endSeal').hidden=state!=='end'
  if(view)changeView(view)
 }
 function schedule(){
@@ -109,7 +110,7 @@ function go(page){
  cancelAnimationFrame(animation);clearTimeout(autoTimer);say('')
  state=page;playing=page==='film'
  currentArea(['choose','cast','film','end'].includes(page)?'studio':'game')
- if(page==='cast')host.prime()
+ if(page==='cast'||page==='choose'||(page==='gift'&&invite&&actor==='parksy'))host.prime()
  host.feature(playing&&actor==='parksy')
  const sent=invite&&state==='gift'&&!history.state?.reset
  switch(page){
@@ -144,7 +145,7 @@ function go(page){
    show('04　·　'+channel(),'지금 상영 중<br><em> '+character()+'</em>',
     '손만두 열두 개가 '+(route==='popup'?'백화점 팝업 매대에 오릅니다.':'새벽 배송차에 실립니다.'),
     btn('skip','결과 보기','secondary'),more('cast','배우 바꾸기'),'film')
-   elapsed=0;lastBeat=-1;clock=performance.now()
+   elapsed=0;lastBeat=-1;clock=performance.now();waitingForActor=clock+15000
    staticFilm=paused
    if(paused){paused=false;motion()}
    updateFilm()
@@ -167,6 +168,12 @@ function updateFilm(){
  cancelAnimationFrame(animation)
  if(!playing||document.hidden||document.querySelector('dialog[open]'))return
  const now=performance.now()
+ if(actor==='parksy'&&host.preparing()&&now<waitingForActor){
+  clock=now
+  $('line').textContent='무대를 준비하고 있어요'
+  if(!paused)animation=requestAnimationFrame(updateFilm)
+  return
+ }
  if(!paused)elapsed+=Math.max(0,now-clock)
  clock=now
  if(elapsed>=7500){go('end');chime();return}
@@ -177,7 +184,6 @@ function updateFilm(){
  if(j!==lastBeat){
   lastBeat=j
   note([5,10,12,17,15,12,10,5,8,12,15,20,17,15,12,10,5,10,12,17,22,17,12,10][j])
-  if(still)$('poster').src=['town','kitchen',route==='popup'?'popup':'door'][i]+'.webp'
  }
  $('captions').querySelector('i').style.transform='scaleX('+elapsed/7500+')'
  camera?.seek(elapsed/1000)
@@ -264,7 +270,7 @@ if(directEntry==='studio'&&!invite)go('choose')
 else go('gift')
 shop.fromLink()
 paintSky(sky)
-import('./director.js?v=routes1').then(m=>m.direct(world,receive)).then(d=>{
+import('./director.js?v=market3d2').then(m=>m.direct(world,receive)).then(d=>{
  camera=d;motion()
  camera.scene(shot,{route,actor,instant:shot!=='town'})
  for(let i=0;i<filled;i++)camera.fill(i)

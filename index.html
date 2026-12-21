@@ -9,7 +9,6 @@
 <link rel="canonical" href="https://dimas-40.github.io/lfai-mxcm/">
 <meta property="og:title" content="맥스커머스 · 시장의 맛을, 문 앞까지">
 <meta property="og:description" content="박씨와 함께 야시장을 탐험하고 오늘의 광고를 직접 연출해 보세요.">
-<meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/studio/market-night.webp">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/mxcm/icon-192.png">
 <link rel="apple-touch-icon" href="assets/mxcm/icon-192.png">
@@ -23,13 +22,12 @@ function routeBookmark(){
 routeBookmark()
 addEventListener('hashchange',routeBookmark)
 </script>
-<link rel="preload" href="studio/market-night.webp" as="image" fetchpriority="high">
-<link rel="preload" href="studio/parksy.webp" as="image">
 <link rel="stylesheet" href="ui/type.css">
-<link rel="stylesheet" href="parcel/shop.css">
-<link rel="stylesheet" href="studio/home.css?v=routes1">
-<script type="module" src="studio/home.js?v=routes1"></script>
-<link rel="stylesheet" href="ui/navigation.css">
+<link rel="stylesheet" href="parcel/shop.css?v=market3d2">
+<link rel="stylesheet" href="studio/home.css?v=market3d2">
+<script type="module" src="studio/home.js?v=market3d2"></script>
+<link rel="stylesheet" href="ui/navigation.css?v=market3d2">
+<link rel="stylesheet" href="studio/overlay.css">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -56,13 +54,9 @@ addEventListener('hashchange',routeBookmark)
 <main id="main" class="shell">
  <div class="front">
   <section class="studio" id="stage" aria-label="디지털 배우 야시장 무대">
+   <canvas id="district" aria-label="드래그로 시장 회전"></canvas>
    <canvas id="night" aria-hidden="true"></canvas>
    <div class="shade"></div>
-   <div id="performer">
-    <img class="cover" src="studio/parksy.webp" width="740" height="884" alt="검은 정장 차림의 디지털 배우 박씨">
-    <div id="frame" aria-hidden="true"></div>
-    <button type="button" id="actorHit" aria-label="박씨와 인사하기, 좌우로 끌어 방향 조절" title="눌러서 인사하기"></button>
-   </div>
    <div class="copy">
     <div class="showName"><svg><use href="#i-wave"/></svg>디지털 배우 박씨</div>
     <h1>시장의 맛을,<br><em>문 앞까지.</em></h1>
@@ -72,7 +66,7 @@ addEventListener('hashchange',routeBookmark)
      <button id="listen" aria-pressed="false"><svg><use href="#i-talk"/></svg><span>안내 듣기</span></button>
     </div>
    </div>
-   <div id="caption" role="status" hidden></div>
+
    <div class="stageBar">
     <div class="tools">
      <button id="dance" aria-pressed="false"><svg><use href="#i-note"/></svg><span>댄스 공연</span></button>
@@ -87,11 +81,26 @@ addEventListener('hashchange',routeBookmark)
    <button id="toBag"><svg><use href="#i-bag"/></svg><span>장바구니 보기</span><svg><use href="#i-arrow"/></svg></button>
   </section>
  </div>
+ <section id="explore" aria-labelledby="goTitle">
+  <div class="sectionHead"><h2 id="goTitle">빠른 이동</h2><span>끌어서 돌려 보세요</span></div>
+  <div id="doorways">
+   <a data-guide="tour" href="company.html#business"><canvas class="model" data-model="tour"></canvas><strong>3D 시장 투어</strong><span>발굴부터 배송까지</span></a>
+   <a data-guide="studio" href="parcel/?start=studio"><canvas class="model" data-model="studio"></canvas><strong>광고 스튜디오</strong><span>박씨와 광고 연출</span></a>
+   <a data-guide="parcel" href="parcel/"><canvas class="model" data-model="parcel"></canvas><strong>상자 속 장터</strong><span>손만두 포장 게임</span></a>
+   <a data-guide="aisle" href="company.html#serving"><canvas class="model" data-model="soup"></canvas><strong>3D 메뉴</strong><span>재료와 조리 과정</span></a>
+  </div>
+ </section>
  <noscript>무대와 장바구니에는 자바스크립트가 필요합니다. <a href="company.html">회사 안내</a></noscript>
 </main>
+   <div id="performer">
+    <div id="caption" role="status" hidden></div>
+    <div id="frame" aria-hidden="true"></div>
+    <button type="button" id="actorHit" aria-label="박씨와 인사하기, 좌우로 끌어 위치 조절" title="눌러서 인사하기"></button>
+   </div>
+<div id="pilot"><button id="voiceToggle" aria-pressed="false">음성 켜기</button><button id="solo" aria-label="박씨 댄스 공연">춤</button><button id="dock" aria-pressed="false">배우 숨기기</button></div>
 <footer class="shell">
  <span>© 2026 MAXCOMMERCE</span>
- <a href="company.html#business">3D 시장 투어</a><a href="company.html#serving">3D 메뉴</a><a href="company.html#film">브랜드 필름</a><a href="company.html#contact">입점·제휴</a>
+ <a href="company.html#intro">회사 소개</a><a href="company.html#film">브랜드 필름</a><a href="company.html#contact">입점·제휴</a>
  <span id="engine" aria-live="polite">무대 준비 중</span>
 </footer>
 <p id="toast" role="status" hidden></p>
