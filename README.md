@@ -55,3 +55,7 @@ GitHub Pages는 기존처럼 저장소의 하위 경로에서 엽니다. Netlify
 - `ui/three.js`는 Three.js r186의 3D 계층·기하 연산만 묶은 모듈입니다. [Three.js 사용 조건](assets/THREE-LICENSE.txt)과 [LFAI Music 사용 조건](assets/LFAI-MUSIC-LICENSE.txt)을 포함합니다. 기존 시장의 WebGPU 또는 WebGL 2 렌더러를 사용합니다. 두 렌더러를 모두 사용할 수 없는 기기에서는 공연을 닫고 정적 장터에서 주문 체험을 계속할 수 있습니다.
 
 노래 끝부분에서 **손만두 3D로 보기**를 고르면 공연을 닫고 해당 상품을 바로 볼 수 있습니다. 이 이동으로 주문을 만들거나 외부로 정보를 보내지 않습니다. `ui/scene-motion.js`는 장면과 재생 시각을 받아 배우의 관절 동작, 카메라, 자막을 함께 계산합니다.
+
+## 시스템 구성
+
+[공개 포털과 사내 업무 시스템의 경계, Phase 1·1.5·2 구성](docs/architecture.md)
