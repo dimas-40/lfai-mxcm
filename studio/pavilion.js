@@ -1,66 +1,19 @@
+import {station,makeCounter,setDish} from './counter.js?v=table66'
+import {meal} from './dish.js?v=table66'
 import {hanok,floorY} from './hanok.js?v=room65'
 import {getMesh,modelPose} from '../ui/objects.js?v=room65'
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const rooms=new WeakMap()
-
-// Import the real indexed food asset using the same vertex layout as the storefront.
-// Three's WebGPU backend owns these arrays in the showroom's realm.
-function meal(T,{pos,indices}){
- const geometry=new T.BufferGeometry()
- const coords=new Float32Array(pos.buffer,pos.byteOffset,pos.byteLength/4)
- const packed=new Int8Array(pos.buffer,pos.byteOffset,pos.byteLength)
- const p=[],n=[],c=[]
- for(let i=0;i<pos.length;i+=20){
-  const a=i>>2
-  p.push(coords[a],coords[a+1],coords[a+2])
-  for(let j=0;j<3;j++){
-   n.push(packed[i+12+j]/127)
-   const occlusion=pos[i+15]?Math.max(.53,packed[i+15]/127):1
-   c.push(Math.pow(pos[i+16+j]/255,2.04)*occlusion*1.12)
-  }
- }
- for(const [key,v] of [['position',p],['color',c],['normal',n]])geometry.setAttribute(key,new T.Float32BufferAttribute(v,3))
- geometry.setIndex(Array.from(indices));geometry.computeBoundingBox()
- return new T.Mesh(geometry,new T.MeshStandardMaterial({
-  vertexColors:true,metalness:.035,roughness:.43,side:T.DoubleSide
- }))
-}
-
 function build(w){
  const {THREE:T,model,cam}=w.__dbg
  let scene=model
  while(scene.parent)scene=scene.parent
  if(!scene.isScene||!cam.isPerspectiveCamera)throw Error('Unknown showroom')
  const room=hanok(T),table=new T.Group(),tray=new T.Group()
- const oak=new T.MeshStandardMaterial({color:0x492414,roughness:.5})
- const jade=new T.MeshStandardMaterial({color:0x173538,roughness:.32})
- const gold=new T.MeshStandardMaterial({color:0xbd8944,metalness:.72,roughness:.31})
- const solid=(parent,y,r,R,h,material)=>{
-  const o=new T.Mesh(new T.CylinderGeometry(r,R,h,56),material)
-  o.position.y=y
-  parent.add(o)
- }
- solid(table,.475,.52,.65,.95,oak)
- // Fluted timber detailing, cut into the rotating plinth.
- const ribs=new T.InstancedMesh(new T.CylinderGeometry(.013,.016,.82,6),gold,32)
- const temp=new T.Object3D()
- for(let i=0;i<32;i++){
-  const angle=Math.PI*i/16
-  temp.position.set(.586*Math.cos(angle),.475,.586*Math.sin(angle))
-  temp.rotation.set(0,-angle,.135,'YXZ')
-  temp.updateMatrix();ribs.setMatrixAt(i,temp.matrix)
- }
- table.add(ribs)
- solid(table,.05,.82,.88,.10,jade)
- solid(table,.104,.816,.816,.016,gold)
- solid(table,.923,.73,.51,.075,jade)
- solid(table,.975,1,1,.05,oak)
- solid(table,.964,1.01,1.01,.012,gold)
- solid(tray,0,.62,.58,.12,jade)
- solid(tray,-.04,.63,.61,.045,gold)
- table.name='Walnut pedestal'
+ makeCounter(T,table,tray,floorY)
+ table.name='Walnut counter'
  tray.name='Turntable'
  // The ledger of models is tied to the lifetime of this embedded showroom.
  const world=new T.Group()
@@ -88,65 +41,61 @@ function build(w){
 export function culinarySet(stage,plate){
  const frame=document.getElementById('frame'),actor=document.getElementById('performer')
  let s,live=false,guest,asset,product,oldBefore,down,stamp=0,request=0
- let yaw=0,pitch=0,signature='',layout,angle=0,destination=0
- function measure(){
-  const view=stage.getBoundingClientRect(),r=plate.getBoundingClientRect()
-  if(!view.width||!view.height||!r.width||!r.height)return
-  layout={u:(r.left+r.width/2-view.left)/view.width,v:(r.top+r.height/2-view.top)/view.height,
-   span:Math.min(r.width*.91,r.height*1.18)/view.height}
+ let yaw=0,pitch=0,angle=0,destination=0,choice=null,manualPitch=0,viewKey=''
+ const zoom=document.getElementById('dishView')
+ function detail(on){
+  if(on===stage.hasAttribute('data-detail'))return
+  stage.toggleAttribute('data-detail',on)
+  zoom.setAttribute('aria-pressed',String(on))
+  zoom.textContent=on?'배우 보기':'음식 확대'
  }
- const resize=new ResizeObserver(()=>{if(live)measure()})
- resize.observe(plate);resize.observe(stage)
- plate.addEventListener('transitionend',()=>{if(live)measure()})
+ zoom.onclick=()=>{choice=!stage.hasAttribute('data-detail');detail(choice)}
  function draw(renderer,scene,cam,target){
   oldBefore.call(this,renderer,scene,cam,target)
-  if(!s||cam!==s.cam||!layout)return
-  const face=frame.dataset.view==='face'
-  const aspect=cam.aspect
-  const shot=stage.dataset.shot
-  const key=shot+' '+aspect+' '+face
-  if(signature!==key){signature=key;measure()}
-  const height=face?Math.max(.66,.47/aspect):Math.max(2.58,1.93/aspect)
+  if(!s||cam!==s.cam)return
+  const shot=stage.dataset.shot,aspect=cam.aspect
+  const pose=modelPose(plate.querySelector('canvas'))
+  const t=guest.__lipT
+  const close=asset&&pose&&(choice??(!reduced.matches&&shot==='product'&&t>2.20))
+  const face=(frame.dataset.view==='face'||choice===false&&shot==='host')&&!close
+  detail(!!close)
+  const anchor=station(aspect)
+  const tight=Math.max(1,1/aspect*.88)
+  const height=(close?(aspect>1.4?.76:.972):face?1.58:shot==='close'?2.48:1.85)*tight
   const dist=height/(2*Math.tan(cam.fov*Math.PI/360))
-  const cy=face?.386:.447
-  const y=face?cam.position.y:floorY+.935
-  const bend=face?.034:.095
-  const drift=reduced.matches?0:Math.sin(performance.now()*.00047)*.018
+  const cy=close?(aspect>1.4?.43:.392):face?.391:shot==='close'?.454:.425
+  const cx=close?(aspect<1.3?.415:.422):face?.749:shot==='close'?.695:.727
+  const y=close?anchor.top+.121:face?-.324:shot==='close'?floorY+.935:-.535
+  const drift=reduced.matches?0:Math.sin(performance.now()*.00047)*.014
   yaw=reduced.matches||down?destination:yaw+(destination-yaw)*.21
-  const a=yaw+drift+(reduced.matches?0:shot==='pair'?-.046:shot==='product'?.044:0)
-  const b=bend+pitch,xz=dist*Math.cos(b)
-  s.target.set(0,y,0)
-  cam.position.set(xz*Math.sin(a),y+dist*Math.sin(b),xz*Math.cos(a))
+  const a=yaw+drift
+  const b=close?clamp(.832+manualPitch+pitch,.42,1.34):clamp((face?.107:shot==='close'?.12:.246)+pitch+manualPitch*.20,.035,.44)
+  const xz=dist*Math.cos(b)
+  s.target.set(close?anchor.x:0,y,close?anchor.z:0)
+  cam.position.set(s.target.x+xz*Math.sin(a),y+dist*Math.sin(b),s.target.z+xz*Math.cos(a))
   cam.lookAt(s.target)
   cam.updateMatrixWorld()
   cam.updateProjectionMatrix()
-  // Off-axis frustum leaves the left third for the rotating product.
-  cam.projectionMatrix.elements[8]=1-2*.75
+  cam.projectionMatrix.elements[8]=1-2*cx
   cam.projectionMatrix.elements[9]=2*cy-1
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
-
-  const pose=modelPose(plate.querySelector('canvas'))
   if(asset&&pose){
-   const z=face?.085:.40
-   const scale=height*(1-z/dist)
-   const presenting=shot==='product'&&aspect<1.38
-   const radius=layout.span*scale*(face?.455:presenting?.388:.462)
-   const x=(layout.u-.75)*aspect*scale-(presenting?.037:0)*scale
-   const center=(face?.063:y)+(cy-layout.v+(presenting?-.047:0))*scale+z*Math.tan(bend)
-   const tilt=clamp(pose.b,.28,1.14)
-   s.tray.scale.setScalar(radius)
-   s.tray.rotation.x=tilt
-   asset.rotation.y=-pose.a
-   s.tray.position.set(x,center,z)
-   // Tangency at the pivot. The cradle follows the pitch of the serving plate.
-   const seat=-asset.geometry.boundingBox.min.y+.059
-   s.tray.position.y-=seat*radius*Math.cos(tilt)
-   s.tray.position.z-=seat*radius*Math.sin(tilt)
-   asset.position.y=seat
-   s.table.position.set(x,floorY,s.tray.position.z)
-   s.table.scale.set(radius*.52,s.tray.position.y-floorY,radius*.52)
-   s.contact(x,s.tray.position.z,radius)
+   setDish(asset,s.table,s.tray,anchor,floorY,pose.a)
+   s.contact(anchor.x,anchor.z,.425)
    s.tray.updateMatrixWorld(true);s.table.updateMatrixWorld(true)
+   // Carry the existing pointer target with the projected dish as the view changes.
+   const mid=s.target.set(anchor.x,anchor.top+.13,anchor.z)
+   const distance=mid.distanceTo(cam.position)
+   const v=mid.project(cam)
+   const px=Math.round((1+v.x)*50),py=Math.round((1-v.y)*50)
+   const size=Math.round(100*.56*dist/(height*distance))
+   const key=px+','+py+','+size
+   if(viewKey!==key){
+    viewKey=key
+    stage.style.setProperty('--px',px+'%')
+    stage.style.setProperty('--py',py+'%')
+    stage.style.setProperty('--span',size+'%')
+   }
   }
   stamp++
   if(stamp===1)stage.dataset.room='hanok3d'
@@ -157,14 +106,13 @@ export function culinarySet(stage,plate){
   if(s)return
   try{
    if(!rooms.has(guest))rooms.set(guest,build(guest))
-   s=rooms.get(guest);stamp=0;signature=''
+   s=rooms.get(guest);stamp=0;viewKey=''
    s.table.visible=s.tray.visible=false
    stage.moveBefore(frame,document.getElementById('night'))
    stage.dataset.mount='3d'
    oldBefore=s.scene.onBeforeRender
    s.scene.onBeforeRender=draw
    s.scene.add(s.world)
-   measure()
    loadDish()
   }catch(err){console.warn('3D studio',err);detach()}
  }
@@ -194,7 +142,7 @@ export function culinarySet(stage,plate){
   }
   if(frame.parentNode===stage)actor.moveBefore(frame,document.getElementById('actorHit'))
   delete stage.dataset.room;delete stage.dataset.mount;delete plate.dataset.shared
-  down=null
+  down=null;detail(false)
  }
  stage.addEventListener('pointerdown',e=>{
   if(!s||e.button!==0||e.target.closest('a,button,select,#airSale'))return
@@ -207,8 +155,12 @@ export function culinarySet(stage,plate){
   pitch=clamp(down[3]+(e.clientY-down[1])*.0015,-.105,.155)
  })
  stage.addEventListener('lostpointercapture',()=>{down=null})
+ let dragDish
+ plate.addEventListener('pointerdown',e=>{if(s){dragDish=[e.clientY,manualPitch];choice=stage.hasAttribute('data-detail')}})
+ plate.addEventListener('pointermove',e=>{if(dragDish)manualPitch=clamp(dragDish[1]+(e.clientY-dragDish[0])*.004,-.38,.49)})
+ plate.addEventListener('lostpointercapture',()=>{dragDish=null})
  const switchView=document.getElementById('roomAngle')
- const home=()=>{angle=pitch=destination=0;switchView.textContent='3D 시점'}
+ const home=()=>{angle=manualPitch=pitch=destination=0;switchView.textContent='3D 시점'}
  switchView.onclick=()=>{
   angle=(angle+1)%3
   destination=[0,.25,-.23][angle]
@@ -221,6 +173,10 @@ export function culinarySet(stage,plate){
  return {
   host(w){if(w!==guest){detach();guest=w}sync()},
   enter(id){product=id;live=true;sync()},
-  leave(){live=false;detach();home();yaw=0}
+  leave(){
+   live=false;detach();home();yaw=0;dragDish=null
+   // Switching dishes re-enters the studio in this same action.
+   queueMicrotask(()=>{if(!live)choice=null})
+  }
  }
 }

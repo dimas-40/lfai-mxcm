@@ -1,4 +1,4 @@
-import {culinarySet} from './pavilion.js?v=room65'
+import {culinarySet} from './pavilion.js?v=table66'
 import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=room65'
 import {dishes} from './director.js?v=core61'
 import {programme} from './repertoire.js?v=face63'

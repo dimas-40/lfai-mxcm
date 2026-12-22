@@ -95,16 +95,12 @@ body:has(#stage[data-program]):not(.roaming) #pilot{display:none}
 #stage[data-room] #district,#stage[data-room] #night{display:none}
 #stage[data-room]{cursor:grab;touch-action:pan-y}
 #stage[data-room]:active{cursor:grabbing}
-#stage[data-room] .shade{background:none}
 #stage[data-room] #airSale{text-shadow:0 1px 4px #000,0 0 12px #000}
 #stage[data-room] #airPack{color:#ffe3bb}
 #stage[data-room] #airPlate{filter:none}
 #stage[data-room] #airPlate[data-shared] canvas{opacity:0;cursor:grab;touch-action:none}
 body:has(#stage[data-program=sale]) #performer::before{display:none}
 body:has(#stage[data-program=sale]) #frame{filter:none}
-body:has(#stage[data-room]) #performer #caption[role]{
- --paper:#fff5e2;color:#291e17;background:var(--paper);border-radius:19px;box-shadow:0 3px 15px #0b080821
-}
 body:has(#stage[data-room]) #performer:not(.held){transition:none}
 #stage[data-room] #airBuy{box-shadow:0 4px 14px #0b060950}
 #stage[data-room] :is(#airTabs,#party) button:not([aria-pressed=true]){background:#111822d9}
@@ -112,7 +108,33 @@ body:has(#stage[data-room]) #performer:not(.held){transition:none}
 #stage[data-room] #roomAngle{color:#ffdfaf;border-color:#dbac74a8;background:#1e1916dc}
 #stage[data-room] #airName,#stage[data-room] #airPack{text-shadow:0 1px 3px #090a10,0 0 8px #0e111d,0 0 18px #0b1121}
 #stage[data-room] #airName{-webkit-text-stroke:.4px #fff8}
-@media(max-width:420px){
+
+/* One room, one projected interaction target for each camera position. */
+#stage:not([data-room]) #dishView{display:none}
+#stage[data-room] .shade{background:linear-gradient(0deg,#050b12df,transparent 47%),linear-gradient(140deg,#09131fa3,transparent 38%)}
+#stage[data-room] #airSale{inset:0;display:block;pointer-events:none}
+#stage[data-room] #airSale :is(.now,#airName,#airPack,#airBuy,#airTabs,#party){position:absolute;left:var(--edge);margin:0}
+#stage[data-room] .now{top:5%}
+#stage[data-room] :is(#airTabs,#party){top:11%;pointer-events:auto}
+#stage[data-room] #airPlate{
+ position:absolute;left:var(--px);top:var(--py);height:var(--span);width:auto;aspect-ratio:1;
+ transform:translate(-50%,-50%);transition:none;margin:0;pointer-events:auto
+}
+#stage[data-room] #airName{top:61%;max-width:44%}
+#stage[data-room] #airPack{top:68%;max-width:44%}
+#stage[data-room] #airBuy{top:74%;pointer-events:auto}
+#stage[data-room] #dishView{background:#f9e3be;color:#302214;font-weight:700}
+body:has(#stage[data-detail]) #actorHit{pointer-events:none}
+body:has(#stage[data-room]) #performer #caption[role]{
+ border:1px solid #ffe8c147;color:#fff6e6;background:#0c1422ed;border-radius:12px;
+ padding:11px 15px;font-size:clamp(14px,1.25vw,19px);line-height:1.46;text-shadow:none;box-shadow:0 5px 20px #080d1444
+}
+@media(max-width:620px){
+ #stage[data-room]:not([data-detail]) #airName{top:62%}
  #stage[data-room] #saleControls{gap:4px}
- #stage[data-room] #saleControls button{font-size:12px;padding-inline:9px}
+ #stage[data-room] #saleControls button{font-size:12px;padding-inline:8px;min-height:37px;white-space:nowrap}
+ body:has(#stage[data-room]) #performer #caption[role]{font-size:13px;padding:9px 11px;line-height:1.42}
+}
+@media(max-width:374px){
+ #stage[data-room] #saleControls button{padding-inline:5px;font-size:11px}
 }

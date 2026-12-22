@@ -84,6 +84,17 @@ export function dialogue(label,actor,frame,area){
   raf=requestAnimationFrame(tick)
   const shop=actor.closest('dialog[open]')
   const slot=shop?'shop':area?'gift':stage.classList.contains('big')?'wide':actor.classList.contains('beside')?'card':'stage'
+  if(stage.dataset.room&&(slot==='stage'||slot==='wide')){
+   if(slotKey)restore()
+   const r=stage.getBoundingClientRect(),p=label.offsetParent?.getBoundingClientRect()
+   if(!p)return
+   delete label.dataset.tail
+   label.style.maxInlineSize=Math.min(440,r.width*.455)+'px'
+   label.style.left=(r.right-p.left-r.width*.045-label.offsetWidth)+'px'
+   label.style.top=(r.top+r.height*.838-p.top-label.offsetHeight)+'px'
+   last=''
+   return
+  }
   if(slotKey){
    if(slot===slotKey&&lane.isConnected){
     if(slot==='card')alignRow(actor.getBoundingClientRect())
