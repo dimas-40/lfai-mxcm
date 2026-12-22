@@ -1,4 +1,5 @@
-import {performanceLine,eyeLine} from './performance-line.js?v=face63'
+import {broadcastLights} from './culinary.js?v=set64'
+import {performanceLine,eyeLine} from './performance-line.js?v=set64'
 import {airTrack} from './air-track.js?v=air58'
 import {speechClock} from '../parcel/speech-clock.js?v=mic57'
 import {clip,primeVoice,connect,localStage,texts} from '../parcel/showroom.js?v=air58'
@@ -16,7 +17,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
  let host,turn=0,direction=0,posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
  let sound,source,bus,resuming,stopAir,stopClock,waiter,finish,stopMusic,beat,action
- const camera=lens(node),take=walkingShow(),eyes=eyeLine()
+ const camera=lens(node),take=walkingShow(),eyes=eyeLine(),lighting=broadcastLights()
  const dataSaver=!!navigator.connection?.saveData
  const opening=['present','offer-left','agree','offer']
  const voiceURL=key=>lines[key]?new URL('voice/'+key+'.mp3?v=air58',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null
@@ -31,9 +32,10 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  }
  const load=connect(node,{
   canRetry:()=>visible&&!paused,
-  offline(){eyes.reset();host=null;actor.classList.remove('ready')},
+  offline(){lighting.restore();eyes.reset();host=null;actor.classList.remove('ready')},
   ready(w){
    host=w;camera.attach(w)
+   if(mode==='sale')lighting.attach(w)
    awake()
    if(paused||mode!=='welcome')actor.classList.add('ready')
    if(paused)camera.direct(0)
@@ -89,6 +91,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   })
  }
  function quiet(){
+  lighting.restore()
   turn++
   stopAir?.();stopAir=null
   cancelMove(host)
@@ -162,6 +165,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   mode='sale'
   const program=writer.script(choice,party)
   studio.run(program)
+  lighting.attach(host)
   const current=()=>turn===id
   const complete=()=>{
    if(!current())return
@@ -171,7 +175,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    studio.ready()
    action={move:'present'};direct(id)
   }
-  let attached=null,accent=null,side=0
+  let attached=null,accent=null,side=0,expressionKey
   function frameCut(cue,i){
    studio.cut(cue,i)
    eyes.reset()
@@ -181,6 +185,8 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    if(!reduced.matches&&cue.shot==='host'){
     action={...cue,move:'UAL_Idle_Loop',yaw:0}
     accent=null
+   }else if(cue.key==='handoff'){
+    action={...cue,move:'agree',yaw:0}
    }else if(!reduced.matches&&cue.shot==='product'){
     const plate=$('airPlate').getBoundingClientRect(),frame=node.getBoundingClientRect()
     const delta=plate.left+plate.width/2-frame.left-frame.width/2
@@ -217,12 +223,14 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    }
    if(!host)return
    if(attached!==host){
-    host.__api.actLine(performanceLine(cue.key,record))
+    const line=performanceLine(cue.key,record)
+    expressionKey=line?.fitted?cue.key:null
+    host.__api.actLine(line)
     attached=host
    }
    if(!record)return
    host.__lipT=elapsed
-   if(!reduced.matches)eyes.follow(host,elapsed,record.audio.duration,side)
+   if(!reduced.matches)eyes.follow(host,elapsed,record.audio.duration,side,expressionKey)
    if(accent&&!reduced.matches&&record.audio.duration>3.5&&elapsed>=record.audio.duration*accent[0]){
     action={...action,move:accent[1],yaw:accent[2]};accent=null
     direct(id)
@@ -231,6 +239,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   if(host&&!dataSaver){
    const moves=program.cuts.flatMap(c=>{
     if(!reduced.matches&&c.shot==='host')return []
+    if(c.key==='handoff')return ['agree','farewell']
     if(!reduced.matches&&c.shot==='product')return ['offer-left','offer','agree']
     return [c.move,emphasis[c.key]?.[1]]
    })

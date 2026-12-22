@@ -14,7 +14,7 @@ export async function district(canvas){
  function request(){if(render&&active&&!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
  function tick(t){
   raf=0
-  if(!render||!active||document.hidden)return
+  if(!render||!active||document.hidden||scene.dataset.room)return
   if(enabled&&t-previous<(scene.dataset.program==='sale'?80:48)){request();return}
   if(enabled)clock+=Math.min(.08,(t-previous)/1000)
   previous=t
@@ -28,10 +28,11 @@ export async function district(canvas){
   const m=new Float32Array([c,0,-s,2*unit/w,-s*u,v,-c*u,2*unit/h,s*v,u,c*v,.058,-.16,Math.min(2.23,h/unit*.5-1.05),0,0,clock,.46,Math.sin(clock*.32)*1.73,-9])
   if(!render(w,h,m)||enabled||Math.abs(yaw-target)>.001)request()
  }
+ new MutationObserver(request).observe(scene,{attributes:true,attributeFilter:['data-room']})
  new ResizeObserver(request).observe(canvas)
  new IntersectionObserver(([e])=>{active=e.isIntersecting;request()}).observe(canvas)
  document.addEventListener('visibilitychange',request)
- scene.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,select,label,#airSale'))return;start=[e.clientX,e.clientY,target,tilt];scene.setPointerCapture(e.pointerId)})
+ scene.addEventListener('pointerdown',e=>{if(scene.dataset.room||e.target.closest('button,a,select,label,#airSale'))return;start=[e.clientX,e.clientY,target,tilt];scene.setPointerCapture(e.pointerId)})
  scene.addEventListener('lostpointercapture',()=>{start=null})
  scene.addEventListener('pointermove',e=>{
   if(!start)return

@@ -1,3 +1,4 @@
+import {expressionTimes} from './expression-times.js?v=set64'
 import {phones} from './phone-times.js?v=face63'
 
 // F02 / HEAD03. Articulation is sampled at 60 Hz and interpolated by actLine.
@@ -91,7 +92,7 @@ export function eyeLine(){
   if(owner?.__actingCue===cue)delete owner.__actingCue
   owner=null
  }
- function follow(w,time,length,side){
+ function follow(w,time,length,side,key){
   if(owner!==w)reset()
   if(w.__actingCue && w.__actingCue!==cue)return
   owner=w
@@ -99,8 +100,24 @@ export function eyeLine(){
   cue.t=time
   cue.x=side*.22*look
   cue.y=.045+Math.abs(side)*.075*look
-  const blink=length*.64
-  cue.blink=smooth((time-blink+.067)/.058)*smooth((blink+.118-time)/.114)
+  const timing=expressionTimes[key]
+  const blink=timing?.blink??length*.64
+  cue.blink=smooth((time-blink+.07)/.068)*smooth((blink+.112-time)/.104)
+  // Small eye movements between points of emphasis. Keep the spoken mouth track intact.
+  let lift=0,warmth=0,fixation=0
+  if(timing){
+   for(let i=0;i<timing.peaks.length;i++){
+    const [at,amount]=timing.peaks[i]
+    lift=Math.max(lift,amount*bell(time,at-.082,.107))
+    warmth=Math.max(warmth,amount*bell(time,at+.074,.174))
+    const drift=smooth((time-at+.16)/.055)*smooth((at+.23-time)/.069)
+    fixation+=(i%2?-1:1)*amount*drift
+   }
+  }
+  cue.brow=.15*lift*(1-cue.blink)
+  cue.cheek=.088*warmth
+  cue.x+=.018*fixation*(1-Math.abs(side)*look)
+  cue.y+=.012*warmth-.013*lift
   w.__actingCue=cue
  }
  return {follow,reset}

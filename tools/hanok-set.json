@@ -1,0 +1,110 @@
+{
+  "u": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "z_image_turbo_bf16.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "m": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "model": [
+        "u",
+        0
+      ],
+      "shift": 3.0
+    }
+  },
+  "c": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "lumina2",
+      "device": "default"
+    }
+  },
+  "v": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    }
+  },
+  "e": {
+    "class_type": "EmptySD3LatentImage",
+    "inputs": {
+      "width": 1536,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "pimage": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "c",
+        0
+      ],
+      "text": "An ultra-refined photographic background for a contemporary Seoul food television set, empty but welcoming. An elegant modern Korean hanok dining gallery at blue hour. Cinematic warm dark natural smoked walnut wood, midnight teal shadows, one large glowing ivory Korean moon jar at the far left edge under a single suspended warm paper pendant. The main feature is an unbroken broad very dark and simple back wall with thin vertical walnut ribs and a sweeping bronze arc gently glowing against the blue charcoal. Discreet soft illumination tracing the base of the back wall, a second thin warm concealed light washing vertically along a wooden column. The right two thirds are very quiet empty shadow, the soft blue light of the back wall outlines a presenter who is not there. Ground plane of charcoal satin basalt reflects a few soft amber highlights, starts at two thirds down and fills the entire lower third. Camera perfectly level with a 42mm lens across the empty open floor, wide establishing shot. Dreamy premium food editorial art direction, restrained gallery lighting, soft focus, no people, no food, no letters, no signs, no watermark, no logos, no table or chairs."
+    }
+  },
+  "nimage": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "pimage",
+        0
+      ]
+    }
+  },
+  "simage": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "m",
+        0
+      ],
+      "seed": 640127,
+      "steps": 9,
+      "cfg": 1.0,
+      "sampler_name": "res_multistep",
+      "scheduler": "simple",
+      "positive": [
+        "pimage",
+        0
+      ],
+      "negative": [
+        "nimage",
+        0
+      ],
+      "latent_image": [
+        "e",
+        0
+      ],
+      "denoise": 1.0
+    }
+  },
+  "dimage": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "simage",
+        0
+      ],
+      "vae": [
+        "v",
+        0
+      ]
+    }
+  },
+  "saveimage": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "dimage",
+        0
+      ],
+      "filename_prefix": "MXCM-Studio-hanok"
+    }
+  }
+}

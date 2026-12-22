@@ -104,6 +104,11 @@ export function dialogue(label,actor,frame,area){
   const keepClear=portrait?.87:Math.min(.87,Math.max(standing?(upper?.70:.64):0,(upper?.51:.29)*zoom))
   const face={left:mid-faceWidth,right:mid+faceWidth,top:a.top,bottom:a.top+a.height*keepClear}
   const blocks=visibleBlocks(shop||document,box)
+  // Protect the presenting hand as well as the head. During the offer the
+  // fingertips reach about 40 percent of the actor frame from its centre.
+  if(standing&&!portrait&&stage.dataset.program==='sale'&&stage.dataset.shot==='product'){
+   blocks.push(new DOMRect(a.left+a.width*.08,a.top+a.height*.16,a.width*.84,a.height*.32))
+  }
   // Keep the parcel itself and the point where it opens clear.
   if(area&&r&&r.bottom+100<innerHeight)blocks.push(new DOMRect(r.left+r.width*.19,r.top+r.height*.23,r.width*.62,r.height*.57))
   const signature=[slot,...Object.values(box),...Object.values(face),p.left,p.top,label.textContent,

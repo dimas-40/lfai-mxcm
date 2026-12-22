@@ -1,5 +1,5 @@
 import {gestures} from './lens.js?v=face63'
-import {dialogue} from './dialogue.js?v=face63'
+import {dialogue} from './dialogue.js?v=set64'
 const $=id=>document.getElementById(id)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const bound=(n,a,b)=>Math.min(b,Math.max(a,n))
@@ -54,9 +54,10 @@ export function follow(host,sync,writer){
   if(position){move(...position);return}
   if(!roam&&stage.dataset.program){
    position=null
-   const show=stage.dataset.program==='show',portrait=stage.dataset.shot==='host'
-   const H=Math.min(rect.height*(show?.79:.74),w*(show?1.07:portrait?.52:.76))
-   move(w*(show?.5:portrait?.747:.753),rect.top+Math.max(2,rect.height*(show?.42:.39)-H*.5),H)
+   const show=stage.dataset.program==='show',portrait=stage.dataset.shot==='host'&&!reduce.matches
+   const standing=!show&&!portrait
+   const H=Math.min(rect.height*(standing?.84:show?.79:.93),w*(show?1.07:portrait?.55:.82))
+   move(w*(show?.5:portrait?.747:.753),rect.top+Math.max(2,rect.height*(standing?.462:show?.42:.425)-H*.5),H)
    return
   }
   if(!roam){
