@@ -1,6 +1,6 @@
 import {mountSeal} from '../ui/brand3d.js?v=street60'
 import {navigation,currentArea} from '../ui/navigation.js?v=street60'
-import {mountShop} from './shop.js?v=core61'
+import {mountShop} from './shop.js?v=world62'
 import {presenter} from './host.js?v=core61'
 import {paintSky} from './sky.js?v=street60'
 import {orders,packCounts} from './packing.js?v=core61'

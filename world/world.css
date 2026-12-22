@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff4dd;--amber:#ffbd73;--dark:#122f30;--line:#ffffff36}
+body{margin:0;background:radial-gradient(ellipse at 25% 35%,#174445,transparent 70%),#081e22;
+color:var(--cream);font:16px/1.55 system-ui,'Apple SD Gothic Neo',sans-serif;min-height:100dvh;word-break:keep-all}
+a{color:inherit;font-weight:680;text-decoration:none}
+header,main{width:min(1080px,91vw);margin:auto}
+header,footer,.heading,.top,.route,.sub,#regions,#menu{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:82px;border-bottom:1px solid var(--line);font-size:14px}
+header b{letter-spacing:.12em}header i{color:var(--amber);padding:0 3px}
+select,button{font:inherit;font-weight:680;background:#0a2226;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:30px;padding:10px 18px;min-height:44px}
+button:hover,select:hover{border-color:var(--amber)}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+:focus-visible{outline:3px solid #fd9531;outline-offset:4px}
+.heading{margin:clamp(22px,4.3vw,54px) 0 24px;flex-wrap:wrap}
+h1,h2,h3{line-height:1.16;margin:0;letter-spacing:-.045em}
+h1{font-size:clamp(30px,4.4vw,60px)}
+#regions{gap:4px;background:#051a1cb3;border-radius:32px;padding:5px}
+#regions button{background:transparent;border:none}
+#regions button[aria-pressed=true],#menu button[aria-pressed=true]{background:var(--amber);color:#222016}
+.ticket{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(330px,1fr);border-radius:25px;overflow:hidden;box-shadow:0 20px 65px #0002}
+.ticket>section{padding:clamp(22px,3.5vw,48px)}
+.gallery{background:radial-gradient(ellipse at 50% 40%,#484237 0,#27211c 42%,#1c1b18 72%);display:flex;flex-direction:column;text-align:center;justify-content:center}
+small,.top{font-size:13px;font-weight:710;letter-spacing:.045em}
+#sku{font:600 14px ui-monospace,monospace;letter-spacing:.12em;color:var(--amber)}
+#hint{color:#dfd4c5}
+#viewer{margin:auto;width:100%}
+canvas{display:block;cursor:grab;touch-action:none;margin:auto;width:min(100%,390px);height:clamp(245px,29vw,330px);filter:drop-shadow(0 12px 16px #0006)}
+canvas:active{cursor:grabbing}
+h2{font-size:clamp(26px,3vw,37px);font-family:Georgia,serif}
+#menu{margin-top:28px;justify-content:center;gap:8px;flex-wrap:wrap}
+#menu button{font-size:14px;padding:9px 14px;background:none}
+.paper{background:var(--cream);color:var(--dark);position:relative}
+.paper:before{content:"";position:absolute;left:0;top:12px;bottom:12px;border-left:2px dashed #4733124d}
+.route{margin:16px auto 0;font:750 clamp(45px,4.9vw,68px)/1 system-ui;letter-spacing:-.06em}
+.route svg{flex:1;fill:#b34522;color:#935630;width:100%;min-width:50px}
+.sub{margin:6px auto 25px;font-weight:660}
+#terms{border-top:1px dashed #69543373;padding-top:26px}
+h3{font-size:clamp(23px,2.4vw,30px)}
+p{color:#4a534e;margin:14px 0 22px}
+ol{list-style:none;padding:0;margin:10px 0 0}
+li{counter-increment:row;padding:8px 0;border-top:1px solid #bda87850}
+li:before{content:counter(row,decimal-leading-zero);font:600 13px ui-monospace,monospace;color:#944523;margin-right:14px}
+dl{display:grid;grid-template-columns:1fr auto}dd{text-align:right;margin:0}dd:last-child,dt:nth-last-child(2){font-weight:800}
+#terms a{display:block;text-align:center;background:#103936;color:white;border-radius:12px;padding:13px}
+footer{font-size:14px;margin:24px 0;padding-bottom:30px;color:#d1dad5;flex-wrap:wrap}
+footer a{color:var(--amber)}
+@media(max-width:800px){
+ header,main{max-width:575px}header{height:70px;font-size:13px;gap:5px}header b{font-size:11px;letter-spacing:.065em}
+ select{padding:7px 10px;max-width:104px}
+ .ticket{display:block}.paper:before{top:0;left:10px;right:10px;border-left:none;border-top:2px dashed #4733124d;bottom:auto}
+ canvas{height:clamp(172px,48vw,225px)}
+ #regions button{padding:6px 12px;font-size:14px;min-height:38px}
+ #menu{margin-top:17px;gap:5px}#menu button{font-size:13px;padding:8px 10px}
+ .heading{margin:16px 0}.route{margin-top:6px}.sub{margin-bottom:15px}
+ #terms{padding-top:18px}
+}
+@media(max-width:375px){header b{display:none}h1{font-size:26px}.ticket>section{padding:17px}}

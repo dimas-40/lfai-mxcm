@@ -90,11 +90,11 @@ export function mountShop(overlay,film,update=()=>{}){
    out='<div class="shopActions">'+button('filter',onlySaved?'전체 메뉴':'찜한 메뉴 · '+hearts.size)+cart+'</div>'
    out+='<div class="tiles">'+article.map((_,i)=>!onlySaved||hearts.has(i)?item(i):'').join('')+'</div>'
    if(onlySaved&&!hearts.size)out+='<p>아직 찜한 상품이 없습니다.</p>'
-   out+='<div class="shopActions">'+button('play','손만두 광고 연출하기')+'<a href="'+base+'company.html#contact">입점·제휴 문의 ↗</a></div>'
+   out+='<div class="shopActions">'+button('play','손만두 광고 연출하기')+'<a href="'+base+'world/">해외 배송 · Global ↗</a><a href="'+base+'company.html#contact">입점·제휴 문의 ↗</a></div>'
   }else if(page==='detail'){
    remember(p.sku)
    const note=p.available?notice(selected):''
-   const extras='<div class="salesExtras">'+(p.available?'<button data-shop="broadcast">▶ 상품 방송</button>':'')+'<a href="'+base+'reels/?sku='+p.sku+'">세로 광고 만들기 ↗</a></div>'
+   const extras='<div class="salesExtras">'+(p.available?'<button data-shop="broadcast">▶ 상품 방송</button>':'')+'<a href="'+base+'reels/?sku='+p.sku+'">세로 광고 만들기 ↗</a><a href="'+base+'world/?sku='+p.sku+'">해외 배송 · Global ↗</a></div>'
    out='<div class="details">'+product(p)+'<div class="marketSummary"><small>'+p.merchant+' · '+p.sku+'</small><h3>'+unit(p)+' · '+won(p.price)+'</h3>'+
     '<p>'+p.intro+'</p>'+sellers(selected)+extras+'<p class="marketNote">'+note+'</p>'+
     '<details><summary>상품 기획 이야기</summary><p>'+p.details+'</p></details>'+

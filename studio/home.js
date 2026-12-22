@@ -5,7 +5,7 @@ import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=core61
 import {district} from './district.js?v=street60'
 import {follow} from './follow.js?v=core61'
 import {navigation} from '../ui/navigation.js?v=street60'
-import {mountShop,article} from '../parcel/shop.js?v=core61'
+import {mountShop,article} from '../parcel/shop.js?v=world62'
 import {actorStage} from './actor.js?v=core61'
 import {illuminate} from './lights.js'
 
