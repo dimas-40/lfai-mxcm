@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {expressionTimes} from '../studio/expression-times.js'
 import {eyeLine} from '../studio/performance-line.js'
 import {phones} from '../studio/phone-times.js'
-import {broadcastLights,culinarySet} from '../studio/culinary.js'
+import {broadcastLights} from '../studio/culinary.js'
 
 test('each voice has separate accents and a short blink that releases',()=>{
  assert.deepEqual(Object.keys(expressionTimes).sort(),Object.keys(phones).sort())
@@ -55,28 +55,4 @@ test('lighting is restricted to the known host and reverses across reconnects',(
  light.attach(b)
  assert.equal(JSON.stringify(b),other)
  light.attach({})
-})
-
-test('an image arriving after close stays hidden, failure permits a later retry',t=>{
- const images=[]
- t.after(()=>{delete globalThis.Image})
- globalThis.Image=class {
-  constructor(){images.push(this)}
-  setAttribute(){}
-  remove(){this.removed=true}
- }
- const stage={dataset:{}},room=culinarySet(stage,{after(){}})
- room.enter()
- images[0].onerror()
- assert.equal(stage.dataset.room,undefined)
- assert.ok(images[0].removed)
- room.enter()
- room.leave()
- images[1].onload()
- assert.equal(stage.dataset.room,undefined)
- room.enter()
- assert.equal(stage.dataset.room,'hanok')
- assert.equal(images.length,2)
- room.leave()
- assert.equal(stage.dataset.room,undefined)
 })

@@ -185,7 +185,8 @@ function software(ctx,el,{pos,indices}){
   }
  }}
 }
-function getMesh(id){
+export function modelPose(el){return objects.get(el)}
+export function getMesh(id){
  if(!geometries.has(id))geometries.set(id,fetch(new URL('../studio/objects/'+id+'.mesh?v=street60',import.meta.url)).then(async r=>{
   if(!r.ok)throw Error('mesh '+r.status)
   const b=await r.arrayBuffer(),[n,i]=new Uint32Array(b,0,2)
@@ -201,6 +202,7 @@ function tick(t){
  let more=false
  for(const [el,v] of objects){
   if(!el.isConnected){v.release?.();observer.unobserve(el);resizer.unobserve(el);objects.delete(el);continue}
+  if(el.parentElement?.dataset.shared)continue
   if((!v.visible&&!v.preload)||!v.draw||dialog&&!el.closest('[open]'))continue
   const moving=v.mode!=='CPU'&&auto&&!reduced.matches&&!v.drag&&!v.manual&&!v.preload
   if(!moving&&!v.dirty)continue

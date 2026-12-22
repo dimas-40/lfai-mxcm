@@ -42,36 +42,3 @@ export function broadcastLights(){
  }
  return {attach,restore}
 }
-
-// Decode a single optional still after play. No audio cue waits for it.
-// A late load can be reused on the next visit but cannot cover the market.
-export function culinarySet(stage,district){
- let img,ready=false,live=false
- function show(){
-  if(!live||!ready)return
-  stage.dataset.room='hanok'
- }
- function enter(){
-  live=true
-  if(navigator.connection?.saveData)return
-  if(ready)return show()
-  if(img)return
-  img=new Image()
-  img.alt=''
-  img.id='culinary'
-  img.decoding='async'
-  img.fetchPriority='low'
-  img.setAttribute('aria-hidden','true')
-  img.onload=()=>{ready=true;show()}
-  img.onerror=()=>{img.remove();img=null}
-  district.after(img)
-  img.src=new URL('./culinary.webp?v=set64',import.meta.url).href
- }
- function leave(){
-  live=false
-  if(stage.dataset.room){
-   delete stage.dataset.room
-  }
- }
- return {enter,leave}
-}

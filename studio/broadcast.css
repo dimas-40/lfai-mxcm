@@ -86,40 +86,33 @@ body:has(#stage[data-program]):not(.roaming) #pilot{display:none}
 
 #party button[data-people]:not([data-people='0']){color:#ffcf98;border-color:#ffc59192}
 
-
-/* Fixed set plate behind the live actor and the interactive product. */
-#culinary{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 61%;pointer-events:none}
-#stage[data-program=sale][data-room] #culinary{display:block;transform:scale(1.02)}
-#stage[data-room] #district{display:none}
-#stage[data-program=sale][data-room] .shade{
- background:linear-gradient(90deg,#120f11bf 0,#130f1080 25%,#10172112 56%,transparent),
- linear-gradient(0deg,#090e19c7,transparent 29%),linear-gradient(180deg,#09101b6b,transparent 30%)
+/* The live showroom canvas occupies the stage itself while on air. */
+#stage[data-mount] #frame{
+ opacity:1;position:absolute;inset:0;width:100%;height:100%;mask:none;-webkit-mask:none;
+ pointer-events:none;filter:none;transition:none
 }
-#stage[data-room] #night{opacity:.32}
-#stage[data-room] #airPack{text-shadow:0 1px 3px #130a06,0 0 7px #170c04}
-@media(max-width:720px){
- #stage[data-room] .shade::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 43% 16% at 14% 60%,#0d1019dc,transparent)}
-}
-#stage[data-room][data-shot=host] .shade::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 42% 64% at 75% 79%,#101622f0,transparent)}
-body:has(#stage[data-room]) #frame[data-view=face]{mask-image:radial-gradient(ellipse 65% 60% at 50% 39%,black 57%,transparent 97%)}
-#stage[data-room] #airPlate{position:relative;filter:drop-shadow(1px 8px 10px #0705049c)}
-#stage[data-room] #airPlate::before{content:"";position:absolute;inset:70% 19% 1%;border-radius:50%;background:radial-gradient(ellipse,#03051090,transparent 68%);pointer-events:none}
-#stage[data-room] #airPlate canvas{position:relative}
-body:not(:has(dialog[open])):has(#stage[data-room]) #performer.ready:not(.beside):has(#frame[data-view=full])::after{
- content:"";display:block;position:absolute;z-index:-1;inset:83% 19% 8%;pointer-events:none;
- background:radial-gradient(ellipse closest-side,#040409bf,transparent 90%),
- radial-gradient(ellipse 22% 16% at 35% 53%,#010206b5,transparent),
- radial-gradient(ellipse 21% 16% at 63% 51%,#010206b5,transparent);
-}
+#stage[data-mount] #frame iframe{display:block;width:100%;height:100%}
+#stage[data-room] #district,#stage[data-room] #night{display:none}
+#stage[data-room]{cursor:grab;touch-action:pan-y}
+#stage[data-room]:active{cursor:grabbing}
+#stage[data-room] .shade{background:none}
+#stage[data-room] #airSale{text-shadow:0 1px 4px #000,0 0 12px #000}
+#stage[data-room] #airPack{color:#ffe3bb}
+#stage[data-room] #airPlate{filter:none}
+#stage[data-room] #airPlate[data-shared] canvas{opacity:0;cursor:grab;touch-action:none}
+body:has(#stage[data-program=sale]) #performer::before{display:none}
+body:has(#stage[data-program=sale]) #frame{filter:none}
 body:has(#stage[data-room]) #performer #caption[role]{
- --paper:#fff5e2;color:#291e17;background:var(--paper);
- border-radius:19px;box-shadow:0 3px 15px #0b080821
+ --paper:#fff5e2;color:#291e17;background:var(--paper);border-radius:19px;box-shadow:0 3px 15px #0b080821
 }
-@media(min-aspect-ratio:6/5) and (min-width:960px){
- #stage[data-room] #culinary{object-position:50% 69%}
-}
-@media(prefers-reduced-motion:no-preference){
- #stage[data-room] #culinary{transition:transform 1.1s ease-out,filter .65s ease;transform-origin:66% 65%}
- #stage[data-room][data-shot=host] #culinary{transform:scale(1.13);filter:blur(3px) brightness(.78)}
- #stage[data-room][data-shot=pair] #culinary{transform:scale(1.06)}
+body:has(#stage[data-room]) #performer:not(.held){transition:none}
+#stage[data-room] #airBuy{box-shadow:0 4px 14px #0b060950}
+#stage[data-room] :is(#airTabs,#party) button:not([aria-pressed=true]){background:#111822d9}
+#stage:not([data-room]) #roomAngle{display:none}
+#stage[data-room] #roomAngle{color:#ffdfaf;border-color:#dbac74a8;background:#1e1916dc}
+#stage[data-room] #airName,#stage[data-room] #airPack{text-shadow:0 1px 3px #090a10,0 0 8px #0e111d,0 0 18px #0b1121}
+#stage[data-room] #airName{-webkit-text-stroke:.4px #fff8}
+@media(max-width:420px){
+ #stage[data-room] #saleControls{gap:4px}
+ #stage[data-room] #saleControls button{font-size:12px;padding-inline:9px}
 }

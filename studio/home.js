@@ -1,12 +1,12 @@
 import {counter} from '../commerce/counter.js?v=core61'
 import {createDirector} from './director.js?v=core61'
-import {broadcast} from './broadcast.js?v=set64'
-import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=core61'
+import {broadcast} from './broadcast.js?v=room65'
+import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=room65'
 import {district} from './district.js?v=set64'
 import {follow} from './follow.js?v=set64'
 import {navigation} from '../ui/navigation.js?v=street60'
-import {mountShop,article} from '../parcel/shop.js?v=world62'
-import {actorStage} from './actor.js?v=set64'
+import {mountShop,article} from '../parcel/shop.js?v=room65'
+import {actorStage} from './actor.js?v=room65'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)

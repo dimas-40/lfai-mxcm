@@ -25,10 +25,10 @@ addEventListener('hashchange',routeBookmark)
 <link rel="stylesheet" href="ui/type.css">
 <link rel="stylesheet" href="parcel/shop.css?v=mx53">
 <link rel="stylesheet" href="studio/home.css?v=mic56">
-<script type="module" src="studio/home.js?v=set64"></script>
+<script type="module" src="studio/home.js?v=room65"></script>
 <link rel="stylesheet" href="ui/navigation.css?v=air41">
 <link rel="stylesheet" href="studio/overlay.css?v=face63">
-<link rel="stylesheet" href="studio/broadcast.css?v=set64">
+<link rel="stylesheet" href="studio/broadcast.css?v=room65">
 <link rel="stylesheet" href="studio/dialogue.css?v=street60">
 <link rel="stylesheet" href="ui/records.css?v=mx53">
 <script type="module" src="ui/records.js?v=mx53"></script>
@@ -82,7 +82,7 @@ addEventListener('hashchange',routeBookmark)
 
    <div id="song" hidden><span></span><b></b><div><i></i></div></div>
    <div id="saleControls" hidden>
-    <button id="replay">다시 보기</button><button id="endAir">방송 닫기</button>
+    <button id="roomAngle" type="button" title="무대 카메라 시점 바꾸기">3D 시점</button><button id="replay">다시 보기</button><button id="endAir">방송 닫기</button>
    </div>
    <div class="stageBar">
     <button id="lensReset" type="button" title="배우 원위치">배우 회전 · 두 손 확대 <span>↺ 원위치</span></button>
@@ -123,7 +123,6 @@ addEventListener('hashchange',routeBookmark)
 </main>
    <div id="performer">
     <div id="caption" role="status" hidden></div>
-    <img class="cover" src="studio/host.webp" width="740" height="884" alt="" fetchpriority="high">
     <div id="frame" aria-hidden="true"></div>
     <button type="button" id="actorHit" aria-label="MC 맥스에게 말 걸기. 좌우로 회전, 두 손으로 확대, 길게 눌러 이동, 두 번 탭하면 원위치" title="좌우로 회전 · 두 손으로 확대 · 두 번 탭해 원위치"></button>
    </div>

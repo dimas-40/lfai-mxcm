@@ -1,4 +1,4 @@
-import {broadcastLights} from './culinary.js?v=set64'
+import {broadcastLights} from './culinary.js?v=room65'
 import {performanceLine,eyeLine} from './performance-line.js?v=set64'
 import {airTrack} from './air-track.js?v=air58'
 import {speechClock} from '../parcel/speech-clock.js?v=mic57'
@@ -32,9 +32,9 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  }
  const load=connect(node,{
   canRetry:()=>visible&&!paused,
-  offline(){lighting.restore();eyes.reset();host=null;actor.classList.remove('ready')},
+  offline(){studio.host(null);lighting.restore();eyes.reset();host=null;actor.classList.remove('ready')},
   ready(w){
-   host=w;camera.attach(w)
+   host=w;camera.attach(w);studio.host(w)
    if(mode==='sale')lighting.attach(w)
    awake()
    if(paused||mode!=='welcome')actor.classList.add('ready')
@@ -173,7 +173,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    caption.hidden=true
    eyes.reset();host?.__api.actLine(null)
    studio.ready()
-   action={move:'present'};direct(id)
+   action={move:'UAL_Idle_Loop',yaw:0};direct(id)
   }
   let attached=null,accent=null,side=0,expressionKey
   function frameCut(cue,i){
@@ -188,7 +188,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    }else if(cue.key==='handoff'){
     action={...cue,move:'agree',yaw:0}
    }else if(!reduced.matches&&cue.shot==='product'){
-    const plate=$('airPlate').getBoundingClientRect(),frame=node.getBoundingClientRect()
+    const plate=$('airPlate').getBoundingClientRect(),frame=actor.getBoundingClientRect()
     const delta=plate.left+plate.width/2-frame.left-frame.width/2
     if(plate.width&&frame.width&&Math.abs(delta)>24){
      side=Math.sign(delta)

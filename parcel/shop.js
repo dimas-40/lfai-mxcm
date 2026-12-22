@@ -1,4 +1,4 @@
-import {modelTag,mountModels,models} from '../ui/objects.js?v=core61'
+import {modelTag,mountModels,models} from '../ui/objects.js?v=room65'
 // Only the approved public catalogue and demonstration amounts reach this tab.
 import {catalog} from '../commerce/catalog.js?v=core61'
 import {remember} from '../commerce/guide.js?v=core61'

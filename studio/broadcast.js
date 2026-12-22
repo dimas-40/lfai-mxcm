@@ -1,5 +1,5 @@
-import {culinarySet} from './culinary.js?v=set64'
-import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=core61'
+import {culinarySet} from './pavilion.js?v=room65'
+import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=room65'
 import {dishes} from './director.js?v=core61'
 import {programme} from './repertoire.js?v=face63'
 
@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export function broadcast({article,shop,view}){
  const stage=$('stage'),selector=$('showSelect'),air=$('airSale'),tabs=$('airTabs'),song=$('song')
- const room=culinarySet(stage,$('district'))
+ const room=culinarySet(stage,$('airPlate'))
  const options=article.map(p=>p.short)
  let frame,program,spinning=false,perform,read
  const shows=programme.flatMap(([,items])=>items)
@@ -67,11 +67,11 @@ export function broadcast({article,shop,view}){
   $('airBuy').disabled=!p.available
   $('airBuy').firstChild.nodeValue=p.available?'구매처 보기 ':'판매 준비 중 '
   stage.dataset.program='sale'
-  room.enter()
   $('listen').setAttribute('aria-pressed','true')
   air.hidden=false;$('saleControls').hidden=false;$('replay').hidden=true
   $('airPlate').innerHTML=modelTag(next.id,next.name+' 입체 미리보기')
   mountModels($('airPlate'))
+  room.enter(next.id)
   $('airName').textContent=next.name
   $('airPack').textContent=p.size+p.unit+(p.example?' · 예시 ':' · ')+p.price.toLocaleString('ko-KR')+'원'
   for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.dish===next.id))
@@ -105,7 +105,7 @@ export function broadcast({article,shop,view}){
   delete stage.dataset.program
   shot('street')
  }
- return {current,cut,run,dance,progress,idle,shot,
+ return {host:room.host,current,cut,run,dance,progress,idle,shot,
   ready(){ $('replay').hidden=false },
   controls(actions){
    perform=actions.perform;read=actions.read
