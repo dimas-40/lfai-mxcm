@@ -97,11 +97,11 @@ export function dialogue(label,actor,frame,area){
   const r=(shop||area||(slot!=='card'&&stage))?.getBoundingClientRect?.()
   const box={left:Math.max(0,r?.left??0)+12,right:Math.min(innerWidth,r?.right??innerWidth)-12,
    top:Math.max(0,r?.top??0)+12,bottom:Math.min(innerHeight,r?.bottom??innerHeight)-12}
-  const zoom=Number(frame.dataset.zoom)||1,upper=frame.dataset.view==='upper'
+  const zoom=Number(frame.dataset.zoom)||1,upper=frame.dataset.view==='upper',portrait=frame.dataset.view==='face'
   const mid=a.left+a.width*.5
-  const faceWidth=Math.min(a.width*.48,a.height*(upper?.225:.115)*zoom)
+  const faceWidth=portrait?a.width*.48:Math.min(a.width*.48,a.height*(upper?.225:.115)*zoom)
   const standing=slot==='stage'||slot==='wide'
-  const keepClear=Math.min(.87,Math.max(standing?(upper?.70:.64):0,(upper?.51:.29)*zoom))
+  const keepClear=portrait?.87:Math.min(.87,Math.max(standing?(upper?.70:.64):0,(upper?.51:.29)*zoom))
   const face={left:mid-faceWidth,right:mid+faceWidth,top:a.top,bottom:a.top+a.height*keepClear}
   const blocks=visibleBlocks(shop||document,box)
   // Keep the parcel itself and the point where it opens clear.

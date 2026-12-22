@@ -20,7 +20,7 @@ export function lens(node){
   const frame=node.querySelector('iframe').getBoundingClientRect()
   // Use the stage's focal zoom so a pinch around the face stays on the face.
   const clientX=clamp(x==null?.5:(x-frame.left)/frame.width,.47,.53)*w.innerWidth
-  const clientY=w.innerHeight*(node.dataset.view==='upper'?.22:.108)
+  const clientY=w.innerHeight*(node.dataset.view==='face'?.44:node.dataset.view==='upper'?.22:.108)
   w.document.getElementById('c')?.dispatchEvent(new w.WheelEvent('wheel',{
    deltaY:-Math.log(value/old)/.0015,clientX,clientY,cancelable:true
   }))

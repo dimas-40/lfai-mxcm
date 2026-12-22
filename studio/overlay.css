@@ -87,3 +87,9 @@ body.still #performer:not(.ready):after{content:'무대 정지'}
 #performer .cover{object-fit:contain;pointer-events:none}
 #performer:not(.ready)::after{top:auto;bottom:0;white-space:nowrap}
 #performer:not(.ready):has(#frame[data-state="offline"])::after{content:"음성 안내"}
+
+/* Feather the portrait crop into the night market. Leave full-body shots intact. */
+#frame[data-view="face"]{
+ -webkit-mask-image:linear-gradient(#000 76%,transparent 100%);
+ mask-image:linear-gradient(#000 76%,transparent 100%);
+}

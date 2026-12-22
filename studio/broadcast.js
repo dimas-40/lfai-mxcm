@@ -1,6 +1,6 @@
 import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=core61'
 import {dishes} from './director.js?v=core61'
-import {programme} from './repertoire.js?v=mic56'
+import {programme} from './repertoire.js?v=face63'
 
 const $=id=>document.getElementById(id)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')

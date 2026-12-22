@@ -1,5 +1,5 @@
-import {gestures} from './lens.js?v=mx53'
-import {dialogue} from './dialogue.js?v=core61'
+import {gestures} from './lens.js?v=face63'
+import {dialogue} from './dialogue.js?v=face63'
 const $=id=>document.getElementById(id)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const bound=(n,a,b)=>Math.min(b,Math.max(a,n))

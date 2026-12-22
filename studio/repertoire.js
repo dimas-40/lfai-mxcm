@@ -19,11 +19,13 @@ export const shows=[
 ]
 const library=new Set([...Object.keys(timing),'m_run','m_walk','m_turn','UAL_Idle_Loop'])
 const gestures=new Set('welcome present offer shrug wonder deny agree halt relief pledge win bow farewell'.split(' '))
+// The reflected product gesture is not a separate public show.
+const isGesture=id=>id==='offer-left'||gestures.has(id)
 const blobs=new Map()
 const requests=new WeakMap()
 function gesture(id){
  if(!blobs.has(id)){
-  const url='/lfai-webgl/stage/showroom/performance/'+id+'.glb?v=28'
+  const url=id==='offer-left'?new URL('./offer-left.glb?v=face63',import.meta.url):'/lfai-webgl/stage/showroom/performance/'+id+'.glb?v=28'
   const load=fetch(url,{credentials:'omit',signal:AbortSignal.timeout(8500)}).then(response=>{
    if(!response.ok)throw Error('동작을 불러올 수 없습니다. '+id)
    return response.blob()
@@ -53,7 +55,7 @@ function outfit(w,id){
 export async function prepareMoves(w,ids,current=()=>true){
  for(const id of new Set(ids)){
   if(!current())return
-  if(!gestures.has(id))continue
+  if(!isGesture(id))continue
   try{
    if(!w)await gesture(id)
    else await (await outfit(w,id)).fitted
@@ -64,7 +66,7 @@ export function cancelMove(w){if(w)requests.delete(w)}
 
 // Resolve to the showroom's duration in seconds, or 0 if a later cue won.
 export async function playMove(w,id){
- if(!library.has(id)&&!gestures.has(id))throw RangeError('등록되지 않은 동작 '+id)
+ if(!library.has(id)&&!isGesture(id))throw RangeError('등록되지 않은 동작 '+id)
  const token={}
  requests.set(w,token)
  if(library.has(id))return w.__api.swapMotion(id)

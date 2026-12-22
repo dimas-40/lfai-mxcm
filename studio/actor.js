@@ -1,3 +1,4 @@
+import {performanceLine,eyeLine} from './performance-line.js?v=face63'
 import {airTrack} from './air-track.js?v=air58'
 import {speechClock} from '../parcel/speech-clock.js?v=mic57'
 import {clip,primeVoice,connect,localStage,texts} from '../parcel/showroom.js?v=air58'
@@ -6,8 +7,8 @@ const $=id=>document.getElementById(id)
 const speech={hello:'어서 오세요. 오늘의 장터를 소개합니다.',shop:'마음에 드는 음식을 장바구니에 담아 보세요.',greet:'반갑습니다. 저와 함께 시장 구경을 떠나 볼까요?'}
 const lines={"mandu": "한결만두입니다. 한 봉지에 여섯 개가 들어 있어요.", "rice": "골목분식 쌀떡볶이예요. 한 팩이면 두 분이 드실 수 있어요.", "soup": "온기국밥 소고기국입니다. 한 팩에 한 그릇이에요.", "aisle": "오늘의 메뉴를 골라 보세요. 손으로 돌려 볼 수 있습니다.", "turn": "가까이 보고 싶으시면 상품을 눌러 보세요.", "put": "장바구니에 담았습니다.", "pick": "어디로 가 볼까요? 시장 구경도 하고, 광고도 만들어 보세요.", "tour": "시장을 한 바퀴 돌면서 상품이 만들어지는 과정을 따라가 보세요.", "studio": "제가 출연하는 짧은 광고를 직접 연출해 보세요.", "parcel": "선물 상자를 열고, 손만두를 포장해 보세요.", "seal": "이 로고를 손으로 돌려 보세요."}
 import {broadcastLines} from './lines.js?v=mx53'
-import {lens} from './lens.js?v=mx53'
-import {playMove,prepareMoves,cancelMove,emphasis,walkingShow} from './repertoire.js?v=mic56'
+import {lens} from './lens.js?v=face63'
+import {playMove,prepareMoves,cancelMove,emphasis,walkingShow} from './repertoire.js?v=face63'
 import {score} from './score.js?v=mx53'
 Object.assign(lines,broadcastLines)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -15,9 +16,9 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  const node=$('frame'),actor=$('performer'),dance=$('dance'),talk=$('listen'),caption=$('caption')
  let host,turn=0,direction=0,posed=false,paused=false,visible=true,mode='welcome',yaw=0,travel=false
  let sound,source,bus,resuming,stopAir,stopClock,waiter,finish,stopMusic,beat,action
- const camera=lens(node),take=walkingShow()
+ const camera=lens(node),take=walkingShow(),eyes=eyeLine()
  const dataSaver=!!navigator.connection?.saveData
- const opening=['present','welcome','offer','agree']
+ const opening=['present','offer-left','agree','offer']
  const voiceURL=key=>lines[key]?new URL('voice/'+key+'.mp3?v=air58',import.meta.url):speech[key]?new URL(key+'.mp3',import.meta.url):null
  function recording(key){
   const script=lines[key]||speech[key]
@@ -30,7 +31,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
  }
  const load=connect(node,{
   canRetry:()=>visible&&!paused,
-  offline(){host=null;actor.classList.remove('ready')},
+  offline(){eyes.reset();host=null;actor.classList.remove('ready')},
   ready(w){
    host=w;camera.attach(w)
    awake()
@@ -65,7 +66,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    }
    posed=true
    const name=travel?travel.move:plan?.move||'present'
-   const view=plan?.shot==='host'&&!reduced.matches?'upper':'full'
+   const view=mode==='sale'&&plan?.shot==='host'&&!reduced.matches?'face':'full'
    camera.direct(travel?travel.yaw:plan?.yaw??yaw,view)
    // Consecutive phrases often share an emphasis. Let it keep playing.
    if((mode==='sale'||mode==='guide')&&node.dataset.move===name&&
@@ -96,7 +97,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
   if(waiter){waiter();waiter=null}
   bus?.disconnect();bus=null
-  host?.__api.actLine(null)
+  eyes.reset();host?.__api.actLine(null)
   node.getAnimations().forEach(a=>a.cancel())
   caption.hidden=true
   if(mode==='dance'||mode==='sale'){effects(false);studio.idle()}
@@ -139,7 +140,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    const draw=elapsed=>{
     if(id!==turn)return
     if(host){
-     if(!attached){host.__api.actLine(record.line);attached=true}
+     if(!attached){host.__api.actLine(performanceLine(key,record));attached=true}
      host.__lipT=elapsed
      if(accent&&!reduced.matches&&record.audio.duration>3.5&&host.__lipT>=record.audio.duration*accent[0]){
       action={...action,move:accent[1],yaw:accent[2]};accent=null
@@ -166,9 +167,31 @@ export function actorStage({toast,unpause,effects,writer,studio}){
    if(!current())return
    stopAir=null
    caption.hidden=true
-   host?.__api.actLine(null)
+   eyes.reset();host?.__api.actLine(null)
    studio.ready()
    action={move:'present'};direct(id)
+  }
+  let attached=null,accent=null,side=0
+  function frameCut(cue,i){
+   studio.cut(cue,i)
+   eyes.reset()
+   side=0
+   action=cue
+   accent=emphasis[cue.key]
+   if(!reduced.matches&&cue.shot==='host'){
+    action={...cue,move:'UAL_Idle_Loop',yaw:0}
+    accent=null
+   }else if(!reduced.matches&&cue.shot==='product'){
+    const plate=$('airPlate').getBoundingClientRect(),frame=node.getBoundingClientRect()
+    const delta=plate.left+plate.width/2-frame.left-frame.width/2
+    if(plate.width&&frame.width&&Math.abs(delta)>24){
+     side=Math.sign(delta)
+     action={...cue,move:side<0?'offer-left':'offer',yaw:side*.32}
+     accent=[.53,'agree',side*.10]
+    }
+   }
+   caption.textContent=lines[cue.key]
+   caption.hidden=false
   }
   // Resume audio in the click handler. Do not gate the first sentence on 3D.
   if(bus)await resuming
@@ -176,43 +199,43 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   if(!bus||sound.state!=='running'){
    for(const [i,cue] of program.cuts.entries()){
     if(!current())return
-    action=cue
-    studio.cut(cue,i)
+    frameCut(cue,i)
     direct(id)
-    caption.textContent=lines[cue.key]
-    caption.hidden=false
     await delay(captionTime(cue))
    }
    complete()
    return
   }
-  let attached=null,accent=null
   stopAir=airTrack(sound,bus,program.cuts,recording,captionTime,(i,record,elapsed,changed)=>{
    if(!current())return
    const cue=program.cuts[i]
    if(changed){
-    action=cue
-    accent=emphasis[cue.key]
-    studio.cut(cue,i)
-    caption.textContent=lines[cue.key]
-    caption.hidden=false
+    frameCut(cue,i)
     if(!record)toast('음성을 불러오지 못해 자막으로 안내합니다.')
     direct(id)
     attached=null
    }
    if(!host)return
    if(attached!==host){
-    host.__api.actLine(record?.line||null)
+    host.__api.actLine(performanceLine(cue.key,record))
     attached=host
    }
    if(!record)return
    host.__lipT=elapsed
+   if(!reduced.matches)eyes.follow(host,elapsed,record.audio.duration,side)
    if(accent&&!reduced.matches&&record.audio.duration>3.5&&elapsed>=record.audio.duration*accent[0]){
     action={...action,move:accent[1],yaw:accent[2]};accent=null
     direct(id)
    }
   },complete)
-  if(host&&!dataSaver)prepareMoves(host,program.cuts.flatMap(c=>[c.move,emphasis[c.key]?.[1]]),current)
+  if(host&&!dataSaver){
+   const moves=program.cuts.flatMap(c=>{
+    if(!reduced.matches&&c.shot==='host')return []
+    if(!reduced.matches&&c.shot==='product')return ['offer-left','offer','agree']
+    return [c.move,emphasis[c.key]?.[1]]
+   })
+   prepareMoves(host,moves,current)
+  }
  }
  async function perform(show){
   const id=start()

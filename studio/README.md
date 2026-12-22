@@ -96,3 +96,13 @@ S25의 이전 배포본에서 제스처 요청 시작부터 이어지는 MP3 응
 - ImageGen으로 만든 [재질과 환경 지도 7종](../assets/street/)은 가상의 시장과 상품을 표현한다. 실제 입점업체의 사진이 아니다. WebGPU와 WebGL 2에서 입체 표면과 환경 조명에 사용하며 회전, 확대, 선택은 기존 3D 장면에서 처리한다. [카메라 모델](objects/studio.mesh)은 저장소 루트에서 `node tools/build-studio.mjs`로 다시 만든다.
 - [위치 계산](bubble-layout.js)은 대사 길이별 줄바꿈 크기, 배우와 메뉴, 상품 화면의 영역을 비교한다. 말풍선 꼬리까지 12 CSS 픽셀 여유를 둔다. [배치 코드](dialogue.js)는 자리가 부족할 때 상품이나 링크 앞에 대사 한 줄을 위한 공간을 만들고 대사가 끝나면 원위치로 돌린다. 말풍선은 터치와 드래그를 가로채지 않는다.
 - `node --test tools/*.test.mjs`로 위치 계산, 메시 선택 번호, 음성과 쇼핑 흐름을 확인한다. 별도 Chrome에서 소프트웨어 WebGPU와 WebGL 2로 투어 선택, 야경, 확대, 음식 회전, 선물 상자 열기를 점검했다. 레이아웃 시험은 실제 DOM에 시험 대사를 넣어 제어 영역과 교차하는지 확인한다. 실제 단말의 프레임 속도와 발열은 측정하지 않았다.
+
+## 2026-12-22 · MC 맥스의 한국어 발음과 상품 소개 v63
+
+손만두 방송의 첫인사는 얼굴을 보여 준다. 다음 장면은 접시와 배우의 화면상 위치를 비교한 뒤 해당 방향으로 손을 내민다. 시선은 접시 쪽을 먼저 보고 카메라로 돌아온다. 말풍선은 얼굴 아래로 옮겼다. 동작 줄이기 설정에서는 얼굴 확대와 자동 시선 이동을 생략한다. 음성 준비와 화면 연출은 별개로 진행한다.
+
+- 기존 음원 17개를 16kHz 모노로 디코딩하고 ‘MC’를 ‘엠씨’로 정규화했다. 한국어 어절과 발음 사전을 맞춘 뒤 [Montreal Forced Aligner의 한국어 음향 모델](https://github.com/MontrealCorpusTools/mfa-models/blob/main/acoustic/korean/mfa/v3.0.0/README.md)로 대본과 음원의 시각을 정렬했다. [시간표](phone-times.js)는 10ms 단위의 구간 822개다. 음원을 바꾸면 대사 키별로 다시 정렬한 MFA JSON을 준비하고 저장소 루트에서 `python3 tools/pack-performance.py <폴더>`를 실행한다. 그대로인 음원은 해시로 대조한다.
+- [Rhubarb의 입 모양 예시](https://github.com/DanielSWolf/rhubarb-lip-sync/blob/master/README.adoc)와 [TalkingHead의 시선 연출](https://github.com/met4citizen/TalkingHead/blob/main/README.md)을 참고했다. [자체 표정 계산](performance-line.js)은 F02 얼굴의 입술 변위를 사용한다. 턱과 입술을 따로 움직여 양순음에서 닫고 다음 모음을 준비한다. 입, 볼, 눈썹 등 20개 표정 채널을 초당 60회 기준으로 계산한다. 실제 화면 속도는 기기에 따라 다르다. 정렬표가 없거나 재생 길이 차이가 0.38초를 넘으면 기존 방식으로 재생한다.
+- [손동작 변환기](../tools/mirror-offer.py)는 [기존 상품 제시 동작](https://dimas-40.github.io/lfai-webgl/stage/showroom/performance/offer.glb?v=28)의 좌우 관절 회전을 기본 자세에서 서로 변환한다. NumPy와 SciPy 환경에서 `python3 tools/mirror-offer.py offer.glb studio/offer-left.glb`로 만든다. 원본 얼굴, 안경, 음색과 공개 공연 목록은 유지한다.
+- 412×915 화면의 Chromium WebGPU에서 손만두 네 장면의 표정 적용과 종료 후 시선 해제를 확인했다. 양순음 시작 10ms 후 가장 가까운 표정 표본에서 입술 중앙의 예상 간격이 1.2mm 미만인 지점은 기존 11/79곳, 새 버전 79/79곳이었다. 같은 시간표를 입력과 검사에 쓰므로 이 결과로 정렬 정확도나 사람이 느끼는 자연스러움을 평가할 수 없다. 실제 발화 영상과 비교하고 저사양 단말에서 화면 지연을 측정하는 것이 다음 단계다.
+- Node 22에서 `node --test tools/*.test.mjs`로 음원 일치, 발음, 동작 취소, 자막 대체와 쇼핑 동작을 확인한다. 공개 합성 대사와 가상 메뉴만 사용했다.
