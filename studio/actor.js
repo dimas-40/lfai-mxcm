@@ -270,7 +270,7 @@ export function actorStage({toast,unpause,effects,writer,studio}){
   else if(!navigator.connection?.saveData&&!['offline','retry'].includes(node.dataset.state))load()
  }
  return {
-  camera,
+  camera,read,
   travel(value){
    if(!!travel===value)return 0
    if(value)quiet()

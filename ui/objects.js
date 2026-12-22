@@ -213,6 +213,7 @@ function tick(t){
   const a=v.a+(moving?.23*sin(t*.00083+v.phase):0),b=v.b
   const c=cos(a),s=sin(a),u=sin(b),q=cos(b),k=v.zoom*min(w,h)
   v.draw(w,h,new Float32Array([c,0,-s,k/w,-s*u,q,-c*u,k/h,s*q,u,c*q,v.kind]))
+  v.onFrame?.(el)
  }
  if(more)request()
 }
@@ -240,6 +241,7 @@ async function load(el,v){
  }catch(error){el.dataset.engine='unavailable';console.warn('3D model',v.id,error)}
  finally{v.loading=false}
 }
+export function afterDraw(el,fn){const v=objects.get(el);if(v)v.onFrame=fn}
 export function pointModel(el,a,b,play=false){
  const v=objects.get(el)
  if(v){v.a=a;v.b=b;v.manual=!play;v.dirty=true;request()}

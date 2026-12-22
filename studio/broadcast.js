@@ -1,12 +1,12 @@
-import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=street60'
-import {dishes} from './director.js?v=mx53'
+import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=core61'
+import {dishes} from './director.js?v=core61'
 import {programme} from './repertoire.js?v=mic56'
 
 const $=id=>document.getElementById(id)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 export function broadcast({article,shop,view}){
  const stage=$('stage'),selector=$('showSelect'),air=$('airSale'),tabs=$('airTabs'),song=$('song')
- const options=['떡볶이','손만두','소고기국']
+ const options=article.map(p=>p.short)
  let frame,program,spinning=false,perform,read
  const shows=programme.flatMap(([,items])=>items)
  for(const [label,items] of programme){
@@ -35,7 +35,7 @@ export function broadcast({article,shop,view}){
   b.onclick=()=>n?read(null,n):chooseParty(false)
   party.append(b)
  }
- $('replay').onclick=()=>read(program.id)
+ $('replay').onclick=()=>read(article[program.index].sku)
  $('airBuy').onclick=()=>shop.detail(program.index)
  function shot(name){
   stage.dataset.shot=name
@@ -62,13 +62,15 @@ export function broadcast({article,shop,view}){
  function run(next){
   program=next;spinning=true;chooseParty(false)
   const p=article[next.index]
+  $('airBuy').disabled=!p.available
+  $('airBuy').firstChild.nodeValue=p.available?'구매처 보기 ':'판매 준비 중 '
   stage.dataset.program='sale'
   $('listen').setAttribute('aria-pressed','true')
   air.hidden=false;$('saleControls').hidden=false;$('replay').hidden=true
   $('airPlate').innerHTML=modelTag(next.id,next.name+' 입체 미리보기')
   mountModels($('airPlate'))
   $('airName').textContent=next.name
-  $('airPack').textContent=p.size+p.unit+' · 예시 '+p.price.toLocaleString('ko-KR')+'원'
+  $('airPack').textContent=p.size+p.unit+(p.example?' · 예시 ':' · ')+p.price.toLocaleString('ko-KR')+'원'
   for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.dish===next.id))
  }
  function dance(show){

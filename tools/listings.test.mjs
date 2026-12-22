@@ -74,7 +74,7 @@ test('catalogue, detail and game bag links do not collect checkout data',async()
  class Observer{observe(){}}
  const doc=new EventTarget()
  doc.getElementById=id=>{
-  if(!nodes.has(id))nodes.set(id,{showModal(){},setAttribute(){},focus(){},querySelectorAll:()=>[]})
+  if(!nodes.has(id))nodes.set(id,{showModal(){},setAttribute(){},focus(){},querySelector(){return null},querySelectorAll:()=>[]})
   return nodes.get(id)
  }
  Object.assign(globalThis,{document:doc,addEventListener(){},requestAnimationFrame:()=>1,matchMedia:()=>({matches:true}),
@@ -107,7 +107,8 @@ test('catalogue, detail and game bag links do not collect checkout data',async()
  assert.match(aisle.innerHTML,/25,800원/)
  shop.put(2);shop.cart()
  assertLinks(4)
- assert.deepEqual([...memory.keys()],['mxcm-demo-basket-v2'])
+ assert.deepEqual([...memory.keys()],['mxcm-demo-basket-v2','mxcm:last'])
+ assert.equal(memory.get('mxcm:last'),'MANDU-06')
  assert.deepEqual(JSON.parse([...memory.values()][0]),{items:[0,2,1],hearts:[]})
  for(let i=0;i<article.length;i++){
   shop.detail(i)

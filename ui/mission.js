@@ -1,6 +1,6 @@
-import {steps} from './content.js'
-import {article} from '../parcel/shop.js?v=street60'
-import {packCounts} from '../parcel/packing.js'
+import {steps} from './content.js?v=core61'
+import {article} from '../parcel/shop.js?v=core61'
+import {packCounts} from '../parcel/packing.js?v=core61'
 
 const $=id=>document.getElementById(id)
 const choices=[

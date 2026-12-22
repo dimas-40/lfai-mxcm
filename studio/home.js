@@ -1,11 +1,12 @@
-import {createDirector} from './director.js?v=mx53'
-import {broadcast} from './broadcast.js?v=street60'
-import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=street60'
+import {counter} from '../commerce/counter.js?v=core61'
+import {createDirector} from './director.js?v=core61'
+import {broadcast} from './broadcast.js?v=core61'
+import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=core61'
 import {district} from './district.js?v=street60'
-import {follow} from './follow.js?v=street60'
+import {follow} from './follow.js?v=core61'
 import {navigation} from '../ui/navigation.js?v=street60'
-import {mountShop,article} from '../parcel/shop.js?v=street60'
-import {actorStage} from './actor.js?v=air58'
+import {mountShop,article} from '../parcel/shop.js?v=core61'
+import {actorStage} from './actor.js?v=core61'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)
@@ -59,11 +60,13 @@ function fit(value){
 $('expandScene').onclick=()=>fit(!stage.classList.contains('big'))
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(host?.onAir())host.silence();else if(stage.classList.contains('big'))fit(false)}})
 
-shelf.innerHTML=[1,0,2].map(i=>{
- const p=article[i],name=['시장 쌀떡볶이','손만두','장터 소고기국'][i]
- return '<div class="item" data-guide="'+models[i]+'"><button class="food" data-show="'+i+'">' +modelTag(models[i],name)+'<span><small>'+p.merchant+' · '+p.size+p.unit+'</small><strong>'+name+'</strong><b>'+won(p.price)+'<span>원</span></b><span class="buyPrompt">구매처 보기 ↗</span></span></button>'+
+shelf.innerHTML=[1,0,2,...article.slice(3).map((_,i)=>i+3)].map(i=>{
+ const p=article[i],name=p.short
+ return '<div class="item" data-guide="'+p.model+'"><button class="food" data-show="'+i+'">' +modelTag(p.model,name)+'<span><small>'+p.merchant+' · '+p.size+p.unit+'</small><strong>'+name+'</strong><b>'+won(p.price)+'<span>원</span></b><span class="buyPrompt">'+(p.available?'구매처 보기 ↗':'판매 준비 중')+'</span></span></button>'+
  '<button class="plus" aria-label="'+name+' 한 '+p.pack+' 담기" data-put="'+i+'">'+icon('plus')+'</button></div>'
 }).join('')
+for(const b of shelf.querySelectorAll('[data-put]'))b.disabled=!article[b.dataset.put].available
+if(!article.some(p=>p.example))document.querySelector('.marketNote').textContent='실제 가격과 배송 조건은 판매처에서 확인해 주세요.'
 const writer=createDirector()
 function refresh(qty,count,total){
  writer.basket(qty)
@@ -104,6 +107,7 @@ shop.fromLink()
 const studio=broadcast({article,shop,view(name){town?.shot(name);guide?.refresh()}})
 host=actorStage({toast,writer,studio,unpause:()=>{if(!running)motion(true)},effects:v=>light?.concert(v)})
 guide=follow(host,sync,writer)
+counter(shop,host)
 district($('district')).then(view=>{town=view;town?.shot(stage.dataset.shot);sync()})
 motion(running)
 if(new URLSearchParams(location.search).get("view")==="actor")fit(true)

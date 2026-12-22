@@ -3,7 +3,7 @@ const avoid=[
  'button:not(#actorHit)','a[href]','select','summary','input','[role=button]',
  '.mx-top','.stageBar','.showName','.copy h1','.copy p','#airPlate','#airName','#airPack',
  '#airSale .now','#song','.marketNote','.sectionHead','#products .item','#doorways a',
- '#toast','#shopTitle','.demoLabel','#aisle','#shopStatus','#pilot','footer','.marketSummary','.words','#stageTools','#steps'
+ '#counter','#toast','#shopTitle','.demoLabel','#aisle','#shopStatus','#pilot','footer','.marketSummary','.words','#stageTools','#steps'
 ].join(',')
 function visibleBlocks(root,bounds){
  const out=[]

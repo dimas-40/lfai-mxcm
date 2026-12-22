@@ -1,5 +1,5 @@
-import {products} from './content.js'
-import {mountModels,models,pointModel} from './objects.js?v=street60'
+import {products} from './content.js?v=core61'
+import {mountModels,models,pointModel} from './objects.js?v=core61'
 
 const notes=[
  [['쌀떡과 양념의 배합','떡의 굵기와 양념 배합비를 정해 시제품별로 매운맛과 식감을 비교합니다.'],['조리 후의 탄력','가열 시간을 달리해 떡이 퍼지는 정도와 양념의 농도를 기록합니다.'],['소스 분리 포장','쌀떡과 소스를 따로 밀봉하고, 두 사람이 한 번에 조리할 분량으로 묶습니다.'],['자사몰 · 2인분 한 팩','한 팩씩 주문할 수 있도록 구성하고, 묶음 배송에 따른 단위당 배송비를 계산합니다.']],

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141414"><title>장터 필름 · 세로 광고 제작실 | 맥스커머스</title>
+<link rel="icon" href="../assets/mxcm/icon-192.png">
+<link rel="stylesheet" href="film.css?v=core61"><script type="module" src="film.js?v=core61"></script>
+</head>
+<body>
+<header><a href="../">← 장터로</a><b>맥스커머스　/　FILM</b><a href="../parcel/?start=studio">장터 게임 ↗</a></header>
+<main>
+ <section class="heading"><small>MC 맥스　 /　 9 × 16</small><h1>오늘의 한 접시</h1><p>메뉴를 고르면 3D 상품과 MC 맥스의 목소리로<br>우리 가게의 짧은 광고가 만들어집니다.</p></section>
+ <section class="monitor" aria-label="광고 미리보기">
+  <div class="frame"><canvas id="film" width="720" height="1280" aria-label="메뉴 세로 광고"></canvas><div id="meter"></div></div>
+  <canvas id="dish" width="420" height="420" aria-hidden="true"></canvas>
+ </section>
+ <section class="edit">
+  <fieldset><legend>01　메뉴</legend><div id="items"></div></fieldset>
+  <fieldset><legend>02　분위기</legend><div id="styles"><button data-style="evening" aria-pressed="true">야시장</button><button data-style="day" aria-pressed="false">한낮의 식탁</button></div></fieldset>
+  <div class="line"><small>03　MC 맥스 · 내레이션</small><p id="script"></p></div>
+  <div class="actions"><button id="play" disabled>▶ 미리보기</button><button class="primary" id="save" disabled>영상 저장 ↓</button></div>
+  <p role="status" id="info">상품을 불러오는 중입니다.</p>
+  <div class="delivery"><a id="shop">구매처 보기 ↗</a><button id="copy">SNS 문구 복사</button><button id="link">광고 링크 복사</button></div>
+  <textarea aria-label="공유 문구" hidden readonly></textarea>
+  <p class="fine">이 기기에서 영상을 만듭니다. 자동 게시되지 않습니다. 실제 판매 조건과 표시 문구를 확인한 뒤 사용해 주세요.</p>
+ </section>
+</main></body></html>

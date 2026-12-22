@@ -1,10 +1,7 @@
+import {catalog} from '../commerce/catalog.js?v=core61'
 // Three fictional orders. The device computes the number of packs per order.
 // Keep WGSL in the module so every host serves exactly the same shader bytes.
-export const orders = [
- {name:'쌀떡볶이',amount:6,unit:'인분',size:2,pack:'팩',image:'rice'},
- {name:'손만두',amount:12,unit:'개',size:6,pack:'봉',image:'dumplings'},
- {name:'소고기국',amount:4,unit:'인분',size:1,pack:'팩',image:'soup'}
-]
+export const orders=catalog.slice(0,3).map(p=>({name:p.short,amount:p.amount,size:p.size,unit:p.unit,pack:p.pack,image:p.model==='mandu'?'dumplings':p.model}))
 export const packCounts = orders.map(({amount,size})=>Math.ceil(amount/size))
 const shader = `
 @group(0) @binding(0) var<storage,read> orders: array<vec2u>;

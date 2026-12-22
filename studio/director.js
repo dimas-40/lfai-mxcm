@@ -1,6 +1,7 @@
+import {catalog} from '../commerce/catalog.js?v=core61'
 // The host takes cues only from this tab. The director has no storage or network client.
 export const dishes=['rice','mandu','soup']
-const names=['쌀떡볶이','손만두','소고기국']
+const names=catalog.slice(0,3).map(p=>p.short)
 const recipes={
  mandu:['fold','share'],rice:['red','sauce'],soup:['bowl','solo']
 }
@@ -15,7 +16,7 @@ export function createDirector(){
  let last,away=false,returned=false
  const seen=new Map(),bag=new Map(),curious=new Map()
  const has=id=>bag.get(id)>0
- function basket(qty){dishes.forEach((d,i)=>bag.set(d,qty[i]||0))}
+ function basket(qty){bag.clear();catalog.forEach((p,i)=>bag.set(p.model,(bag.get(p.model)||0)+(qty[i]||0)))}
  function observe(id){
   if(!dishes.includes(id))return
   last=id;seen.set(id,(seen.get(id)||0)+1)
@@ -40,13 +41,15 @@ export function createDirector(){
     cue('closeup','pair',-.21),cue('compare','close')
    ]}
   }
-  const d=dishes.includes(choice)?choice:select()
+  const chosen=catalog.find(p=>p.sku===choice)
+  const d=chosen?.model||(dishes.includes(choice)?choice:select())
+  const index=chosen?catalog.indexOf(chosen):dishes.indexOf(d)
   const next=pairing(d),[dish,note]=recipes[d]
   const first=returned?'welcomeBack':next||(!choice&&dishes.some(has)?'second':'headline')
   returned=false
   observe(d)
   return {
-   id:d,index:dishes.indexOf(d),name:names[dishes.indexOf(d)],
+   id:d,index,name:catalog[index].short,
    cuts:[cue(first,'host'),cue(dish,'product',-.36),cue(note,'pair',-.16),
     cue(curious.has(d)?'compare':'handoff','close',0)]
   }

@@ -1,9 +1,9 @@
 import {mountSeal} from '../ui/brand3d.js?v=street60'
 import {navigation,currentArea} from '../ui/navigation.js?v=street60'
-import {mountShop} from './shop.js?v=street60'
-import {presenter} from './host.js?v=street60'
+import {mountShop} from './shop.js?v=core61'
+import {presenter} from './host.js?v=core61'
 import {paintSky} from './sky.js?v=street60'
-import {orders,packCounts} from './packing.js'
+import {orders,packCounts} from './packing.js?v=core61'
 
 const $=id=>document.getElementById(id)
 const order=orders[1], total=packCounts[1]
@@ -271,7 +271,7 @@ if(directEntry==='studio'&&!invite)go('choose')
 else go('gift')
 shop.fromLink()
 paintSky(sky)
-import('./director.js?v=street60').then(m=>m.direct(world,receive)).then(d=>{
+import('./director.js?v=core61').then(m=>m.direct(world,receive)).then(d=>{
  camera=d;motion()
  camera.scene(shot,{route,actor,instant:shot!=='town'})
  for(let i=0;i<filled;i++)camera.fill(i)

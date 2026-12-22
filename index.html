@@ -25,13 +25,14 @@ addEventListener('hashchange',routeBookmark)
 <link rel="stylesheet" href="ui/type.css">
 <link rel="stylesheet" href="parcel/shop.css?v=mx53">
 <link rel="stylesheet" href="studio/home.css?v=mic56">
-<script type="module" src="studio/home.js?v=street60"></script>
+<script type="module" src="studio/home.js?v=core61"></script>
 <link rel="stylesheet" href="ui/navigation.css?v=air41">
 <link rel="stylesheet" href="studio/overlay.css?v=street60">
 <link rel="stylesheet" href="studio/broadcast.css?v=mic56">
 <link rel="stylesheet" href="studio/dialogue.css?v=street60">
 <link rel="stylesheet" href="ui/records.css?v=mx53">
 <script type="module" src="ui/records.js?v=mx53"></script>
+<link rel="stylesheet" href="commerce/counter.css?v=core61">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -98,6 +99,13 @@ addEventListener('hashchange',routeBookmark)
   <section class="market" aria-labelledby="marketTitle">
    <div class="sectionHead"><h2 id="marketTitle"><svg><use href="#i-store"/></svg>오늘의 메뉴</h2><button data-catalog>전체 보기 <svg><use href="#i-right"/></svg></button></div>
    <p class="marketNote">예시 상품 · 실제 가격과 배송 조건은 네이버·쿠팡에서 확인해 주세요.</p>
+   <form id="counter" autocomplete="off">
+    <div class="query"><label for="meal">MC 맥스</label>
+     <input id="meal" type="search" placeholder="오늘은 뭘 먹을까요?" maxlength="70" enterkeyhint="search" aria-label="메뉴 추천, 이 기기에서만 처리됩니다">
+     <button type="submit">추천받기</button></div>
+    <div class="prompts"><button type="button" data-ask="혼밥">혼밥</button><button type="button" data-ask="둘이">둘이서</button><button type="button" data-ask="비교">메뉴 비교</button><button type="button" data-ask="같이">함께 먹기</button><a href="reels/">세로 광고 ↗</a></div>
+    <output aria-live="polite" hidden></output><button type="button" data-clear hidden>추천 닫기</button>
+   </form>
    <div id="products"></div>
    <button id="toBag"><svg><use href="#i-bag"/></svg><span>장바구니 보기</span><svg><use href="#i-arrow"/></svg></button>
   </section>

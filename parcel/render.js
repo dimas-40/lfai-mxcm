@@ -1,7 +1,7 @@
 import {wgWrapping,glWrapping} from './wrapping.js?v=street60'
 import {wgStreet,streetFragment} from '../ui/surface.js?v=street60'
 import {streetMaps,uploadGPU,uploadGL,names,uniforms as mapSlots} from '../ui/street-maps.js?v=street60'
-import {checkPacking} from './packing.js'
+import {checkPacking} from './packing.js?v=core61'
 // One transformation for the light pass, the camera and the WebGL fallback.
 const motion=`
  if(id==4.){ p.x+=fx.z; }

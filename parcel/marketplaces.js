@@ -1,10 +1,7 @@
+import {catalog} from '../commerce/catalog.js?v=core61'
 // Only public catalogue terms and approved marketplace IDs belong in these URLs.
 // Never use a visitor's query string, game progress, cart or account data.
-const searchTerms = {
-  'RICE-02': '쌀떡볶이 2인분',
-  'MANDU-06': '손만두 6개입',
-  'SOUP-01': '소고기무국 1인분'
-}
+const searchTerms=Object.fromEntries(catalog.map(p=>[p.sku,p.search]))
 export const skus = Object.keys(searchTerms)
 const markets = {
   naver: ['네이버', 'https://search.shopping.naver.com/search/all?query='],
