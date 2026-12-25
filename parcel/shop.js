@@ -1,6 +1,7 @@
-import {modelTag,mountModels,models} from '../ui/objects.js?v=room65'
+import {modelTag,mountModels,models} from '../ui/objects.js?v=ep67'
 // Only the approved public catalogue and demonstration amounts reach this tab.
 import {catalog} from '../commerce/catalog.js?v=core61'
+import {supported} from '../commerce/portions.js?v=ep67'
 import {remember} from '../commerce/guide.js?v=core61'
 import {marketplaceOptions,skus,parseListings} from './marketplaces.js?v=core61'
 import {listings as packaged} from './listings.js'
@@ -94,7 +95,8 @@ export function mountShop(overlay,film,update=()=>{}){
   }else if(page==='detail'){
    remember(p.sku)
    const note=p.available?notice(selected):''
-   const extras='<div class="salesExtras">'+(p.available?'<button data-shop="broadcast">▶ 상품 방송</button>':'')+'<a href="'+base+'reels/?sku='+p.sku+'">세로 광고 만들기 ↗</a><a href="'+base+'world/?sku='+p.sku+'">해외 배송 · Global ↗</a></div>'
+   const share=p.available&&supported(p)&&$('tasting')?button('serve','손만두 나눠 담기'):''
+   const extras='<div class="salesExtras">'+share+(p.available?'<button data-shop="broadcast">▶ 상품 방송</button>':'')+'<a href="'+base+'reels/?sku='+p.sku+'">세로 광고 만들기 ↗</a><a href="'+base+'world/?sku='+p.sku+'">해외 배송 · Global ↗</a></div>'
    out='<div class="details">'+product(p)+'<div class="marketSummary"><small>'+p.merchant+' · '+p.sku+'</small><h3>'+unit(p)+' · '+won(p.price)+'</h3>'+
     '<p>'+p.intro+'</p>'+sellers(selected)+extras+'<p class="marketNote">'+note+'</p>'+
     '<details><summary>상품 기획 이야기</summary><p>'+p.details+'</p></details>'+
@@ -132,6 +134,9 @@ export function mountShop(overlay,film,update=()=>{}){
   const c=e.target.closest('button')?.dataset.shop
   if(!c)return
   let dest=page,msg=''
+  if(c==='serve'){
+   modal.close();document.dispatchEvent(new CustomEvent('mx-serve'));return
+  }
   if(c==='broadcast'){
    const sku=article[selected].sku
    modal.close()
@@ -168,6 +173,7 @@ export function mountShop(overlay,film,update=()=>{}){
  restore();badge()
  async function updateLinks(){
   await readCatalogue()
+  document.dispatchEvent(new CustomEvent('mx-listings'))
   if(!modal.open)return
   // Never rebuild a product or move focus while a shopper is picking a store.
   for(const a of aisle.querySelectorAll('a[data-market]')){
@@ -185,6 +191,11 @@ export function mountShop(overlay,film,update=()=>{}){
  addEventListener('pageshow',e=>{if(e.persisted){restore();badge();if(modal.open)render(page)}})
  return {
   quantities:()=>qty.slice(),
+  setQuantity(i,n){
+   if(!article[i]?.available||!Number.isInteger(n)||n<1||n>12)return false
+   qty[i]=n;badge()
+   return true
+  },
   cart:()=>open('cart'),
   detail(i){selected=i;open('detail')},
   put(i){const msg=add(i,1);badge();return msg},

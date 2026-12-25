@@ -1,0 +1,95 @@
+#tryMandu{display:inline-flex;align-items:center;gap:.55em;min-height:40px;pointer-events:auto;font-weight:700;color:#ffdec1;
+ text-decoration:underline;text-underline-offset:.33em;text-decoration-color:#fda46599;text-decoration-thickness:1px}
+#tryMandu svg{width:1em;height:1em;transition:transform .18s}
+#tryMandu:hover svg{transform:translateX(4px)}
+#tasting{border:1px solid #ffffff21;width:min(1100px,94vw);max-width:none;max-height:94dvh;margin:auto;border-radius:26px;overflow:auto;overscroll-behavior:contain;background:#191918;color:#fff9f0;box-shadow:0 26px 100px #0009}
+#tasting::backdrop{background:#090a0de6;backdrop-filter:blur(10px)}
+.setting{isolation:isolate;display:grid;grid-template-columns:1.48fr 1fr;grid-template-rows:auto 1fr;
+ background:radial-gradient(ellipse at 26% 30%,#37423080,transparent 63%),#111915}
+.trayBar,.trayBar button,.trayFoot,.trayFoot button,.trayAction,.issue,.trayBill,.trayIntro{display:flex;align-items:center}
+.trayBar{grid-column:1/-1;justify-content:space-between;padding:10px 24px 10px 30px;gap:18px;border-bottom:1px solid #fff2}
+.issue{margin-right:auto;gap:12px;color:#ffc781;font-size:16px;font-weight:800;letter-spacing:.04em}
+.issue i{height:1px;width:24px;background:currentColor}
+.trayBar button,.trayFoot button{justify-content:center;gap:7px;min-height:44px;font-size:14px;font-weight:650}
+.trayBar button svg,.trayFoot button svg{width:17px}
+#leaveTable{width:44px;border-radius:50%;background:#ffffff13}
+#leaveTable svg{width:22px}
+.trayStage{min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;position:relative;overflow:hidden;
+ padding:42px 5% 28px;text-align:center;
+ background:repeating-linear-gradient(98deg,#873b1200 0,#63351b0c 4px,#dc986414 5px,#4d291c0d 6px,#371c0e0a 11px),
+ radial-gradient(ellipse at 52% 50%,#754229,#43251bdd 55%,#1e100ce8 98%),#2f201a}
+.trayStage h2{font:700 clamp(25px,3vw,38px)/1.32 var(--serif);letter-spacing:-.062em;text-shadow:0 2px 18px #281008}
+.trayStage em{font-style:normal;color:#ffd09a}
+#servings{display:flex;align-items:center;justify-content:center;gap:1%;margin:4% -2%;min-height:135px}
+#servings figure{width:49%;min-width:0;position:relative;isolation:isolate}
+#servings[data-people="3"] figure{width:32.66%}
+#servings figure:before{content:'';z-index:-1;position:absolute;inset:17% 5% 18%;border-radius:50%;background:#150801b8;filter:blur(12px)}
+#servings canvas{width:100%;aspect-ratio:1;display:block;height:auto;touch-action:none;cursor:grab}
+#servings canvas:active{cursor:grabbing}
+#servings canvas:not([data-engine]),#servings canvas[data-engine="unavailable"],#servings canvas[data-engine="중단"]{background:radial-gradient(ellipse 43% 36%,#342118cc 87%,#bb8053aa 90%,#683820 93%,transparent 96%)}
+#servings figcaption{font-size:14px;line-height:1.55;color:#ffecd7;font-weight:700;text-shadow:0 1px 5px #000}
+.trayFoot{justify-content:space-between;gap:8px}
+.trayHint{font-size:13px;color:#ffecd8}
+.trayFoot button{border-radius:25px;border:1px solid #ffffff5c;background:#14090450;padding:0 15px}
+.trayFoot svg{color:#ffa665}
+.choicePanel{background:#fff7eb;color:#201c18;padding:38px clamp(20px,3.25vw,46px) 26px;font-variant-numeric:tabular-nums}
+.trayIntro{font-size:18px;align-items:baseline;gap:7px;margin-bottom:24px;font-weight:700}
+.trayIntro b{font-size:clamp(32px,3.2vw,43px);color:#9d3e18;letter-spacing:-.065em}
+.trayRow{display:grid;grid-template-columns:1.28fr 1fr 1fr;gap:8px;align-items:center;margin:10px 0;font-weight:650;font-size:15px}
+.trayRow button{background:#fffdf8;border:1px solid #daccb9;border-radius:11px;min-height:46px}
+.trayRow button[aria-pressed=true]{color:#fff;background:#194636;border-color:#194636;font-weight:800}
+.trayRow button[aria-pressed=true]:before{content:'✓';margin-right:5px}
+.trayBill{margin:25px 0 18px;padding-top:17px;border-top:1px solid #c9b99f;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:17px;font-weight:700}
+.trayBill strong{font-size:25px;letter-spacing:-.05em}
+.trayBill small{flex-basis:100%;font-size:13px;color:#635647;font-weight:500}
+.trayAction{gap:8px}
+.trayAction button{background:#173c2e;border-radius:12px;min-height:53px;font-size:15px;font-weight:750;padding:6px 12px;line-height:1.25;flex:1 1 auto;color:white}
+#trayRetail{background:#eddcc1;color:#312318;flex:none}
+#trayHelp,#trayStatus{font-size:13px;color:#625141;line-height:1.55;margin-top:12px}
+#trayStatus:empty{margin:0}
+#trayStatus input{width:100%;font-size:16px}
+.choicePanel button:focus-visible{outline-color:#a54115}
+@media(max-width:860px){
+ #tasting{width:min(540px,96vw);border-radius:20px;max-height:96dvh}
+ .setting{grid-template-columns:1fr}
+ .trayBar{padding:3px 12px 3px 19px;gap:13px}
+ .issue{font-size:14px;gap:7px}
+ .trayStage{padding:16px 5% 12px}
+ #servings{margin:6px -3%;min-height:0}
+ #servings figure{max-width:clamp(125px,21vh,218px)}
+ #servings figcaption{margin-top:-3px;font-size:12px}
+ .trayFoot{margin-top:10px}
+ .trayHint{font-size:12px}
+ .trayFoot button{padding:0 12px;font-size:13px}
+ .choicePanel{padding:14px 5% 18px}
+ .trayIntro{margin-bottom:9px;font-size:17px}
+ .trayRow{margin:7px 0;font-size:14px;gap:6px}
+ .trayRow button{min-height:44px}
+ .trayBill{margin:14px 0 12px;padding-top:10px}
+ .trayAction button{min-height:48px;font-size:14px}
+ #trayHelp{margin-top:10px;font-size:12px}
+}
+@media(max-width:359px){
+ .trayStage h2{font-size:22px}
+ .trayBar,.trayFoot,.trayIntro{gap:4px}
+ .trayFoot button,.trayAction button{padding-inline:8px}
+ .trayRow{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #servings figure{animation:serve-plate .32s cubic-bezier(.17,.73,.24,1)}
+ @keyframes serve-plate{from{opacity:.3;transform:translateY(8px)}}
+}
+#trayTitle:focus{outline:0}
+#servings figure:has(canvas:not([data-rendered])):after,
+#servings figure:has(canvas[data-engine="중단"]):after{
+ content:attr(data-count);position:absolute;inset:0 0 1.5em;display:grid;place-items:center;
+ color:#fff3d5;pointer-events:none;font-size:1.15em;font-weight:750}
+#servings canvas:not([data-rendered]){background:radial-gradient(ellipse 47% 40%,#123e35 86%,#cfab7a 88%,#133c2e 91%,transparent 92%)}
+@media(max-width:390px) and (max-height:740px){
+ .trayStage{padding-block:9px 7px}
+ .choicePanel{padding-block:8px 10px}
+ .trayIntro{margin:0}
+ .trayBill{margin:10px 0;padding-top:6px}
+ .trayFoot{margin-top:4px}
+ #servings figure{max-width:17vh}
+}

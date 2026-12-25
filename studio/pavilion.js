@@ -1,7 +1,7 @@
 import {station,makeCounter,setDish} from './counter.js?v=table66'
 import {meal} from './dish.js?v=table66'
 import {hanok,floorY} from './hanok.js?v=room65'
-import {getMesh,modelPose} from '../ui/objects.js?v=room65'
+import {getMesh,modelPose} from '../ui/objects.js?v=ep67'
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')

@@ -1,5 +1,7 @@
 # MXCM · 전통시장 상품화
 
+[장터 한 상 01 · 손만두 나눠 담기](https://dimas-40.github.io/lfai-mxcm/?episode=MANDU-06) · [제작 및 검증 기록](commerce/EPISODE-01.md)
+
 [공개 웹사이트](https://dimas-40.github.io/lfai-mxcm/)에서 점포 발굴부터 배송까지의 흐름을 살펴보세요. [상품 온톨로지](https://dimas-40.github.io/lfai-mxcm/#graph)는 9가지 분류에 속한 46개 항목과 61개 관계를 보여 줍니다. 번호, 검색창과 연결 목록에서 관심 항목으로 이동할 수 있습니다.
 
 ## 해외 배송 · 2026-12-22

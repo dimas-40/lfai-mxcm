@@ -1,11 +1,12 @@
-import {culinarySet} from './pavilion.js?v=table66'
-import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=room65'
+import {supported} from '../commerce/portions.js?v=ep67'
+import {culinarySet} from './pavilion.js?v=ep67'
+import {modelTag,mountModels,pointModel} from '../ui/objects.js?v=ep67'
 import {dishes} from './director.js?v=core61'
 import {programme} from './repertoire.js?v=face63'
 
 const $=id=>document.getElementById(id)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-export function broadcast({article,shop,view}){
+export function broadcast({article,shop,view,serve}){
  const stage=$('stage'),selector=$('showSelect'),air=$('airSale'),tabs=$('airTabs'),song=$('song')
  const room=culinarySet(stage,$('airPlate'))
  const options=article.map(p=>p.short)
@@ -38,7 +39,8 @@ export function broadcast({article,shop,view}){
   party.append(b)
  }
  $('replay').onclick=()=>read(article[program.index].sku)
- $('airBuy').onclick=()=>shop.detail(program.index)
+ const canServe=()=>serve&&supported(article[program.index])
+ $('airBuy').onclick=()=>canServe()?serve():shop.detail(program.index)
  function shot(name){
   stage.dataset.shot=name
   view(name)
@@ -65,7 +67,7 @@ export function broadcast({article,shop,view}){
   program=next;spinning=true;chooseParty(false)
   const p=article[next.index]
   $('airBuy').disabled=!p.available
-  $('airBuy').firstChild.nodeValue=p.available?'구매처 보기 ':'판매 준비 중 '
+  $('airBuy').firstChild.nodeValue=!p.available?'판매 준비 중 ':canServe()?'나눠 담기 ':'구매처 보기 '
   stage.dataset.program='sale'
   $('listen').setAttribute('aria-pressed','true')
   air.hidden=false;$('saleControls').hidden=false;$('replay').hidden=true

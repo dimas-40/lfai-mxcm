@@ -1,11 +1,12 @@
+import {episode} from '../commerce/episode.js?v=ep67'
 import {counter} from '../commerce/counter.js?v=core61'
 import {createDirector} from './director.js?v=core61'
-import {broadcast} from './broadcast.js?v=table66'
-import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=room65'
+import {broadcast} from './broadcast.js?v=ep67'
+import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=ep67'
 import {district} from './district.js?v=set64'
 import {follow} from './follow.js?v=table66'
 import {navigation} from '../ui/navigation.js?v=street60'
-import {mountShop,article} from '../parcel/shop.js?v=room65'
+import {mountShop,article} from '../parcel/shop.js?v=ep67'
 import {actorStage} from './actor.js?v=room65'
 import {illuminate} from './lights.js'
 
@@ -104,10 +105,12 @@ shelf.onclick=e=>{
  }
 }
 shop.fromLink()
-const studio=broadcast({article,shop,view(name){town?.shot(name);guide?.refresh()}})
+let serve
+const studio=broadcast({article,shop,serve:()=>serve?.(),view(name){town?.shot(name);guide?.refresh()}})
 host=actorStage({toast,writer,studio,unpause:()=>{if(!running)motion(true)},effects:v=>light?.concert(v)})
 guide=follow(host,sync,writer)
 counter(shop,host)
+serve=episode(shop,sync)
 district($('district')).then(view=>{town=view;town?.shot(stage.dataset.shot);sync()})
 motion(running)
 if(new URLSearchParams(location.search).get("view")==="actor")fit(true)

@@ -1,3 +1,4 @@
+import {portionMesh} from '../commerce/portions.js?v=ep67'
 // ComfyUI mesh output. One GPU pipeline and vertex buffer per unique shape.
 import {wgProduct,glProduct} from './product-surface.js?v=street60'
 import {streetMaps,uploadGPU,uploadGL} from './street-maps.js?v=street60'
@@ -215,6 +216,7 @@ function tick(t){
   const a=v.a+(moving?.23*sin(t*.00083+v.phase):0),b=v.b
   const c=cos(a),s=sin(a),u=sin(b),q=cos(b),k=v.zoom*min(w,h)
   v.draw(w,h,new Float32Array([c,0,-s,k/w,-s*u,q,-c*u,k/h,s*q,u,c*q,v.kind]))
+  if(el.dataset.pieces&&!el.hasAttribute('data-rendered'))el.dataset.rendered=''
   v.onFrame?.(el)
  }
  if(more)request()
@@ -233,10 +235,11 @@ const resizer=new ResizeObserver(entries=>{for(const {target} of entries){const 
 async function load(el,v){
  v.loading=true
  try{
-  const [mesh,gpu]=await Promise.all([getMesh(v.id),pipeline??=device().catch(e=>{console.warn(e);return null})])
+  const [source,gpu]=await Promise.all([getMesh(v.id),pipeline??=device().catch(e=>{console.warn(e);return null})])
   if(objects.get(el)!==v||!el.isConnected)return
   const maps=gpu?null:await (glMaps??=streetMaps(['detail','dishes']))
   if(objects.get(el)!==v||!el.isConnected)return
+  const mesh=v.id==='mandu'&&el.dataset.pieces?portionMesh(source,Number(el.dataset.pieces)):source
   const renderer=gpu?gpu(el,mesh):sharedGL(el,mesh,maps)
   Object.assign(v,renderer);v.dirty=true
   el.dataset.engine=v.mode;request()

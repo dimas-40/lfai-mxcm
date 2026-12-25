@@ -1,3 +1,4 @@
+import {supported} from '../commerce/portions.js?v=ep67'
 import {catalog} from '../commerce/catalog.js?v=core61'
 import {mountModels,afterDraw,pointModel} from '../ui/objects.js?v=core61'
 import {broadcastLines} from '../studio/lines.js'
@@ -68,7 +69,9 @@ function control(){
 function update(){
  url.searchParams.set('sku',menu.sku);url.searchParams.set('style',theme)
  history.replaceState(null,'',url)
- $('shop').href='../?sku='+encodeURIComponent(menu.sku)
+ const share=supported(menu)&&menu.available
+ $('shop').href='../?'+(share?'episode':'sku')+'='+encodeURIComponent(menu.sku)
+ $('shop').textContent=share?'손만두 나눠 담기 ↗':'구매처 보기 ↗'
  for(const b of document.querySelectorAll('fieldset button'))b.setAttribute('aria-pressed',String(b.dataset.sku===menu.sku||b.dataset.style===theme))
  sequence=createDirector().script(menu.sku).cuts.slice(1,3).map(({key},i)=>({key,end:(i+1)*5}))
  $('script').textContent=sequence.map(x=>broadcastLines[x.key]).join(' ')

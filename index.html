@@ -25,7 +25,7 @@ addEventListener('hashchange',routeBookmark)
 <link rel="stylesheet" href="ui/type.css">
 <link rel="stylesheet" href="parcel/shop.css?v=mx53">
 <link rel="stylesheet" href="studio/home.css?v=mic56">
-<script type="module" src="studio/home.js?v=table66"></script>
+<script type="module" src="studio/home.js?v=ep67"></script>
 <link rel="stylesheet" href="ui/navigation.css?v=air41">
 <link rel="stylesheet" href="studio/overlay.css?v=face63">
 <link rel="stylesheet" href="studio/broadcast.css?v=table66">
@@ -33,6 +33,7 @@ addEventListener('hashchange',routeBookmark)
 <link rel="stylesheet" href="ui/records.css?v=mx53">
 <script type="module" src="ui/records.js?v=mx53"></script>
 <link rel="stylesheet" href="commerce/counter.css?v=core61">
+<link rel="stylesheet" href="commerce/episode.css?v=ep67">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -65,7 +66,7 @@ addEventListener('hashchange',routeBookmark)
    <div class="copy">
     <div class="showName"><svg><use href="#i-wave"/></svg>맥스커머스의 MC 맥스</div>
     <h1>시장의 맛을,<br><em>문 앞까지.</em></h1>
-    <p>오늘의 한 끼, 같이 골라 볼까요?</p>
+    <p><a id="tryMandu" href="?episode=MANDU-06" aria-haspopup="dialog">손만두 나눠 담기 <svg><use href="#i-arrow"/></svg></a></p>
     <div class="cta">
      <button class="launch" id="listen" aria-pressed="false"><svg><use href="#i-play"/></svg><span>쇼핑 방송 보기</span></button>
      <a class="playGame" href="parcel/"><svg><use href="#i-grid"/></svg>장터 게임</a>
@@ -121,6 +122,36 @@ addEventListener('hashchange',routeBookmark)
  </section>
  <noscript>무대와 장바구니에는 자바스크립트가 필요합니다. <a href="company.html">회사 안내</a></noscript>
 </main>
+<dialog id="tasting" aria-labelledby="trayTitle">
+ <div class="setting">
+  <header class="trayBar">
+   <span class="issue">장터 한 상 <i></i> 01</span>
+   <button id="trayShare" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>링크 복사</button>
+   <button id="leaveTable" aria-label="장터로 돌아가기" type="button"><svg><use href="#i-close"/></svg></button>
+  </header>
+  <section class="trayStage" aria-label="손만두 나누기">
+   <h2 id="trayTitle" tabindex="-1">손만두, <em>같이 먹을까요?</em></h2>
+   <div id="servings"></div>
+   <div class="trayFoot">
+    <span class="trayHint">접시를 끌어 돌려 보세요</span>
+    <button id="trayListen" type="button"><svg><use href="#i-play"/></svg>MC 맥스 방송</button>
+   </div>
+  </section>
+  <div class="choicePanel">
+   <div class="trayIntro" aria-live="polite" aria-atomic="true"><span id="traySummary"></span><b id="trayAnswer"></b></div>
+   <div class="trayRow" role="group" aria-label="함께 먹을 인원"><span>몇 명이세요?</span>
+    <button type="button" data-choice="people" value="2">두 명</button><button type="button" data-choice="people" value="3">세 명</button>
+   </div>
+   <div class="trayRow" role="group" aria-label="손만두 수량"><span>얼마나 담을까요?</span>
+    <button type="button" data-choice="packs" value="1">한 봉</button><button type="button" data-choice="packs" value="2">두 봉</button>
+   </div>
+   <div class="trayBill"><span id="trayCount"></span><strong id="trayAmount"></strong><small id="trayExample"></small></div>
+   <div class="trayAction"><button id="trayCart" type="button"></button><button id="trayRetail" type="button">판매처 보기</button></div>
+   <p id="trayHelp"></p><div id="trayStatus" role="status"></div>
+  </div>
+ </div>
+</dialog>
+
    <div id="performer">
     <div id="caption" role="status" hidden></div>
     <div id="frame" aria-hidden="true"></div>
