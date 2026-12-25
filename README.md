@@ -4,6 +4,8 @@
 
 [공개 웹사이트](https://dimas-40.github.io/lfai-mxcm/)에서 점포 발굴부터 배송까지의 흐름을 살펴보세요. [상품 온톨로지](https://dimas-40.github.io/lfai-mxcm/#graph)는 9가지 분류에 속한 46개 항목과 61개 관계를 보여 줍니다. 번호, 검색창과 연결 목록에서 관심 항목으로 이동할 수 있습니다.
 
+[고객 요청사항 · Phase 1.5 도구 자동화 타깃](docs/customer-requests/phase-1-5/) · [공개용 요약 PDF](docs/customer-requests/phase-1-5/automation-targets.pdf)
+
 ## 해외 배송 · 2026-12-22
 
 [일본](https://dimas-40.github.io/lfai-mxcm/world/?to=JP&lang=ja)과 [미국](https://dimas-40.github.io/lfai-mxcm/world/?to=US&lang=en)의 배송 가능 여부를 한국어·일본어·영어로 확인합니다. 장터에서 고른 상품의 코드를 유지하며, 도착지와 화면 언어를 따로 선택합니다. 국내 주문은 기존 판매처를 이용합니다.
