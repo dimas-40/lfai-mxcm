@@ -59,3 +59,5 @@ GitHub Pages는 기존처럼 저장소의 하위 경로에서 엽니다. Netlify
 ## 시스템 구성
 
 [공개 포털과 사내 업무 시스템의 경계, Phase 1·1.5·2 구성](docs/architecture.md)
+
+[ERP 아키텍처 v0.3과 개발일지](docs/erp-v0.3/README.md)
