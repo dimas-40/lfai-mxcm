@@ -44,6 +44,7 @@ function scene(t){
  ctx.shadowColor='#18070088';ctx.shadowBlur=33;ctx.shadowOffsetY=30
  if(ready)ctx.drawImage(product,-d/2,-d/2,d,d)
  ctx.restore()
+ if(!ready)text("한 접시를 차리고 있어요",574,32,spot)
  text(menu.size+menu.unit+'　·　'+(menu.example?'예시 ':'')+won(menu.price),927,37,ink,720)
  const cue=sequence.find(x=>t<x.end)||sequence.at(-1)
  ctx.font='670 33px system-ui'
@@ -71,7 +72,7 @@ function update(){
  history.replaceState(null,'',url)
  const share=supported(menu)&&menu.available
  $('shop').href='../?'+(share?'episode':'sku')+'='+encodeURIComponent(menu.sku)
- $('shop').textContent=share?'손만두 나눠 담기 ↗':'구매처 보기 ↗'
+ $('shop').textContent=share?'손만두 나눠 담기 ↗':'상품 정보 ↗'
  for(const b of document.querySelectorAll('fieldset button'))b.setAttribute('aria-pressed',String(b.dataset.sku===menu.sku||b.dataset.style===theme))
  sequence=createDirector().script(menu.sku).cuts.slice(1,3).map(({key},i)=>({key,end:(i+1)*5}))
  $('script').textContent=sequence.map(x=>broadcastLines[x.key]).join(' ')

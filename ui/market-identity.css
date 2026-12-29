@@ -1,0 +1,79 @@
+/* The copper roof and lacquer finish follow the original MXCM seal. */
+:root{--lacquer:#180f0c;--foil:#f5c584;--pulp:#fff4df;--cinnabar:#bb4230;--patina:#407970;--brass:#e3b27847}
+header.mx-top{background:linear-gradient(100deg,#201410,#140f0e 54%,#241711);border-bottom:1px solid var(--brass)}
+header.mx-top:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#df7237 0 12%,#dfb46c 12% 22%,#547f73 22% 33%,#b2392b 33% 44%,#f6d28b 44% 56%,#b2392b 56% 67%,#547f73 67% 78%,#dfb46c 78% 88%,#df7237 88%);opacity:.88}
+.mx-top .mx-lockup{color:var(--pulp)}
+.mx-top .mx-brand small{color:#f2b87a}
+.mx-top .mx-tabs{color:#f9e6ca}
+.mx-top .mx-tabs :is(a,button){letter-spacing:-.035em;font-weight:600}
+.mx-top .mx-tabs :is(a,button):hover{color:var(--foil)}
+.mx-top .mx-actions>a{color:#efc690}
+.seal-motion:not([data-engine]),.seal-motion:is([data-engine=lost],[data-engine=unavailable]){background:url(../assets/mxcm/mark-3d-small.webp) center/contain no-repeat}
+#directory,#shop{--mx:#f6bf7f;--rule:#e5c59635;background:linear-gradient(163deg,#30211b,#171010 69%);border:1px solid #f9c27a5e;color:var(--pulp)}
+#shop .bar,#directory .mx-title{background:#201611;border-color:var(--brass)}
+#directory h2,#shop h2{font-family:var(--serif,serif)}
+#shop .foodTile,#shop .marketSummary{border-color:var(--brass)}
+#shop .marketLinks [data-direct="false"]{background:#312017;border:1px solid #bb9360;color:#ffe1b6}
+#shop .marketLinks [data-direct="false"]:hover{background:#513325}
+@media(max-width:770px){
+ header.mx-top .mx-inner{grid-template-rows:62px;min-height:62px}
+ header.mx-top .mx-tabs{display:none}
+ header.mx-top .mx-actions{gap:10px}
+ header.mx-top .mx-actions>a{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto}}
+
+/* Companion experiences keep operational controls high-contrast. */
+.side-seal{display:inline-block;flex:0 0 auto;width:41px;height:41px;aspect-ratio:1;vertical-align:middle;cursor:grab;touch-action:none;filter:drop-shadow(0 2px 5px #6f30082b)}
+.side-seal:focus-visible{outline:3px solid #e5884c;outline-offset:2px}
+body[data-room-style=house]{--paper:#f6efdf;--ink:#2b1b12;--warm:#94361f;--green:#213d35;background-color:#f7eedc;background-image:url(../assets/paper.svg);background-blend-mode:soft-light}
+#top #subjects{background:#241813;color:#f7e9d5;border-bottom:1px solid #d9a56855}
+#top #subjects [aria-current],#top #chapterPick{color:#ffbf7b;background:#241813}
+#top #main :is(h1,h2,h3){font-family:var(--serif);letter-spacing:-.06em}
+#top #main .hero:not(.wide){background:linear-gradient(155deg,#2b1d18,#171312);color:var(--pulp)}
+#top #main .identity{border-radius:10px;box-shadow:0 12px 28px #331a0c28}
+#top #main #contact{background:linear-gradient(120deg,#183d33ed,#102821f2),url(../studio/market-night.webp) center/cover}
+#top #main .hero .paths .buy{background:var(--foil)}
+body[data-room-style=dispatch] #headline{font-family:var(--serif);line-height:1.25;letter-spacing:-.065em;text-shadow:0 3px 16px #160b06aa}
+body[data-room-style=dispatch] .sky{background:#281910 url(../studio/market-night.webp) 65% 45%/cover}
+body[data-room-style=dispatch] .sky:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#130c0991,transparent 60%),linear-gradient(0deg,#130e0cac,transparent 30%)}
+body[data-room-style=dispatch] #dusk{opacity:.65;mix-blend-mode:normal}
+body[data-room-style=dispatch] .grain{opacity:.18}
+body[data-room-style=office]{--rule:#dcd3c6;--green:#154c3c;background:#f5efe5}
+body[data-room-style=office] #app aside{background:linear-gradient(160deg,#2e1c14,#18110f);border-color:#9a7548}
+body[data-room-style=office] #app :is(aside,.login) .brand img{display:none}
+body[data-room-style=office] .side-seal{width:34px;height:34px;float:left;margin-right:5px}
+body[data-room-style=office] aside:has(.side-seal) .brand{min-height:34px}
+body[data-room-style=office] #app .title h1{font-family:var(--serif)}
+body[data-room-style=paper]{background:#eee4d3;--bg:#fffbf0;--pine:#173d33;--line:#e1d2bb}
+body[data-room-style=paper] header{background:linear-gradient(95deg,#1b211dec 10%,#19120dd9 60%,#42120b65),url(../studio/market-night.webp) center/cover}
+body[data-room-style=paper] h1,body[data-room-style=paper] h2{font-family:var(--serif);letter-spacing:-.055em}
+body[data-room-style=paper] nav{gap:14px}
+body[data-room-style=paper] .paper-brand{font:700 19px var(--serif);letter-spacing:-.075em;text-decoration:none;margin-right:auto}
+body[data-room-style=missing]{background:linear-gradient(#1c0f0b91,#170e0bd6 59%,#170e0b),url(../studio/market-night.webp) center/cover}
+body[data-room-style=missing] main{max-width:620px}
+body[data-room-style=missing] h1{text-wrap:balance;color:#fff2dc}
+body[data-room-style=missing] main a{background:#f6c683;color:#271811}
+body:is([data-room-style=globalshop],[data-room-style=atelier]){background:radial-gradient(ellipse at 80% 0,#4c2c1d70,transparent 55%),#18120f;color:var(--pulp)}
+body:is([data-room-style=globalshop],[data-room-style=atelier])>header{gap:12px;border-bottom:1px solid var(--brass);color:#f7ca8c}
+body:is([data-room-style=globalshop],[data-room-style=atelier])>header b{margin-right:auto}
+body:is([data-room-style=globalshop],[data-room-style=atelier])>header .side-seal{order:-1}
+body:is([data-room-style=globalshop],[data-room-style=atelier]) .heading h1{font-family:var(--serif);line-height:1.25;letter-spacing:-.055em}
+body[data-room-style=globalshop] .gallery{background:radial-gradient(ellipse at 50% 40%,#534330,#191a16 80%)}
+body[data-room-style=globalshop] .paper{background-color:#fff4dd}
+body[data-room-style=atelier] .frame{border-color:var(--brass);box-shadow:0 12px 45px #09050178}
+body[data-room-style=atelier] .edit{border-color:var(--brass)}
+@media(max-width:580px){
+ body[data-room-style=office] .side-seal{width:29px;height:29px;margin:0 6px 0 0}
+ body[data-room-style=paper] nav{display:grid;grid-template-columns:auto 1fr auto;gap:9px;font-size:13px}
+ body[data-room-style=paper] .paper-brand{grid-column:2/-1}
+ body[data-room-style=paper] nav a:last-child{margin-left:0}
+ body:is([data-room-style=globalshop],[data-room-style=atelier])>header b{display:none}
+ body:is([data-room-style=globalshop],[data-room-style=atelier])>header .side-seal{width:35px;height:35px}
+ body:is([data-room-style=globalshop],[data-room-style=atelier])>header a:first-child{margin-right:auto}
+}
+
+@media(min-width:961px){
+ body[data-room-style=office] #app aside .side-seal{position:absolute;left:14px;top:26px}
+ body[data-room-style=office] #app aside:has(.side-seal) .brand{padding-left:30px}
+}

@@ -1,13 +1,13 @@
-import {episode} from '../commerce/episode.js?v=ep67'
+import {episode} from '../commerce/episode.js?v=mx29'
 import {counter} from '../commerce/counter.js?v=core61'
 import {createDirector} from './director.js?v=core61'
 import {broadcast} from './broadcast.js?v=ep67'
 import {mountModels,models,modelTag,playObjects} from '../ui/objects.js?v=ep67'
-import {district} from './district.js?v=set64'
-import {follow} from './follow.js?v=table66'
-import {navigation} from '../ui/navigation.js?v=street60'
-import {mountShop,article} from '../parcel/shop.js?v=ep67'
-import {actorStage} from './actor.js?v=room65'
+import {alley} from './alley.js?v=mx29'
+import {follow} from './follow.js?v=mx29'
+import {navigation} from '../ui/navigation.js?v=mx29'
+import {mountShop,article} from '../parcel/shop.js?v=mx29'
+import {actorStage} from './actor.js?v=mx29'
 import {illuminate} from './lights.js'
 
 const $=id=>document.getElementById(id)
@@ -63,7 +63,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(host?.onAir())ho
 
 shelf.innerHTML=[1,0,2,...article.slice(3).map((_,i)=>i+3)].map(i=>{
  const p=article[i],name=p.short
- return '<div class="item" data-guide="'+p.model+'"><button class="food" data-show="'+i+'">' +modelTag(p.model,name)+'<span><small>'+p.merchant+' · '+p.size+p.unit+'</small><strong>'+name+'</strong><b>'+won(p.price)+'<span>원</span></b><span class="buyPrompt">'+(p.available?'구매처 보기 ↗':'판매 준비 중')+'</span></span></button>'+
+ return '<div class="item" data-guide="'+p.model+'"><button class="food" data-show="'+i+'">' +modelTag(p.model,name)+'<span><small>'+p.merchant+' · '+p.size+p.unit+'</small><strong>'+name+'</strong><b>'+(p.example?'<span>예시 </span>':'')+won(p.price)+'<span>원</span></b><span class="buyPrompt">'+(p.available?'자세히 보기 →':'판매 준비 중')+'</span></span></button>'+
  '<button class="plus" aria-label="'+name+' 한 '+p.pack+' 담기" data-put="'+i+'">'+icon('plus')+'</button></div>'
 }).join('')
 for(const b of shelf.querySelectorAll('[data-put]'))b.disabled=!article[b.dataset.put].available
@@ -111,7 +111,7 @@ host=actorStage({toast,writer,studio,unpause:()=>{if(!running)motion(true)},effe
 guide=follow(host,sync,writer)
 counter(shop,host)
 serve=episode(shop,sync)
-district($('district')).then(view=>{town=view;town?.shot(stage.dataset.shot);sync()})
+town=alley(stage);town.shot(stage.dataset.shot);sync()
 motion(running)
 if(new URLSearchParams(location.search).get("view")==="actor")fit(true)
 illuminate($('night'),mode=>{

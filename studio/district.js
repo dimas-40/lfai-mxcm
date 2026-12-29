@@ -32,7 +32,7 @@ export async function district(canvas){
  new ResizeObserver(request).observe(canvas)
  new IntersectionObserver(([e])=>{active=e.isIntersecting;request()}).observe(canvas)
  document.addEventListener('visibilitychange',request)
- scene.addEventListener('pointerdown',e=>{if(scene.dataset.room||e.target.closest('button,a,select,label,#airSale'))return;start=[e.clientX,e.clientY,target,tilt];scene.setPointerCapture(e.pointerId)})
+ scene.addEventListener('pointerdown',e=>{if(!scene.classList.contains("village")||scene.dataset.room||e.target.closest('button,a,select,label,#airSale'))return;start=[e.clientX,e.clientY,target,tilt];scene.setPointerCapture(e.pointerId)})
  scene.addEventListener('lostpointercapture',()=>{start=null})
  scene.addEventListener('pointermove',e=>{
   if(!start)return

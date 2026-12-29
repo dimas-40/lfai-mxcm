@@ -62,8 +62,8 @@ export function follow(host,sync,writer){
   }
   if(!roam){
    context=''
-   const H=Math.min(rect.height*(w<650?.86:.95),w*.84)
-   move(w*(w<650?.735:.697),rect.top+Math.max(1,(rect.height-H)*(w<650?.32:.45)),H)
+   const H=Math.min(rect.height*(w<650?.69:.80),w*.748)
+   move(w*(w<650?.77:.696),rect.top+Math.max(1,(rect.height-H)*(w<650?.53:.41)),H)
    return
   }
   const product=$('products').getBoundingClientRect(),quick=$('explore').getBoundingClientRect()

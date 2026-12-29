@@ -188,7 +188,7 @@ export function createViewer(dialog,goTo){
     const general=direct==null||(!deep&&direct===6)
     if(!deep&&!location.hash.startsWith('#graph'))history.pushState({kgFromLab:true},'','#graph')
     scene.start();scene.reset()
-    setSpin(general)
+    setSpin(general&&!motion.matches)
     choose(direct??6,{orient:!general,remember:false,show:!compact.matches||!general,save:!general})
   }}
 }

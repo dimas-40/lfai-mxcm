@@ -31,7 +31,7 @@ const base=new URL('../',import.meta.url)
 const product=p=>modelTag(p.model,p.name)
 const unit=p=>p.size+p.unit+' 한 '+(p.pack==='봉'?'봉지':'팩')
 const row=(s,a)=>'<div class="bill"><span>'+s+'</span><b>'+a+'</b></div>'
-export const purchaseOptions=i=>article[i]?.available?marketplaceOptions(article[i].sku,listings):[]
+export const purchaseOptions=i=>article[i]?.available?marketplaceOptions(article[i].sku,article[i].example===false?listings:[]):[]
 const notice=i=>purchaseOptions(i).some(x=>!x.direct)?'검색 결과에는 다른 판매자의 유사 상품도 나옵니다.':'수량 선택과 결제는 판매처에서 진행해 주세요.'
 function sellers(i){
  const p=article[i]

@@ -1,6 +1,6 @@
 import {episodeSKU,episodeURL,selection,portions,supported} from './portions.js?v=ep67'
 import {mountModels,pointModel} from '../ui/objects.js?v=ep67'
-import {article,purchaseOptions} from '../parcel/shop.js?v=ep67'
+import {article,purchaseOptions} from '../parcel/shop.js?v=mx29'
 
 const won=n=>n.toLocaleString('ko-KR')+'원'
 const $=id=>document.getElementById(id)

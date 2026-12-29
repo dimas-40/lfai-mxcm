@@ -38,13 +38,13 @@ directory.setAttribute('aria-labelledby','directoryTitle')
 directory.innerHTML=`
 <div class="mx-title"><h2 id="directoryTitle">전체 메뉴</h2><button id="dismissNav" autofocus aria-label="메뉴 닫기">${icon('M5 5l14 14M5 19 19 5')}</button></div>
 <nav aria-label="전체 메뉴">
- <section><h3>디지털 장터</h3>${link('','홈')}${catalog}${game}${studio}</section>
+ <section><h3>디지털 장터</h3>${link('','홈')}${catalog}${game}${studio}${link('reels/','세로 광고')}${link('world/','해외 배송')}</section>
  <section><h3>시장 이야기</h3>${link('company.html#business','3D 시장 투어')}${link('company.html#mission','출고 게임')}${link('company.html#serving','3D 메뉴')}${link('company.html#graph','상품 관계도')}${link('company.html#film','브랜드 필름')}</section>
  <section><h3>맥스커머스</h3>${brand}${link('company.html#profile','기업 개요')}${link('company.html#b1','사업 소개')}${link('company.html#channel','판매 채널')}${link('company.html#market','지역 협력')}</section>
  <section><h3>파트너</h3>${contact}${link('company.html?topic=project#contact','지자체·상인회')}${link('company.html?topic=ir#contact','투자 문의')}${link('company.html?topic=career#contact','채용 문의')}</section>
 </nav>
 <div class="mx-meta"><a href="https://mxcm.co.kr/">공식 홈페이지 ↗</a>${link('company.html#symbol','브랜드 심볼 ↗')}</div>
-<p>디지털 배우와 합성 음성을 사용합니다. 화면의 상품과 가격은 예시입니다. 판매 정보 확인과 주문·결제는 외부 쇼핑몰에서 진행합니다.</p>`
+<p>디지털 배우와 합성 음성을 사용합니다. 예시 상품은 따로 표시합니다. 판매 정보 확인과 주문·결제는 외부 쇼핑몰에서 진행합니다.</p>`
 document.body.append(directory)
 if(!document.getElementById('shop')){
  const shop=document.createElement('dialog')

@@ -2,7 +2,7 @@ import {speechClock} from './speech-clock.js?v=mic57'
 import {lens,gestures} from '../studio/lens.js?v=mx53'
 import {dialogue} from '../studio/dialogue.js?v=core61'
 import {playMove,shows} from '../studio/repertoire.js?v=mic56'
-import {localStage,texts,clip,primeVoice,connect} from './showroom.js?v=air58'
+import {localStage,texts,clip,primeVoice,connect} from './showroom.js?v=mx29'
 const $=id=>document.getElementById(id)
 const idle='UAL_Idle_Loop'
 export function presenter(){

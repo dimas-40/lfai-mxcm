@@ -1,12 +1,12 @@
 import {mountModels,models,modelTag} from './objects.js?v=core61'
-import {mission} from './mission.js?v=world62'
-import {navigation} from './navigation.js?v=street60'
-import {sections} from './sections.js?v=street60'
-import {article,mountShop} from '../parcel/shop.js?v=world62'
+import {mission} from './mission.js?v=mx29'
+import {navigation} from './navigation.js?v=mx29'
+import {sections} from './sections.js?v=mx29'
+import {article,mountShop} from '../parcel/shop.js?v=mx29'
 import {steps, products, channels, faq} from './content.js?v=core61'
 import {serve} from './serving.js?v=core61'
 import {mount} from './gpu.js?v=street60'
-import {createViewer} from '../rail/graph.js?v=air41'
+import {createViewer} from '../rail/graph.js?v=mx29'
 
 const $=id=>document.getElementById(id)
 const build=(id,rows,fn)=>{$(id).innerHTML=rows.map(fn).join('')}

@@ -2,7 +2,7 @@ import {broadcastLights} from './culinary.js?v=room65'
 import {performanceLine,eyeLine} from './performance-line.js?v=set64'
 import {airTrack} from './air-track.js?v=air58'
 import {speechClock} from '../parcel/speech-clock.js?v=mic57'
-import {clip,primeVoice,connect,localStage,texts} from '../parcel/showroom.js?v=air58'
+import {clip,primeVoice,connect,localStage,texts} from '../parcel/showroom.js?v=mx29'
 
 const $=id=>document.getElementById(id)
 const speech={hello:'어서 오세요. 오늘의 장터를 소개합니다.',shop:'마음에 드는 음식을 장바구니에 담아 보세요.',greet:'반갑습니다. 저와 함께 시장 구경을 떠나 볼까요?'}
