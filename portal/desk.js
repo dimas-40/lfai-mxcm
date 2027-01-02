@@ -1,6 +1,6 @@
-import {setup} from './simulator.js?v=pages1'
+import {setup} from './simulator.js'
 let releasePractice
-import {demo, layout, logo, esc, label, channel, status, money, packing} from './views.js?v=pages1'
+import {demo, layout, logo, esc, label, channel, status, money, packing} from './views.js?v=routes1'
 
 const $=id=>document.getElementById(id),app=$('app'),panel=$('panel')
 const paths=['overview','products','stock','shipping','settlement','activity','automation','order']
@@ -53,7 +53,7 @@ function login(){
  app.innerHTML=`<div class="login"><div>${logo}<h1>직원 로그인</h1><p>설치 서버에 등록된 계정으로 접속하세요.</p>
  <form id="login" method="post"><label>아이디<input name="username" autocomplete="username" required maxlength="48"></label>
  <label>비밀번호<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
- <button>로그인</button><p role="alert"></p></form><a href="../index.html">← 공개 웹사이트</a></div></div>`
+ <button>로그인</button><p role="alert"></p></form><a href="../">← 공개 웹사이트</a></div></div>`
  $('login').onsubmit=async e=>{
    e.preventDefault()
    const f=e.currentTarget,b=f.querySelector('button')

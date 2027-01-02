@@ -77,7 +77,7 @@ export function setup(host,api,demo,role){
     <div class="cap"><small>단계 ${seq(i)} / 07　·　${owner}</small>${badge(f.stage)}</div>
     <h2>${title}</h2><p>${task}</p>
     <div class="rule ${f.stage}"><b>통제점</b><p>${control}</p>${f.stage==='hold'?`<strong>${f.missing.length?'미입력　'+f.missing.map(k=>fields[k][0]).join(', '):'기준을 충족하지 않아 다음 단계가 정지됐습니다.'}</strong>${button('fix','값 수정하기')}`:''}</div>
-    <div class="footnote"><a class="more" target="_blank" rel="noopener" href="../company.html#graph/${code}">${icon(12)}관련 업무 관계도 ↗</a></div>
+    <div class="footnote"><a class="more" target="_blank" rel="noopener" href="../#graph/${code}">${icon(12)}관련 업무 관계도 ↗</a></div>
    </section><section><h2>확인 자료</h2>${summarize(evidence(i,r))}
    <h3>이 단계의 분개</h3>${f.entries.length?f.entries.map(([a,b,v])=>`<p>차변　${a} / 대변　${b} · ${won(v)}</p>`).join(''):'<p>분개 없음</p>'}</section></div>
    <div class="simFoot">${button('prev','← 이전') }<small>${seq(i)} / 07</small>${f.stage==='hold'?button('fix','보류 사유 해결',''):button('next',i===6?'회계 분석 →':'다음 단계 →','')}</div>

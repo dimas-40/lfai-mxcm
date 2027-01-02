@@ -1,5 +1,5 @@
 import {mountSeal} from '../ui/brand3d.js?v=street60'
-import {navigation,currentArea} from '../ui/navigation.js?v=pages1'
+import {navigation,currentArea} from '../ui/navigation.js?v=mx29'
 import {mountShop} from './shop.js?v=mx29'
 import {presenter} from './host.js?v=mx29'
 import {paintSky} from './sky.js?v=street60'
