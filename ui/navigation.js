@@ -15,7 +15,7 @@ const sound=header.querySelector('#soundBtn')
 header.innerHTML=`
 <div class="mx-inner">
  <div class="mx-lockup"><canvas id="brandSeal" class="seal-motion" role="button" tabindex="0" title="드래그로 회전 · 클릭으로 한 바퀴" aria-label="맥스커머스 3D 로고 회전"></canvas>
- <a class="mx-brand brand" href="${root}" aria-label="맥스커머스 홈"><span>맥스커머스<small>MAXCOMMERCE</small></span></a></div>
+ <a class="mx-brand brand" href="${url('index.html')}" aria-label="맥스커머스 홈"><span>맥스커머스<small>MAXCOMMERCE</small></span></a></div>
  <nav class="mx-tabs" aria-label="주 메뉴">${catalog}${game}${studio}${brand}</nav>
  <div class="mx-actions">
   ${contact}
@@ -38,7 +38,7 @@ directory.setAttribute('aria-labelledby','directoryTitle')
 directory.innerHTML=`
 <div class="mx-title"><h2 id="directoryTitle">전체 메뉴</h2><button id="dismissNav" autofocus aria-label="메뉴 닫기">${icon('M5 5l14 14M5 19 19 5')}</button></div>
 <nav aria-label="전체 메뉴">
- <section><h3>디지털 장터</h3>${link('','홈')}${catalog}${game}${studio}${link('reels/','세로 광고')}${link('world/','해외 배송')}</section>
+ <section><h3>디지털 장터</h3>${link('index.html','홈')}${catalog}${game}${studio}${link('reels/','세로 광고')}${link('world/','해외 배송')}</section>
  <section><h3>시장 이야기</h3>${link('company.html#business','3D 시장 투어')}${link('company.html#mission','출고 게임')}${link('company.html#serving','3D 메뉴')}${link('company.html#graph','상품 관계도')}${link('company.html#film','브랜드 필름')}</section>
  <section><h3>맥스커머스</h3>${brand}${link('company.html#profile','기업 개요')}${link('company.html#b1','사업 소개')}${link('company.html#channel','판매 채널')}${link('company.html#market','지역 협력')}</section>
  <section><h3>파트너</h3>${contact}${link('company.html?topic=project#contact','지자체·상인회')}${link('company.html?topic=ir#contact','투자 문의')}${link('company.html?topic=career#contact','채용 문의')}</section>

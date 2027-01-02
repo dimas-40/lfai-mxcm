@@ -12,7 +12,9 @@ const site=new URL('https://dimas-40.github.io/lfai-mxcm/')
 const manifest=JSON.parse(await text('manifest.json'))
 assert.deepEqual(manifest,JSON.parse(await text('site.webmanifest')))
 assert.equal(manifest.display,'browser')
-for(const f of ['id','scope','start_url'])assert.equal(new URL(manifest[f],site).href,site.href)
+for(const f of ['id','scope'])assert.equal(new URL(manifest[f],site).href,site.href)
+// Keep the app identity while opening the document directly after the domain move.
+assert.equal(new URL(manifest.start_url,site).href,new URL('index.html',site).href)
 const dimensions=new Set()
 async function asset(href,base=site){
  const u=new URL(href,base)

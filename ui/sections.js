@@ -1,4 +1,4 @@
-import {currentArea} from './navigation.js?v=mx29'
+import {currentArea} from './navigation.js?v=pages1'
 // Old anchors are stable links. A route selects one subject without rebuilding
 // the form, the GPU viewers or the visitor's unfinished shopping session.
 const chapters=[

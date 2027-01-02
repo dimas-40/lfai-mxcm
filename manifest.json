@@ -4,7 +4,7 @@
   "id": "./",
   "lang": "ko",
   "description": "MC 맥스와 함께 장터 메뉴를 둘러보고 전통시장 상인의 이야기를 만나 보세요.",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "browser",
   "theme_color": "#180f0c",

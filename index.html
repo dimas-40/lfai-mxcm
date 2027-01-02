@@ -9,7 +9,7 @@
 <meta property="og:title" content="맥스커머스 · 시장의 맛을, 문 앞까지">
 <meta property="og:description" content="MC 맥스가 소개하는 장터 음식과 시장 상인의 이야기를 만나세요.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://dimas-40.github.io/lfai-mxcm/">
+<meta property="og:url" content="https://dimas-40.github.io/lfai-mxcm/index.html">
 <meta property="og:image" content="https://dimas-40.github.io/lfai-mxcm/studio/market-night.webp">
 <meta property="og:image:alt" content="홍등이 켜진 맥스커머스 전통시장 골목">
 <link rel="preload" as="image" href="studio/market-night.webp" fetchpriority="high">
@@ -22,11 +22,24 @@ function routeBookmark(){
 }
 routeBookmark()
 addEventListener('hashchange',routeBookmark)
+
+// Revalidate only this project's root when arriving through the direct Pages link.
+// Old permanent redirects can outlive the removal of the custom domain.
+if(location.origin==='https://dimas-40.github.io' && location.pathname==='/lfai-mxcm/index.html'){
+  addEventListener('load', async () => {
+    try {
+      const root = new URL('./', location.href)
+      const cached = await fetch(root, {mode:'same-origin', cache:'only-if-cached', redirect:'manual'}).catch(()=>null)
+      if(cached?.ok) return
+      await fetch(root, {mode:'same-origin', cache:'reload', redirect:'error'})
+    } catch { /* The loaded page stays usable offline. */ }
+  }, {once:true})
+}
 </script>
 <link rel="stylesheet" href="ui/type.css">
 <link rel="stylesheet" href="parcel/shop.css?v=mx53">
 <link rel="stylesheet" href="studio/home.css?v=mic56">
-<script type="module" src="studio/home.js?v=mx29"></script>
+<script type="module" src="studio/home.js?v=pages1"></script>
 <link rel="stylesheet" href="ui/navigation.css?v=air41">
 <link rel="stylesheet" href="studio/overlay.css?v=face63">
 <link rel="stylesheet" href="studio/broadcast.css?v=table66">
@@ -45,7 +58,7 @@ addEventListener('hashchange',routeBookmark)
 <link rel="icon" sizes="512x512" type="image/png" href="assets/mxcm/shortcut/512.png?v=mx29">
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="assets/mxcm/shortcut/180.png?v=mx29">
 <link rel="shortcut icon" href="assets/mxcm/shortcut/192.png?v=mx29">
-<link rel="manifest" href="manifest.json?v=mx29">
+<link rel="manifest" href="manifest.json?v=pages1">
 <link rel="stylesheet" href="ui/market-identity.css?v=mx29">
 <link rel="stylesheet" href="studio/jangteo.css?v=mx29">
 </head>
@@ -70,7 +83,7 @@ addEventListener('hashchange',routeBookmark)
  <symbol viewBox="0 0 24 24" id="i-grid"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
  <symbol viewBox="0 0 24 24" id="i-close"><path d="m5 5 14 14M5 19 19 5"/></symbol>
 </svg>
-<header class="mx-top" data-area="home"><a href="./">맥스커머스</a></header>
+<header class="mx-top" data-area="home"><a href="./index.html">맥스커머스</a></header>
 <main id="main" class="shell">
  <div class="front">
   <section class="studio" id="stage" aria-label="디지털 배우 야시장 무대">
